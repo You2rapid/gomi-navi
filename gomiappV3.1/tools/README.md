@@ -70,6 +70,8 @@ python gomiappV3.1/tools/status.py --web
 python gomiappV3.1/tools/admin.py
 ```
 
+（gomi フォルダの **`管理アプリを開く.bat` をダブルクリック** しても同じ）
+
 ブラウザで状況一覧（http://127.0.0.1:8766/）が開き、「自治体ごと」の表にボタンが出ます。
 「次の年度」は今の年度の次です（今が令和8年度なら令和9年度）。
 
