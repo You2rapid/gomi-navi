@@ -67,6 +67,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "うべし"
   },
   {
+   "code": "35201",
+   "pref": "35",
+   "name": "下関市",
+   "slug": "shimonoseki",
+   "yomi": "しものせきし"
+  },
+  {
+   "code": "35203",
+   "pref": "35",
+   "name": "山口市",
+   "slug": "yamaguchi",
+   "yomi": "やまぐちし"
+  },
+  {
    "code": "26100",
    "pref": "26",
    "name": "京都市",
