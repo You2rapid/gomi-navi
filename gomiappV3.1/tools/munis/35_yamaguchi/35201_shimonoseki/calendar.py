@@ -360,11 +360,12 @@ def rules_of(days):
             continue
         wds = collections.Counter((d.weekday() + 1) % 7 for d in ds)
         main = sorted(w for w, n in wds.items() if n >= len(ds) * 0.25)
-        for d in ds:
-            if (d.weekday() + 1) % 7 not in main:
-                moved[d.isoformat()].append(c)
         wtxt = "・".join(WD[w] for w in main)
         per = sum(wds[w] for w in main) / len(main)
+        if per >= 40:      # 毎週の区分だけ、いつもの曜日でない日を「振替」にする（月1・2回の区分は曜日が決まっていない）
+            for d in ds:
+                if (d.weekday() + 1) % 7 not in main:
+                    moved[d.isoformat()].append(c)
         if per >= 40:
             rules[c] = f"毎週{wtxt}曜日"
         else:
