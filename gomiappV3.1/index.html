@@ -915,8 +915,10 @@ function tag(c, cls = ""){ return `<span class="tag${ink(c)} ${cls}" style="--cc
 // 月のカレンダーのマスの札：市の書き方のまま、「・」「／」のあとで行を分ける（金属・陶器 → 「金属・」「陶器」）。
 // 1行は3文字まで。4文字の言葉は文字を少し小さくして1行、5文字以上は3文字ずつで折り返す（ダンボール → ダンボ／ール）
 function calTag(c){
-  const lines = [];
-  for (const part of SHORT[c].split(/(?<=[・／])|(?=[(（])/)){   // 「・」のあとと「(」の前で分ける
+  const lines = [], all = [...SHORT[c]];
+  // 「・」をのぞいて3文字まで（缶・びん など）は分けずに1行（4文字になるときは少し小さく）
+  if (/[・／]/.test(SHORT[c]) && all.filter(ch => !/[・／]/.test(ch)).length <= 3) lines.push([SHORT[c], all.length >= 4]);
+  else for (const part of SHORT[c].split(/(?<=[・／])|(?=[(（])/)){   // 「・」のあとと「(」の前で分ける
     const m = part.match(/^(.*?)([・／]?)$/), word = [...m[1]], mark = m[2];
     if (word.length <= 4){ lines.push([word.join("") + mark, word.length === 4]); continue; }
     for (let i = 0; i < word.length; i += 3) lines.push([word.slice(i, i + 3).join("") + (i + 3 >= word.length ? mark : ""), false]);
