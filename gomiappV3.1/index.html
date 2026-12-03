@@ -191,7 +191,8 @@ a{color:var(--accent)}
 .next-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
 @media (max-width:520px){.next-list{grid-template-columns:1fr}}
 .next-list li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14.5px}
-.next-list .tag{font-size:12px;padding:3px 0;width:5.2em;flex:none}
+.next-list .tag{font-size:12px;padding:3px 2px;width:6.2em;flex:none;flex-direction:column;line-height:1.2;letter-spacing:-.02em;text-align:center}
+.next-list .tag .ln{display:block;white-space:nowrap}
 .next-list .dt{flex:1;font-weight:700}
 .next-list .rule{display:block;font-size:11.5px;color:var(--muted);font-weight:normal}
 .next-list .in{flex:none;font-size:13px;color:var(--muted)}
@@ -927,6 +928,19 @@ function calTag(c){
   for (let i = lines.length - 1; i > 0; i--) if (/^[)）]+[・／]?$/.test(lines[i][0])){ lines[i - 1][0] += lines[i][0]; lines.splice(i, 1); }
   return `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}">${lines.map(([t, small]) => `<span class="ln${small ? " f4" : ""}">${esc(t)}</span>`).join("")}</span>`;
 }
+// 「つぎの収集日」の札：6文字までは1行。長いものは市の書き方のまま「・」のあとで行を分ける（6文字をこえる言葉は5文字ずつ）
+function listTag(c){
+  const s = SHORT[c];
+  if ([...s].length <= 6) return tag(c);
+  const lines = [];
+  for (const part of s.split(/(?<=[・／])|(?=[(（])/)){
+    const ch = [...part];
+    if (ch.length > 6){ for (let i = 0; i < ch.length; i += 5) lines.push(ch.slice(i, i + 5).join("")); continue; }
+    if (lines.length && [...lines[lines.length - 1]].length + ch.length <= 6) lines[lines.length - 1] += part;
+    else lines.push(part);
+  }
+  return `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}">${lines.map(t => `<span class="ln">${esc(t)}</span>`).join("")}</span>`;
+}
 const schedLabel = s => CITY.schedLabel(s);
 
 function choiceHtml(a){
@@ -984,7 +998,7 @@ function renderCal(){
     const when = d ? untilText(d) : "";
     // 年末年始が未定で、その日をまたいでいるとき（12/28〜が未定なのに 1/4 と出る、など）は、そう書く
     const ye = CAL.yearEnd, skip = d && ye && ye.tentative && ymd(today) <= ye.off[1] && ymd(d) > ye.off[0];
-    return `<li>${tag(c)}<span class="dt">${d ? md(d) : "―"}<span class="rule">${esc(sched().rules[c])}${skip ? "（年末年始は未定のため、その前の日は出ていません）" : ""}</span></span><span class="in${when === "きょう" || when === "あした" ? " soon" : ""}">${when}</span></li>`;
+    return `<li>${listTag(c)}<span class="dt">${d ? md(d) : "―"}<span class="rule">${esc(sched().rules[c])}${skip ? "（年末年始は未定のため、その前の日は出ていません）" : ""}</span></span><span class="in${when === "きょう" || when === "あした" ? " soon" : ""}">${when}</span></li>`;
   }).join("") + `</ul></div>`;
 
   // 通知の設定（3.1）
