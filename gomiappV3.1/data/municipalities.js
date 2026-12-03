@@ -123,6 +123,27 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "すおうおおしまちょう"
   },
   {
+   "code": "35343",
+   "pref": "35",
+   "name": "田布施町",
+   "slug": "tabuse",
+   "yomi": "たぶせちょう"
+  },
+  {
+   "code": "35344",
+   "pref": "35",
+   "name": "平生町",
+   "slug": "hirao",
+   "yomi": "ひらおちょう"
+  },
+  {
+   "code": "35321",
+   "pref": "35",
+   "name": "和木町",
+   "slug": "waki",
+   "yomi": "わきちょう"
+  },
+  {
    "code": "26100",
    "pref": "26",
    "name": "京都市",
