@@ -88,6 +88,13 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "さんようおのだし"
   },
   {
+   "code": "35204",
+   "pref": "35",
+   "name": "萩市",
+   "slug": "hagi",
+   "yomi": "はぎし"
+  },
+  {
    "code": "26100",
    "pref": "26",
    "name": "京都市",
