@@ -109,6 +109,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "やないし"
   },
   {
+   "code": "35213",
+   "pref": "35",
+   "name": "美祢市",
+   "slug": "mine",
+   "yomi": "みねし"
+  },
+  {
+   "code": "35305",
+   "pref": "35",
+   "name": "周防大島町",
+   "slug": "suooshima",
+   "yomi": "すおうおおしまちょう"
+  },
+  {
    "code": "26100",
    "pref": "26",
    "name": "京都市",
