@@ -81,6 +81,13 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "やまぐちし"
   },
   {
+   "code": "35216",
+   "pref": "35",
+   "name": "山陽小野田市",
+   "slug": "sanyoonoda",
+   "yomi": "さんようおのだし"
+  },
+  {
    "code": "26100",
    "pref": "26",
    "name": "京都市",
