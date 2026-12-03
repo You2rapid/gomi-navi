@@ -519,16 +519,17 @@ function itemRow(it, qn){
   const flags = (it.new ? `<span class="flag new">新規掲載</span>` : "") + (it.chg ? `<span class="flag chg">区分変更</span>` : "");
   return `<li><button class="item" data-id="${it.id}">
     <span class="txt"><span class="nm">${highlight(it, qn)}${flags}</span>${it.d ? `<span class="nt" style="display:block">${esc(it.d)}</span>` : ""}</span>
-    <span class="bcol">${badge(it.c)}${nextLabel(it.c)}</span></button></li>`;
+    <span class="bcol">${badge(it.c)}${nextLabel(it)}</span></button></li>`;
 }
 // 品目一覧の「次 11/25（水）」表示（同じ区分は1回だけ計算）
 let nextMemo = {};
-function nextLabel(c){
-  if (!(c in nextMemo)){
-    const d = typeof nextFor === "function" ? nextFor(c) : null;
-    nextMemo[c] = d ? `<span class="nx">次 ${md(d)}</span>` : "";
+function nextLabel(it){
+  const key = it.c + (it.rd ? "|" + JSON.stringify(it.rd) : "");
+  if (!(key in nextMemo)){
+    const d = typeof nextFor === "function" ? nextFor(it.c, it.rd) : null;
+    nextMemo[key] = d ? `<span class="nx">次 ${md(d)}</span>` : "";
   }
-  return nextMemo[c];
+  return nextMemo[key];
 }
 
 /* ===== 検索 ===== */
@@ -661,7 +662,7 @@ function openItem(id){
       <div class="cat">${esc(c.name)}</div>
       ${c.bag ? `<div class="bag">出し方：${esc(c.bag)}</div>` : ""}
     </div>
-    ${nextBox(it.c)}
+    ${nextBox(it.c, it.rd)}
     ${it.d ? `<div class="sec"><h3>この品目の注意</h3><div class="note-box">${esc(it.d)}</div></div>` : ""}
     ${c.how.length ? `<div class="sec"><h3>${esc(c.name.replace(/（.*?）/,""))}の出し方</h3>${list(c.how)}</div>` : ""}
     ${c.tip ? `<div class="sec"><p class="small">${esc(c.tip)}</p></div>` : ""}
@@ -671,13 +672,19 @@ function openItem(id){
   sh.querySelector(".x").focus({preventScroll:true});
 }
 // 詳細シートの「次に出せる日」
-function nextBox(c){
-  c = dayCat(c);
-  if (!CAL || !(c in SHORT)) return "";
+function nextBox(c, rd){
+  const cs = dayCats(c, rd).filter(k => k in SHORT);
+  if (!CAL || !cs.length) return "";
+  c = cs[0];
   if (CAL.choice && c === CAL.choice.cat && calState.area && calState.area.c === CITY_ID && !calState.area.u)
     return `<div class="next-box"><span class="small">「収集日」タブで「${esc(CAL.choice.label)}」をえらぶと、次に出せる日が表示されます。</span> <button class="more" data-gocal>えらぶ →</button></div>`;
   if (!calState.area) return `<div class="next-box"><span class="small">「収集日」タブで地区をえらぶと、この品目を次に出せる日が表示されます。</span> <button class="more" data-gocal>地区をえらぶ →</button></div>`;
-  const d = nextFor(c);
+  if (cs.length > 1) return `<div class="next-box">
+    <div class="lbl">次に出せる日（${esc(calState.area.n)}）</div>
+    ${cs.filter(k => sched().rules[k]).map(k => { const d = nextOn(k); return `<div class="small" style="margin-top:4px"><b>${esc((LONG[k] || k).replace(/（[^（）]*地域）$/, ""))}</b>：${d ? `<b>${md(d)}</b>（${untilText(d)}）` : "今年度はもうありません"}</div>`; }).join("")}
+    <div class="small">${cutText()}まで</div>
+    <button class="more" data-gocal>カレンダーで見る →</button></div>`;
+  const d = nextOn(c);
   return `<div class="next-box">
     <div class="lbl">次に出せる日（${esc(calState.area.n)}）</div>
     ${d ? `<div class="dt">${md(d)}<span class="in">${untilText(d)}</span></div><div class="small">${esc(sched().rules[c] || "")}・${cutText()}まで</div>`
@@ -756,8 +763,8 @@ function makeCity(code, d){
   const sp = c.schedPattern, re = sp ? new RegExp(sp.match) : null;
   return {
     code, name: MUNI[code].name, cut: c.cut, cal: d.calendar, cats, order: c.order,
-    items: d.items.map(x => Array.isArray(x) ? {n:x[0], c:x[1], y:x[2], d:x[3]} : {...x}).map(it => it.k ? it : {...it, k: kanaHead(it.y)}),
-    darkInk: new Set(c.darkInk || []), dayAs: c.dayAs || {}, outline: new Set(c.outlineInk || []), calOrder: c.calOrder, short: c.short, long: c.long, bag: c.bag,
+    items: d.items.map(x => Array.isArray(x) ? {n:x[0], c:x[1], y:x[2], d:x[3], rd:x[4]} : {...x}).map(it => it.k ? it : {...it, k: kanaHead(it.y)}),
+    darkInk: new Set(c.darkInk || []), dayAs: c.dayAs || {}, regionDayAs: c.regionDayAs || {}, outline: new Set(c.outlineInk || []), calOrder: c.calOrder, short: c.short, long: c.long, bag: c.bag,
     regions: c.regions || [], regionName: r => r ? r + (c.regionSuffix || "") : "",
     // schedHide：日程の名前を出さない（京都市など、町ごとに曜日が決まる市）。
     // そうでなくても、決まりを並べた長い名前（「可燃:水曜・土曜／不燃:…」など）は、地区をえらぶ手がかりにならないので出さない
@@ -851,11 +858,23 @@ function schedOfArea(a){
 }
 const sched = () => schedOfArea(calState.area);
 // 品目の区分 → カレンダーの札（高知市：紙類・カン…は「資源物・不燃ごみ」の日に出す）
-const dayCat = c => (CITY.dayAs && CITY.dayAs[c]) || c;
+// 地域で出す日がちがう市（美祢市の美東・秋芳地域、周防大島町の浮島）：city.js の regionDayAs（地域 → 品目の区分 → 札）、
+// 品目ごとにちがうときは items.js の5つめ（地域 → 札）。札は1つか、いくつか（びんの色ごとなど）。"" はその地域では収集日に出さない
+function dayCats(c, rd){
+  const r = calState.area && calState.area.c === CITY_ID ? calState.area.r : "";
+  const rm = r && CITY.regionDayAs && CITY.regionDayAs[r];
+  const v = rd && r && r in rd ? rd[r] : rm && c in rm ? rm[c] : (CITY.dayAs && CITY.dayAs[c]) || c;
+  return (Array.isArray(v) ? v : [v]).filter(Boolean);
+}
 const today0 = () => { const t = now(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
 // 次に出せる日（出す時刻を過ぎたら、きょうは数えない）
-function nextFor(c){
-  c = dayCat(c);
+// 品目の区分の次に出せる日（札がいくつかあるときは、いちばん近い日）
+function nextFor(c, rd){
+  const ds = dayCats(c, rd).map(nextOn).filter(Boolean);
+  return ds.length ? new Date(Math.min(...ds)) : null;
+}
+// カレンダーの札の次の日
+function nextOn(c){
   if (!CAL || !calState.area || calState.area.c !== CITY_ID || !sched().rules[c]) return null;
   let d = isLate(now()) ? addDays(today0(), 1) : today0();
   for (let i = 0; i < 400 && inRange(d); i++, d = addDays(d, 1))
@@ -994,7 +1013,7 @@ function renderCal(){
   }
 
   // 次の収集日（近い順）
-  const nexts = CAL_ORDER.filter(c => sched().rules[c]).map(c => [c, nextFor(c)])
+  const nexts = CAL_ORDER.filter(c => sched().rules[c]).map(c => [c, nextOn(c)])
     .sort((a, b) => (a[1] || Infinity) - (b[1] || Infinity));
   html += `<div class="card"><h2>つぎの収集日</h2><ul class="next-list">` + nexts.map(([c, d]) => {
     const when = d ? untilText(d) : "";

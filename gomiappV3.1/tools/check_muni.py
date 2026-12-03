@@ -112,6 +112,14 @@ def check(m, lg, geo_cities):
             bad = [c for c in city.get(key, {}) if c not in cats]
             if bad:
                 say(WARN, f"city.js：{key} に cats にない区分があります：{'・'.join(bad)}")
+        # regionDayAs（地域 → 品目の区分 → カレンダーの札。"" は出さない、リストは札がいくつか）
+        for r, mp in (city.get("regionDayAs") or {}).items():
+            if r not in city.get("regions", []):
+                say(BAD, f"city.js：regionDayAs の地域「{r}」が regions にありません")
+            vals = [x for v in mp.values() for x in (v if isinstance(v, list) else [v]) if x]
+            bad = sorted({x for x in vals if x not in city.get("calOrder", [])} | {k for k in mp if k not in cats})
+            if bad:
+                say(BAD, f"city.js：regionDayAs「{r}」にない区分・札があります：{'・'.join(bad)}")
         cut = city.get("cut")
         if not (isinstance(cut, list) and len(cut) == 2 and 0 <= cut[0] <= 23 and 0 <= cut[1] <= 59):
             say(BAD, f"city.js：cut（出す時刻）は [時, 分] にする：{cut}")
