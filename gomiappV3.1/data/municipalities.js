@@ -21,6 +21,11 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "code": "13",
    "name": "東京都",
    "slug": "tokyo"
+  },
+  {
+   "code": "14",
+   "name": "神奈川県",
+   "slug": "kanagawa"
   }
  ],
  "munis": [
@@ -317,6 +322,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "墨田区",
    "slug": "sumida",
    "yomi": "すみだく"
+  },
+  {
+   "code": "14100",
+   "pref": "14",
+   "name": "横浜市",
+   "slug": "yokohama",
+   "yomi": "よこはまし"
+  },
+  {
+   "code": "14130",
+   "pref": "14",
+   "name": "川崎市",
+   "slug": "kawasaki",
+   "yomi": "かわさきし"
   }
  ]
 }/*MUNIS-END*/;
