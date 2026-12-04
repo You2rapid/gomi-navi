@@ -144,6 +144,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "わきちょう"
   },
   {
+   "code": "35502",
+   "pref": "35",
+   "name": "阿武町",
+   "slug": "abu",
+   "yomi": "あぶちょう"
+  },
+  {
+   "code": "35341",
+   "pref": "35",
+   "name": "上関町",
+   "slug": "kaminoseki",
+   "yomi": "かみのせきちょう"
+  },
+  {
    "code": "26100",
    "pref": "26",
    "name": "京都市",
