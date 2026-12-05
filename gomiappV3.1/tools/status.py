@@ -477,7 +477,8 @@ def contact_li(c):
         extra = f'　<a href="{h(form)}" target="_blank" rel="noopener">問い合わせフォーム</a>'
     else:
         extra = f"　{h(raw)}" if raw else ""
-    return f"<li>{h(c['課'])}　電話 {h(c.get('電話', ''))}{extra}</li>"
+    tel = f"　電話 {h(c['電話'])}" if c.get("電話") else ""
+    return f"<li>{h(c['課'])}{tel}{extra}</li>"
 
 
 def rec_row(r, i):
@@ -568,6 +569,7 @@ def lic_how(m, lic):
               "（お名前・連絡先）")
     mails = [(c, mail_of(c)) for c in contacts if mail_of(c)]
     forms = [(c, form_of(c)) for c in contacts if form_of(c) and not mail_of(c)]
+    how = "送ったら、下の「許可の記録」に「問い合わせた（返事待ち）」と記録しておきます。"
     if miss:
         out.append(f'<h4>問い合わせの例文</h4><p class="muted">まだ許可をもらっていない情報（{h("・".join(x["データ"] for x in miss))}）について聞く文です。</p><textarea class="letter" readonly rows="{min(40, letter.count(chr(10)) + 2)}">{h(letter)}</textarea>'
                    '<button class="copy" type="button" onclick="const t=this.previousElementSibling;t.select();'
@@ -577,13 +579,12 @@ def lic_how(m, lic):
                 f'<button type="button" class="mail" data-to="{h(a)}" data-subject="{h(MAIL_SUBJECT)}">メールの下書きを開く（{h(c["課"].split("（")[0])}）</button>'
                 f'<a class="gmail" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&amp;to={h(urllib.parse.quote(a))}&amp;su={h(urllib.parse.quote(MAIL_SUBJECT))}">Gmail で開く</a>'
                 for c, a in mails) + '</p><p class="muted mail-hint">ボタンを押すと、例文を写してから、あて先と件名の入ったメールが開きます。'
-                "本文の欄に貼り付けて（Ctrl+V）、最後の「（お名前・連絡先）」を書きかえてから、ご自分で送ってください。"
-                "送ったら、下の「許可の記録」に「問い合わせた（返事待ち）」と記録しておきます。</p>")
-        elif forms:
+                "本文の欄に貼り付けて（Ctrl+V）、最後の「（お名前・連絡先）」を書きかえてから、ご自分で送ってください。" + how + "</p>")
+        if forms:
             out.append('<p class="mail-row">' + "".join(f'<a href="{h(u)}" target="_blank" rel="noopener">問い合わせフォームを開く（{h(c["課"].split("（")[0])}）</a>' for c, u in forms)
-                       + '</p><p class="muted">この自治体はメールではなく、市のサイトの問い合わせフォームで受け付けています。「文を写す」で写してから、フォームに貼り付けて、ご自分で送ってください。'
-                       "送ったら、下の「許可の記録」に「問い合わせた（返事待ち）」と記録しておきます。</p>")
-        else:
+                       + '</p><p class="muted">問い合わせフォームは、「文を写す」で写してから、フォームの本文に貼り付けて、ご自分で送ってください。'
+                       "「区政全体の窓口」「市政全体の窓口」は担当課のフォームではないので、本文の最初に「ごみの担当課へ」と書いておくと届きやすくなります。" + how + "</p>")
+        if not mails and not forms:
             out.append('<p class="muted">この自治体はメールのあて先が分からないので、上の問い合わせ先に電話するか、市のサイトの問い合わせフォームに例文を貼り付けて送ります。</p>')
     out.append(rec_html(m, lic, need))
     out.append("<h4>許可をもらったら</h4>" + steps(
