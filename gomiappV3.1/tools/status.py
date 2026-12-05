@@ -407,6 +407,29 @@ def steps(*items):
     return "<ol>" + "".join(f"<li>{x}</li>" for x in items) + "</ol>"
 
 
+# license.json の「元」には作業のメモ（ファイルの名前・見くらべた結果・色の話）も入っているので、人に見せるときははぶく
+SRC_MEMO = re.compile(r"OCR|見くらべ|合って|読ん|読み取|読む|書き写|画像|図形|文字が|文字を|r2ka|保存|自動|色は|の色|マスの|札の|HTML|同じもの|使った|^色$")
+
+
+def src_human(t):
+    """license.json の「元」を、人に見せる形（資料の名前だけ）にする"""
+    t = re.sub(r"\s*(?<![/:\w.])[A-Za-z0-9_\-]+\.(?:json|csv|xlsx?|pdf|html?)\b", "", t)   # ファイルの名前（URL の中はそのまま）
+    ss = t.split("。")
+    t = "。".join([ss[0]] + [s for s in ss[1:] if not re.search(r"見くらべ|照合|合って|色は|^\s*$", s)])
+
+    def paren(mt):
+        parts = [p.strip() for p in re.split(r"[、。,]", mt.group(1)) if p.strip()]
+        parts = [p for p in parts if not SRC_MEMO.search(p)]
+        return f"（{'、'.join(parts)}）" if parts else ""
+    for _ in range(2):
+        t = re.sub(r"[（(]([^（）()]*)[）)]", paren, t)
+    t = re.sub(r"\s*を\s*OCR\s*で読み取ったもの", "", t)
+    t = re.sub(r"・{2,}", "・", t)
+    t = re.sub(r"\s+（", "（", t)
+    t = re.sub(r"[・、\s]+(?=（|$|、|。)", "", t)
+    return t.strip(" ・、。")
+
+
 def lic_how(m, lic):
     """商用利用で、許可（確認）が必要な情報と、問い合わせ先・例文"""
     rows = lic.get("データごと", [])
@@ -414,7 +437,13 @@ def lic_how(m, lic):
     ok = [x for x in rows if x not in need]
 
     def link(x):
-        return f'<a href="{h(x["元のURL"])}" target="_blank" rel="noopener">{h(x.get("元", ""))}</a>' if x.get("元のURL") else h(x.get("元", ""))
+        # 見せるのは資料の名前だけ（もとの書き方は、マウスを乗せると出る）
+        full = x.get("元", "")
+        name = src_human(full)
+        tip = f' title="{h(full)}"' if full != name else ""
+        if x.get("元のURL"):
+            return f'<a href="{h(x["元のURL"])}" target="_blank" rel="noopener"{tip}>{h(name)}</a>'
+        return f"<span{tip}>{h(name)}</span>"
 
     out = [f"<p><b>{h(m.name)}で、商用に使う前に許可（または確認）が必要な情報</b>（{h(lic.get('確認した日', ''))} に確認）</p>",
            '<div class="wrap2"><table class="lic"><thead><tr><th>情報</th><th>アプリで使っているもの</th><th>元にした資料</th><th>市のきまり</th><th>判定</th></tr></thead><tbody>']
@@ -425,7 +454,7 @@ def lic_how(m, lic):
     out.append("</tbody></table></div>")
     if ok:
         out.append('<p class="muted">許可がいらないもの（出典を書けば使える）：'
-                   + "、".join(f"{h(x['データ'])}（{h(x.get('元', '').split('（')[0])}）" for x in ok) + "</p>")
+                   + "、".join(f"{h(x['データ'])}（{h(src_human(x.get('元', '')).split('（')[0])}）" for x in ok) + "</p>")
     site = lic.get("サイトの利用条件", {})
     if site.get("URL"):
         out.append(f'<p>市のサイトの利用条件：<a href="{h(site["URL"])}" target="_blank" rel="noopener">{h(site["URL"])}</a>'
@@ -442,13 +471,14 @@ def lic_how(m, lic):
     letter = (f"{m.name} {dept} ご担当者さま\n\n"
               "個人で「ごみ出しカレンダー」という、ごみの収集日と分け方を調べるアプリ（ウェブ版と、Android・iPhone のアプリ）を作っています。\n"
               "今後、アプリストアで無料（広告つき）で公開することを考えています。\n\n"
-              "アプリでは、貴市の資料をもとに、次の情報をアプリ用の形に直して表示しています。\n"
-              + "".join(f"・{x['データ']}：{x.get('使っている情報', '')}（元：{x.get('元', '')}）\n" for x in need)
-              + "\n冊子のイラストや画像は使っていません。文章は、アプリ用に短くまとめ直しています。\n"
+              "アプリでは、貴市の資料をもとに、次の情報をアプリ用の形に直して表示しています。\n\n"
+              + "".join(f"■ {x['データ']}\n　使っている情報：{x.get('使っている情報', '')}\n"
+                        f"　元にした資料：{src_human(x.get('元', ''))}\n\n" for x in need)
+              + "冊子のイラストや画像は使っていません。文章は、アプリ用に短くまとめ直しています。\n"
               "アプリには「市の公式アプリではないこと」「出典」「問い合わせ先として貴市の担当課」を表示しています。\n\n"
               "この使い方でアプリを公開してよいか、また、出典の書き方などの条件があれば教えていただけますでしょうか。\n"
               "（お名前・連絡先）")
-    out.append(f'<h4>問い合わせの例文</h4><textarea class="letter" readonly rows="14">{h(letter)}</textarea>'
+    out.append(f'<h4>問い合わせの例文</h4><textarea class="letter" readonly rows="{min(40, letter.count(chr(10)) + 2)}">{h(letter)}</textarea>'
                '<button class="copy" type="button" onclick="const t=this.previousElementSibling;t.select();'
                'if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent=&quot;写しました&quot;">文を写す</button>')
     out.append("<h4>許可をもらったら</h4>" + steps(
