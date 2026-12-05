@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import unicodedata
+import urllib.parse
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
@@ -451,6 +452,59 @@ def info_human(t):
 
 
 FREE = ("可", "出典表示で可")   # 許可がいらない（オープンデータ・出典を書けば使える）
+REC_RESULTS = ["問い合わせた（返事待ち）", "許可", "条件つきで許可", "許可されなかった", "その他"]   # 許可の記録の「結果」（admin.py と同じ）
+MAIL_SUBJECT = "「ごみ出しカレンダー」アプリでの資料の利用について（お願い）"
+
+
+def mail_of(c):
+    """問い合わせ先の「メール」から、メールアドレスを取り出す（「市のサイトのメールフォーム」のように、アドレスでないこともある）"""
+    mt = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", c.get("メール", ""))
+    return mt.group(0) if mt else ""
+
+
+def form_of(c):
+    """問い合わせ先の「メール」に書いてある、問い合わせフォームの URL"""
+    mt = re.search(r"https?://[^\s）)]+", c.get("メール", ""))
+    return mt.group(0) if mt else ""
+
+
+def contact_li(c):
+    """問い合わせ先の1行（メールアドレスはリンク、フォームの URL はリンク、それ以外はそのまま）"""
+    mail, form, raw = mail_of(c), form_of(c), c.get("メール", "")
+    if mail:
+        extra = f'　<a href="mailto:{h(mail)}">{h(mail)}</a>' + (f"（{h(raw.replace(mail, '').strip(' （）'))}）" if raw.strip() != mail else "")
+    elif form:
+        extra = f'　<a href="{h(form)}" target="_blank" rel="noopener">問い合わせフォーム</a>'
+    else:
+        extra = f"　{h(raw)}" if raw else ""
+    return f"<li>{h(c['課'])}　電話 {h(c.get('電話', ''))}{extra}</li>"
+
+
+def rec_row(r, i):
+    """許可の記録の1行（表の行）"""
+    return (f'<tr data-i="{i}"><td>{h(r.get("日付", ""))}</td><td>{h(r.get("相手", ""))}</td><td><b>{h(r.get("結果", ""))}</b></td>'
+            f'<td>{h("・".join(r.get("情報", [])))}</td><td>{h(r.get("条件", ""))}</td><td>{h(r.get("メモ", ""))}</td>'
+            f'<td><button type="button" class="rec-del">消す</button></td></tr>')
+
+
+def rec_html(m, lic, need):
+    """許可の記録（これまでの記録と、記録を足す欄）"""
+    recs = lic.get("許可の記録", [])
+    names = list(dict.fromkeys(c["課"].split("（")[0] for c in lic.get("許可の問い合わせ先", [])))
+    out = ['<h4>許可の記録</h4><div class="wrap2"><table class="lic rec"><thead><tr><th>日付</th><th>相手</th><th>結果</th><th>情報</th>'
+           '<th>条件</th><th>メモ</th><th></th></tr></thead><tbody>'
+           + "".join(rec_row(r, i) for i, r in enumerate(recs))
+           + f'<tr class="rec-none"{" hidden" if recs else ""}><td colspan="7" class="muted">まだありません</td></tr></tbody></table></div>',
+           f'<div class="rec-form"><label>日付 <input type="date" name="日付" value="{dt.date.today().isoformat()}"></label>'
+           f'<label>相手 <input name="相手" list="rec-to-{h(m.code)}" placeholder="○○課 △△さん"></label>'
+           f'<datalist id="rec-to-{h(m.code)}">' + "".join(f'<option value="{h(n)}">' for n in names) + "</datalist>"
+           '<label>結果 <select name="結果">' + "".join(f"<option>{h(r)}</option>" for r in REC_RESULTS) + "</select></label>"
+           '<span class="rec-data">情報 ' + "".join(f'<label><input type="checkbox" name="情報" value="{h(d["データ"])}" checked> {h(d["データ"])}</label>' for d in need) + "</span>"
+           '<label>条件 <input name="条件" placeholder="出典を書く など"></label>'
+           '<label>メモ <input name="メモ" placeholder="電話で聞いた など"></label>'
+           '<button type="button" class="rec-add">記録する</button>'
+           '<small class="muted">結果が「許可」「条件つきで許可」のときは、えらんだ情報の「許可をもらった」にも ✓ が付きます（日付は記録の日付）。</small></div>']
+    return "".join(out)
 
 
 def lic_need(lic):
@@ -491,17 +545,14 @@ def lic_how(m, lic):
                    f'<br><small class="permit-day">{h(got)}</small><br><small class="muted">市のきまり：{h(x["商用利用"])}</small></td>')
         out.append(f'<tr data-free="{1 if free else 0}"><td><b>{h(x["データ"])}</b></td><td>{h(info_human(x.get("使っている情報", "")))}</td><td>{link(x)}</td>'
                    f'<td>{h(x.get("利用条件", ""))}</td>{pub}{per}<td class="c verdict"></td></tr>')
-    out.append('</tbody></table></div><pre class="log permit-log" hidden></pre></div>')
+    out.append('</tbody></table></div><pre class="log permit-log" hidden></pre>')
     site = lic.get("サイトの利用条件", {})
     if site.get("URL"):
         out.append(f'<p>市のサイトの利用条件：<a href="{h(site["URL"])}" target="_blank" rel="noopener">{h(site["URL"])}</a>'
                    f'<br><span class="muted">{h(site.get("内容", ""))}</span></p>')
     contacts = lic.get("許可の問い合わせ先", [])
     if contacts:
-        out.append("<h4>問い合わせ先</h4><ul>" + "".join(
-            f"<li>{h(c['課'])}　電話 {h(c.get('電話', ''))}"
-            + (f'　<a href="mailto:{h(c["メール"])}">{h(c["メール"])}</a>' if c.get("メール") else "") + "</li>"
-            for c in contacts) + "</ul>")
+        out.append("<h4>問い合わせ先</h4><ul>" + "".join(contact_li(c) for c in contacts) + "</ul>")
     # 例文のあて先は、ごみのデータを作っている課（なければ最初の課）
     main = next((c for c in contacts if "ごみのデータ" in c["課"]), contacts[0] if contacts else None)
     dept = main["課"].split("（")[0] if main else "ご担当課"
@@ -515,17 +566,33 @@ def lic_how(m, lic):
               "アプリには「市の公式アプリではないこと」「出典」「問い合わせ先として貴市の担当課」を表示しています。\n\n"
               "この使い方でアプリを公開してよいか、また、出典の書き方などの条件があれば教えていただけますでしょうか。\n"
               "（お名前・連絡先）")
+    mails = [(c, mail_of(c)) for c in contacts if mail_of(c)]
+    forms = [(c, form_of(c)) for c in contacts if form_of(c) and not mail_of(c)]
     if miss:
         out.append(f'<h4>問い合わせの例文</h4><p class="muted">まだ許可をもらっていない情報（{h("・".join(x["データ"] for x in miss))}）について聞く文です。</p><textarea class="letter" readonly rows="{min(40, letter.count(chr(10)) + 2)}">{h(letter)}</textarea>'
                    '<button class="copy" type="button" onclick="const t=this.previousElementSibling;t.select();'
                    'if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent=&quot;写しました&quot;">文を写す</button>')
+        if mails:
+            out.append('<p class="mail-row">' + "".join(
+                f'<button type="button" class="mail" data-to="{h(a)}" data-subject="{h(MAIL_SUBJECT)}">メールの下書きを開く（{h(c["課"].split("（")[0])}）</button>'
+                f'<a class="gmail" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&amp;to={h(urllib.parse.quote(a))}&amp;su={h(urllib.parse.quote(MAIL_SUBJECT))}">Gmail で開く</a>'
+                for c, a in mails) + '</p><p class="muted mail-hint">ボタンを押すと、例文を写してから、あて先と件名の入ったメールが開きます。'
+                "本文の欄に貼り付けて（Ctrl+V）、最後の「（お名前・連絡先）」を書きかえてから、ご自分で送ってください。"
+                "送ったら、下の「許可の記録」に「問い合わせた（返事待ち）」と記録しておきます。</p>")
+        elif forms:
+            out.append('<p class="mail-row">' + "".join(f'<a href="{h(u)}" target="_blank" rel="noopener">問い合わせフォームを開く（{h(c["課"].split("（")[0])}）</a>' for c, u in forms)
+                       + '</p><p class="muted">この自治体はメールではなく、市のサイトの問い合わせフォームで受け付けています。「文を写す」で写してから、フォームに貼り付けて、ご自分で送ってください。'
+                       "送ったら、下の「許可の記録」に「問い合わせた（返事待ち）」と記録しておきます。</p>")
+        else:
+            out.append('<p class="muted">この自治体はメールのあて先が分からないので、上の問い合わせ先に電話するか、市のサイトの問い合わせフォームに例文を貼り付けて送ります。</p>')
+    out.append(rec_html(m, lic, need))
     out.append("<h4>許可をもらったら</h4>" + steps(
-        "上の表で、許可をもらった情報の「許可をもらった」に ✓ を付ける（管理アプリで開いているときだけ。<code>license.json</code> に今日の日付が入る）",
-        f"<code>gomiappV3.1/tools/munis/{h(m.path)}/license.json</code> の「許可の記録」に、日付・相手・結果・条件を書く",
+        "上の「許可の記録」に、日付・相手・結果（許可・条件つきで許可）・条件を書いて「記録する」を押す。えらんだ情報の「許可をもらった」に ✓ が付く"
+        f"（管理アプリで開いているときだけ。<code>gomiappV3.1/tools/munis/{h(m.path)}/license.json</code> に入る）",
         "出典の書き方の指定があれば、アプリの下の出典（<code>city.js</code> の footer）を直す",
         "「状況一覧を作り直す」で、表の「商用利用」が緑（入れられる）になるか確かめる"))
     out.append('<p class="muted">許可が取れない情報は、オープンデータに切り替えるか、自分のことばで書き直すか、その自治体は後回しにします。'
-               "法律の判断ではないので、迷ったら市に確かめます。</p>")
+               "法律の判断ではないので、迷ったら市に確かめます。</p></div>")
     return "".join(out)
 
 
@@ -616,6 +683,11 @@ table.lic{min-width:640px;background:var(--surface);border:1px solid var(--line)
 table.lic th{position:static}
 .permit p.judge{padding:8px 12px;border-radius:8px;margin:8px 0} .permit p.judge.ok{background:var(--ok-bg);color:var(--ok)} .permit p.judge.bad{background:var(--bad-bg);color:var(--bad)}
 label.permit-cb{white-space:nowrap;cursor:pointer;font-weight:700}
+.rec-form{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}
+.rec-form input:not([type=checkbox]),.rec-form select{font:inherit;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
+.rec-form .rec-data label{margin-right:8px;white-space:nowrap} .rec-form small{flex-basis:100%}
+.rec-form button,button.rec-del,button.mail{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:3px 12px;font-size:13px;cursor:pointer}
+p.mail-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center} a.gmail{font-size:13px}
 .letter{width:100%;font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);resize:vertical}
 .copy{margin-top:6px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:700;border-radius:999px;padding:4px 14px;cursor:pointer}
 a.cell{color:inherit;text-decoration:none;display:block} a.cell b::after{content:" ›"}
@@ -728,7 +800,7 @@ document.addEventListener("change", async e => {
 });
 // 商用利用：データごとに「公開データ」か「許可をもらった」なら入れられる。全部そうなら、その自治体をアプリに入れられる
 function permitJudge(box){
-  const rows = [...box.querySelectorAll("tbody tr")], miss = [];
+  const rows = [...box.querySelectorAll("table.lic:not(.rec) tbody tr")], miss = [];
   rows.forEach(tr => {
     const cb = tr.querySelector("input[data-permit]"), ok = tr.dataset.free === "1" || (cb && cb.checked);
     const v = tr.querySelector("td.verdict"); v.className = "c verdict " + (ok ? "ok" : "bad");
@@ -761,6 +833,52 @@ document.addEventListener("change", async e => {
     } else cb.checked = !on;
   } catch(err){ cb.checked = !on; log.textContent = "変えられませんでした：" + err + "（admin.py が止まっていないか見てください）"; }
   cb.disabled = false;
+});
+// 許可の記録（license.json の「許可の記録」に足す・消す）。admin.py で開いたときだけ
+const escH = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function recPost(box, body){
+  const log = box.querySelector("pre.permit-log"); log.hidden = false;
+  if (!SERVED){ log.textContent = "記録するには、管理アプリ（python gomiappV3.1/tools/admin.py）で開いてください。"; return null; }
+  try {
+    const r = await fetch("/api/run", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({code:box.dataset.code}, body))});
+    log.textContent = await r.text(); return r.ok;
+  } catch(err){ log.textContent = "記録できませんでした：" + err + "（admin.py が止まっていないか見てください）"; return null; }
+}
+document.addEventListener("click", async e => {
+  const add = e.target.closest("button.rec-add"), del = e.target.closest("button.rec-del"), mail = e.target.closest("button.mail");
+  if (add){
+    const box = add.closest("div.permit"), f = add.closest(".rec-form"), v = n => f.querySelector(`[name="${n}"]`).value.trim();
+    const rec = {"日付": v("日付"), "相手": v("相手"), "結果": v("結果"), "情報": [...f.querySelectorAll('input[name="情報"]:checked')].map(x => x.value), "条件": v("条件"), "メモ": v("メモ")};
+    if (!rec["相手"]){ alert("相手（課の名前など）を書いてください"); return; }
+    add.disabled = true;
+    if (await recPost(box, {tool:"record", rec})){
+      const tb = box.querySelector("table.rec tbody"), i = tb.querySelectorAll("tr[data-i]").length;
+      tb.querySelector("tr.rec-none").hidden = true;
+      tb.querySelector("tr.rec-none").insertAdjacentHTML("beforebegin", `<tr data-i="${i}"><td>${escH(rec["日付"])}</td><td>${escH(rec["相手"])}</td><td><b>${escH(rec["結果"])}</b></td><td>${escH(rec["情報"].join("・"))}</td><td>${escH(rec["条件"])}</td><td>${escH(rec["メモ"])}</td><td><button type="button" class="rec-del">消す</button></td></tr>`);
+      if (/^(許可|条件つきで許可)$/.test(rec["結果"])) box.querySelectorAll("input[data-permit]").forEach(x => {
+        if (rec["情報"].includes(x.dataset.permit)){ x.checked = true; x.closest("td").querySelector(".permit-day").textContent = rec["日付"]; }
+      });
+      permitJudge(box);
+      f.querySelectorAll('[name="条件"],[name="メモ"]').forEach(x => x.value = "");
+    }
+    add.disabled = false;
+  }
+  if (del){
+    const box = del.closest("div.permit"), tr = del.closest("tr"), c = tr.querySelectorAll("td");
+    if (!confirm(`${c[0].textContent} ${c[1].textContent} の記録を消しますか？（「許可をもらった」の ✓ はそのままです）`)) return;
+    if (await recPost(box, {tool:"record_del", i:+tr.dataset.i, "日付":c[0].textContent, "相手":c[1].textContent})){
+      const tb = tr.parentElement; tr.remove();
+      tb.querySelectorAll("tr[data-i]").forEach((x, k) => x.dataset.i = k);
+      tb.querySelector("tr.rec-none").hidden = tb.querySelectorAll("tr[data-i]").length > 0;
+    }
+  }
+  if (mail){
+    // 例文を写してから、あて先と件名だけ入れたメールを開く（本文は長いので、貼り付けてもらう）
+    const ta = mail.closest("div.permit").querySelector("textarea.letter");
+    try { await navigator.clipboard.writeText(ta.value); } catch(err){ ta.select(); document.execCommand("copy"); }
+    location.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent(mail.dataset.subject)}`;
+    mail.textContent = "例文を写しました。開いたメールの本文に貼り付けてください";
+  }
 });
 const CMD = {status: () => ["status.py"], latest: c => [`download_sources.py ${NY} ${c} --list`],
   trynext: c => [`download_sources.py ${NY} ${c}`, `update_year.py ${NY} ${c} --preview`],

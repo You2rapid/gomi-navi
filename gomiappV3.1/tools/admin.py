@@ -14,6 +14,7 @@
                                    （download_sources.py → update_year.py → check_muni.py → status.py）
   いちばん上「状況一覧を作り直す」 … status.py
 商用利用の「くわしく」の表の「許可をもらった」のチェック … license.json のその情報に「許可をもらった日」を入れる・消す
+商用利用の「くわしく」の「許可の記録」の「記録する」「消す」 … license.json の「許可の記録」に足す・消す
 アプリには1年度分の収集日しか入らないので、切り替えは年度の始まり（4月）の少し前にする。
 
 このパソコンの中だけで動く（127.0.0.1）。動かせるのは上の道具だけで、ほかのサイトからは動かせない。
@@ -76,33 +77,88 @@ def set_published(code, on, pref=None):
             "アプリに反映するには、GitHub Desktop で Commit → Push origin。")
 
 
-def set_permit(code, data, on, today=None):
-    """license.json の、その情報（データごと）に「許可をもらった日」を入れる（on）か消す。
-    公開データ（商用利用が「可」「出典表示で可」）の情報は許可がいらないので変えない"""
+FREE = ("可", "出典表示で可")   # 許可がいらない（公開データ）
+REC_RESULTS = ["問い合わせた（返事待ち）", "許可", "条件つきで許可", "許可されなかった", "その他"]   # status.py と同じ
+
+
+def load_lic(code):
     ms = {m.code: m for m in M.munis()}
     if code not in ms:
         raise ValueError("自治体コードがちがいます")
     m = ms[code]
     path = m.tool_dir / "license.json"
-    lic = json.loads(path.read_text(encoding="utf-8"))
+    return m, path, json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_lic(path, lic):
+    path.write_text(json.dumps(lic, ensure_ascii=False, indent=2) + NL, encoding="utf-8", newline=NL)
+    return path.relative_to(ROOT).as_posix()
+
+
+def _permit(lic, data, day):
+    """その情報（データごと）に「許可をもらった日」を入れる（day）か消す（None）"""
     rows = lic.get("データごと", [])
     i = next((i for i, d in enumerate(rows) if d.get("データ") == data), None)
     if i is None:
         raise ValueError(f"license.json に「{data}」がありません")
-    if rows[i].get("商用利用") in ("可", "出典表示で可"):
+    if rows[i].get("商用利用") in FREE:
         raise ValueError(f"「{data}」は公開データなので、許可はいりません")
-    day = (today or dt.date.today()).isoformat()
     d = {k: v for k, v in rows[i].items() if k != "許可をもらった日"}
-    if on:   # 「商用利用」のすぐ後ろに入れる（見やすいように）
+    if day:   # 「商用利用」のすぐ後ろに入れる（見やすいように）
         d = dict(sum(([(k, v), ("許可をもらった日", day)] if k == "商用利用" else [(k, v)] for k, v in d.items()), []))
     rows[i] = d
-    path.write_text(json.dumps(lic, ensure_ascii=False, indent=2) + NL, encoding="utf-8", newline=NL)
-    rel = path.relative_to(ROOT).as_posix()
+
+
+def set_permit(code, data, on, today=None):
+    """license.json の、その情報に「許可をもらった日」を入れる（on）か消す。公開データの情報は変えない"""
+    m, path, lic = load_lic(code)
+    day = (today or dt.date.today()).isoformat()
+    _permit(lic, data, day if on else None)
+    rel = save_lic(path, lic)
     if on:
         return (f"{m.name}の「{data}」を「許可をもらった」（{day}）にしました（{rel}）。{NL}"
-                "だれから・どんな条件で許可をもらったかは、同じファイルの「許可の記録」に書いておいてください。"
-                f"表の「商用利用」の色は、状況一覧を作り直すと変わります。")
+                "だれから・どんな条件で許可をもらったかは、下の「許可の記録」に書いておいてください。"
+                "表の「商用利用」の色は、状況一覧を作り直すと変わります。")
     return f"{m.name}の「{data}」の「許可をもらった」を外しました（{rel}）。"
+
+
+def add_record(code, rec):
+    """license.json の「許可の記録」に1つ足す。結果が許可なら、えらんだ情報の「許可をもらった日」も入れる"""
+    m, path, lic = load_lic(code)
+    if not isinstance(rec, dict):
+        raise ValueError("記録の形がちがいます")
+    day = str(rec.get("日付", ""))
+    dt.date.fromisoformat(day)                      # 日付でなければ ValueError
+    result = str(rec.get("結果", ""))
+    if result not in REC_RESULTS:
+        raise ValueError(f"結果は {'・'.join(REC_RESULTS)} のどれかにします")
+    who = str(rec.get("相手", "")).strip()
+    if not who:
+        raise ValueError("相手を書いてください")
+    names = {d.get("データ") for d in lic.get("データごと", [])}
+    data = [str(x) for x in rec.get("情報", [])]
+    if any(x not in names for x in data):
+        raise ValueError("情報の名前がちがいます")
+    lic.setdefault("許可の記録", []).append({"日付": day, "相手": who, "結果": result, "情報": data,
+                                         "条件": str(rec.get("条件", "")).strip(), "メモ": str(rec.get("メモ", "")).strip()})
+    got = [x for x in data if result in ("許可", "条件つきで許可")]
+    for x in got:
+        _permit(lic, x, day)
+    rel = save_lic(path, lic)
+    return (f"{m.name}の許可の記録に足しました（{day} {who}：{result}）（{rel}）。"
+            + (f"{NL}「{'・'.join(got)}」を「許可をもらった」にしました。" if got else "")
+            + f"{NL}表の「商用利用」の色は、状況一覧を作り直すと変わります。")
+
+
+def del_record(code, i, day, who):
+    """「許可の記録」の i 番目を消す（日付と相手が合うときだけ。「許可をもらった日」はそのまま）"""
+    m, path, lic = load_lic(code)
+    recs = lic.get("許可の記録", [])
+    if not (0 <= i < len(recs)) or recs[i].get("日付") != day or recs[i].get("相手") != who:
+        raise ValueError("消す記録が見つかりません（状況一覧を作り直してから、もう一度やってください）")
+    del recs[i]
+    rel = save_lic(path, lic)
+    return f"{m.name}の許可の記録（{day} {who}）を消しました（{rel}）。「許可をもらった」の ✓ はそのままです。"
 
 
 def steps(tool, code):
@@ -169,6 +225,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, "だめです")
         try:
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            if req.get("tool") == "record":
+                with LOCK:
+                    return self.send(200, add_record(str(req.get("code")), req.get("rec")))
+            if req.get("tool") == "record_del":
+                with LOCK:
+                    return self.send(200, del_record(str(req.get("code")), int(req.get("i")), str(req.get("日付")), str(req.get("相手"))))
             if req.get("tool") == "permit":
                 with LOCK:
                     return self.send(200, set_permit(str(req.get("code")), str(req.get("data")), bool(req.get("on"))))
