@@ -211,5 +211,8 @@ def make_calendar(folder, year):
         for p in problems:
             print("  ！", p)
         raise ValueError(f"市の表と合わないところが {len(problems)} あります")
-    return {"year": year, "schedules": schedules, "areas": areas,
+    out = {"year": year}
+    if year in START:
+        out["from"] = START[year]          # アプリはこの日より前の月を出さない
+    return {**out, "schedules": schedules, "areas": areas,
             "yearEnd": {"off": [f"{year}-12-31", f"{year + 1}-01-03"], "tentative": False}}

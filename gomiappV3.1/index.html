@@ -891,7 +891,7 @@ function usuallyCollected(d){
   const s = calState.area.c + ":" + calState.area.s;
   if (!usualWd[s]){
     const cnt = Array(7).fill(0), tot = Array(7).fill(0);
-    for (let x = new Date(CAL.year, 3, 1); inRange(x); x = addDays(x, 1)){
+    for (let x = calFrom(); inRange(x); x = addDays(x, 1)){
       tot[x.getDay()]++;
       if ((sched().days[ymd(x)] || []).length) cnt[x.getDay()]++;
     }
@@ -932,7 +932,9 @@ function notices(){
 }
 const catsOn = d => (sched().days[ymd(d)] || []).slice().sort((a,b) => CAL_ORDER.indexOf(a) - CAL_ORDER.indexOf(b));
 const movedOn = d => sched().moved[ymd(d)] || [];
-const inRange = d => { const k = ymd(d); return k >= `${CAL.year}-04-01` && k <= `${CAL.year+1}-03-31`; };
+// カレンダーのはじまり（ふつうは4月1日。年度のとちゅうで分け方が変わった市は calendar.js の from。例：相模原市は令和8年10月から）
+const calFrom = () => { const [y, m, d] = (CAL.from || `${CAL.year}-04-01`).split("-").map(Number); return new Date(y, m - 1, d); };
+const inRange = d => { const k = ymd(d); return k >= ymd(calFrom()) && k <= `${CAL.year+1}-03-31`; };
 function tag(c, cls = ""){ return `<span class="tag${ink(c)} ${cls}" style="--cc:${cssVar(c)}">${esc(SHORT[c])}</span>`; }
 // 月のカレンダーのマスの札：市の書き方のまま、「・」「／」のあとで行を分ける（金属・陶器 → 「金属・」「陶器」）。
 // 1行は3文字まで。4文字の言葉は文字を少し小さくして1行、5文字以上は3文字ずつで折り返す（ダンボール → ダンボ／ール）
@@ -981,7 +983,7 @@ function renderCal(){
   if (!calState.area || calState.picking){ renderPicker(); return; }
   const t = now();
   const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
-  if (!calState.month) calState.month = inRange(today) ? new Date(today.getFullYear(), today.getMonth(), 1) : new Date(CAL.year, 3, 1);
+  if (!calState.month) calState.month = inRange(today) ? new Date(today.getFullYear(), today.getMonth(), 1) : new Date(calFrom().getFullYear(), calFrom().getMonth(), 1);
   const a = calState.area;
   let html = `<div class="area-bar">
       <svg class="pin" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>

@@ -336,6 +336,27 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "川崎市",
    "slug": "kawasaki",
    "yomi": "かわさきし"
+  },
+  {
+   "code": "14150",
+   "pref": "14",
+   "name": "相模原市",
+   "slug": "sagamihara",
+   "yomi": "さがみはらし"
+  },
+  {
+   "code": "14205",
+   "pref": "14",
+   "name": "藤沢市",
+   "slug": "fujisawa",
+   "yomi": "ふじさわし"
+  },
+  {
+   "code": "14201",
+   "pref": "14",
+   "name": "横須賀市",
+   "slug": "yokosuka",
+   "yomi": "よこすかし"
   }
  ]
 }/*MUNIS-END*/;

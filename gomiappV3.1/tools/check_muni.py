@@ -132,6 +132,8 @@ def check(m, lg, geo_cities):
         cal = m.read("calendar")
         y = cal["year"]
         start, end = dt.date(y, 4, 1), dt.date(y + 1, 3, 31)
+        if cal.get("from"):              # 年度のとちゅうからのカレンダー（例：相模原市の令和8年度は10月から）
+            start = dt.date.fromisoformat(cal["from"])
         used = set()
         for sid, s in cal["schedules"].items():
             if not s.get("days"):
@@ -151,8 +153,9 @@ def check(m, lg, geo_cities):
                 if bad:
                     say(BAD, f"収集日：日程「{sid}」の {k} に city.js にない区分があります：{'・'.join(bad)}")
                     break
-            if len(months) < 12:
-                say(WARN, f"収集日：日程「{sid}」に収集日のない月があります（{sorted(set(range(1, 13)) - months)}月）")
+            want = {(start.replace(day=1) + dt.timedelta(days=31 * i)).month for i in range(12) if start.replace(day=1) + dt.timedelta(days=31 * i) <= end}
+            if want - months:
+                say(WARN, f"収集日：日程「{sid}」に収集日のない月があります（{sorted(want - months)}月）")
             if f"{y + 1}-01-01" in s["days"]:
                 say(WARN, f"収集日：日程「{sid}」の1月1日に収集があります（年末年始の休みが入っているか確かめる）")
             bad = [c for c in s.get("rules", {}) if c not in cats]
