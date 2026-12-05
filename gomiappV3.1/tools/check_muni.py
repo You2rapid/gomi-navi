@@ -228,6 +228,11 @@ def check(m, lg, geo_cities):
                     say(BAD, f"license.json：「{d.get('データ', '?')}」に必要な項目がありません：{'・'.join(miss)}")
                 if d.get("商用利用") not in JUDGE:
                     say(BAD, f"license.json：「{d.get('データ', '?')}」の商用利用が {'・'.join(JUDGE)} のどれでもありません")
+                if "許可をもらった日" in d:   # 管理アプリの「許可をもらった」のチェックで入る
+                    try:
+                        dt.date.fromisoformat(d["許可をもらった日"])
+                    except (TypeError, ValueError):
+                        say(BAD, f"license.json：「{d.get('データ', '?')}」の許可をもらった日を 2026-12-05 のような日付にする")
             if not lic.get("許可の問い合わせ先"):
                 say(WARN, "license.json：許可の問い合わせ先がありません")
         except Exception as e:

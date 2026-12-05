@@ -226,15 +226,22 @@ def check_muni(m, now_fy, holidays_year, geo_cities, web=None, today=None, zips=
     if lic_file.exists():
         try:
             lic = json.loads(lic_file.read_text(encoding="utf-8"))
-            judge = lic.get("商用利用", "要確認")
             checked = lic.get("確認した日", "")
             asked = lic.get("許可の記録", [])
-            need = [d["データ"] for d in lic.get("データごと", []) if d.get("商用利用") in ("要許可", "要確認")]
-            lv = OK if judge in ("可", "出典表示で可") else BAD if judge == "要許可" and not asked else WARN
-            detail = od_text + "／" + (f"{'・'.join(need)}が{judge}" if need else "すべて使える") + (f"（確認 {checked}）" if checked else "")
+            need, miss = lic_need(lic)
+            if not miss:
+                lv, judge = OK, "入れられる"
+                detail = od_text + "／" + (f"許可 {len(need)}/{len(need)}" if need else "すべて公開データ") + (f"（確認 {checked}）" if checked else "")
+            else:
+                judge = "要許可" if any(d.get("商用利用") == "要許可" for d in miss) else "要確認"
+                lv = BAD if judge == "要許可" and not asked else WARN
+                detail = (od_text + f"／許可 {len(need) - len(miss)}/{len(need)}・まだ：{'・'.join(d['データ'] for d in miss)}"
+                          + (f"（確認 {checked}）" if checked else ""))
             row["lic"] = (lv, judge, detail)
-            if need:
-                note(WARN, f"商用利用：{'・'.join(need)}は{judge}", lic_how(m, lic), key=f"lic-{m.code}")
+            if miss:
+                note(WARN, f"商用利用：{'・'.join(d['データ'] for d in miss)}は{judge}（アプリにはまだ入れられない）", lic_how(m, lic), key=f"lic-{m.code}")
+            elif need:
+                note(INFO, "商用利用：許可のいる情報は、すべて許可をもらいました（アプリに入れられる）", lic_how(m, lic), key=f"lic-{m.code}")
             try:
                 if checked and (today - dt.date.fromisoformat(checked)).days > 365:
                     pages = [lic.get("サイトの利用条件", {}), lic.get("オープンデータの方針", {})]
@@ -443,11 +450,19 @@ def info_human(t):
     return t
 
 
+FREE = ("可", "出典表示で可")   # 許可がいらない（オープンデータ・出典を書けば使える）
+
+
+def lic_need(lic):
+    """(許可のいる情報, そのうち許可をまだもらっていない情報)。許可をもらった情報には「許可をもらった日」がある"""
+    need = [d for d in lic.get("データごと", []) if d.get("商用利用") not in FREE]
+    return need, [d for d in need if not d.get("許可をもらった日")]
+
+
 def lic_how(m, lic):
-    """商用利用で、許可（確認）が必要な情報と、問い合わせ先・例文"""
+    """商用利用：データごとの「公開データ」「許可をもらった」と、アプリに入れられるかの判定、問い合わせ先・例文"""
     rows = lic.get("データごと", [])
-    need = [x for x in rows if x.get("商用利用") in ("要許可", "要確認")]
-    ok = [x for x in rows if x not in need]
+    need, miss = lic_need(lic)
 
     def link(x):
         # 見せるのは資料の名前だけ（もとの書き方は、マウスを乗せると出る）
@@ -458,16 +473,25 @@ def lic_how(m, lic):
             return f'<a href="{h(x["元のURL"])}" target="_blank" rel="noopener"{tip}>{h(name)}</a>'
         return f"<span{tip}>{h(name)}</span>"
 
-    out = [f"<p><b>{h(m.name)}で、商用に使う前に許可（または確認）が必要な情報</b>（{h(lic.get('確認した日', ''))} に確認）</p>",
-           '<div class="wrap2"><table class="lic"><thead><tr><th>情報</th><th>アプリで使っているもの</th><th>元にした資料</th><th>市のきまり</th><th>判定</th></tr></thead><tbody>']
-    for x in need:
-        cls = "bad" if x["商用利用"] == "要許可" else "warn"
-        out.append(f'<tr><td><b>{h(x["データ"])}</b></td><td>{h(info_human(x.get("使っている情報", "")))}</td><td>{link(x)}</td>'
-                   f'<td>{h(x.get("利用条件", ""))}</td><td class="c {cls}"><b>{h(x["商用利用"])}</b></td></tr>')
-    out.append("</tbody></table></div>")
-    if ok:
-        out.append('<p class="muted">許可がいらないもの（出典を書けば使える）：'
-                   + "、".join(f"{h(x['データ'])}（{h(src_human(x.get('元', '')).split('（')[0])}）" for x in ok) + "</p>")
+    out = [f'<div class="permit" data-code="{h(m.code)}">'
+           f'<p class="judge"></p>'
+           f"<p class=\"muted\">データごとに、<b>公開データ</b>（オープンデータや、出典を書けば使えるもの）か、<b>許可をもらった</b>かを見ます。"
+           f"どちらかに ✓ がつけば、その情報はアプリに入れられます。すべてに ✓ がつけば、{h(m.name)}をアプリ（ストア版）に入れられます。"
+           f"（利用条件は {h(lic.get('確認した日', ''))} に確認）</p>",
+           '<div class="wrap2"><table class="lic"><thead><tr><th>情報</th><th>アプリで使っているもの</th><th>元にした資料</th><th>市のきまり</th>'
+           '<th>公開データ</th><th>許可をもらった</th><th>アプリに</th></tr></thead><tbody>']
+    for x in rows:
+        free = x.get("商用利用") in FREE
+        got = x.get("許可をもらった日", "")
+        pub = f'<td class="c ok"><b>✓</b><br><small>{h(x["商用利用"])}</small></td>' if free else '<td class="c muted">－</td>'
+        if free:
+            per = '<td class="c muted"><small>いらない</small></td>'
+        else:
+            per = (f'<td class="c"><label class="permit-cb"><input type="checkbox" data-permit="{h(x["データ"])}"{" checked" if got else ""}> 許可をもらった</label>'
+                   f'<br><small class="permit-day">{h(got)}</small><br><small class="muted">市のきまり：{h(x["商用利用"])}</small></td>')
+        out.append(f'<tr data-free="{1 if free else 0}"><td><b>{h(x["データ"])}</b></td><td>{h(info_human(x.get("使っている情報", "")))}</td><td>{link(x)}</td>'
+                   f'<td>{h(x.get("利用条件", ""))}</td>{pub}{per}<td class="c verdict"></td></tr>')
+    out.append('</tbody></table></div><pre class="log permit-log" hidden></pre></div>')
     site = lic.get("サイトの利用条件", {})
     if site.get("URL"):
         out.append(f'<p>市のサイトの利用条件：<a href="{h(site["URL"])}" target="_blank" rel="noopener">{h(site["URL"])}</a>'
@@ -486,19 +510,20 @@ def lic_how(m, lic):
               "今後、アプリストアで無料（広告つき）で公開することを考えています。\n\n"
               "アプリでは、貴市の資料をもとに、次の情報をアプリ用の形に直して表示しています。\n\n"
               + "".join(f"■ {x['データ']}\n　使っている情報：{info_human(x.get('使っている情報', ''))}\n"
-                        f"　元にした資料：{src_human(x.get('元', ''))}\n\n" for x in need)
+                        f"　元にした資料：{src_human(x.get('元', ''))}\n\n" for x in miss)
               + "冊子のイラストや画像は使っていません。文章は、アプリ用に短くまとめ直しています。\n"
               "アプリには「市の公式アプリではないこと」「出典」「問い合わせ先として貴市の担当課」を表示しています。\n\n"
               "この使い方でアプリを公開してよいか、また、出典の書き方などの条件があれば教えていただけますでしょうか。\n"
               "（お名前・連絡先）")
-    out.append(f'<h4>問い合わせの例文</h4><textarea class="letter" readonly rows="{min(40, letter.count(chr(10)) + 2)}">{h(letter)}</textarea>'
-               '<button class="copy" type="button" onclick="const t=this.previousElementSibling;t.select();'
-               'if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent=&quot;写しました&quot;">文を写す</button>')
+    if miss:
+        out.append(f'<h4>問い合わせの例文</h4><p class="muted">まだ許可をもらっていない情報（{h("・".join(x["データ"] for x in miss))}）について聞く文です。</p><textarea class="letter" readonly rows="{min(40, letter.count(chr(10)) + 2)}">{h(letter)}</textarea>'
+                   '<button class="copy" type="button" onclick="const t=this.previousElementSibling;t.select();'
+                   'if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent=&quot;写しました&quot;">文を写す</button>')
     out.append("<h4>許可をもらったら</h4>" + steps(
+        "上の表で、許可をもらった情報の「許可をもらった」に ✓ を付ける（管理アプリで開いているときだけ。<code>license.json</code> に今日の日付が入る）",
         f"<code>gomiappV3.1/tools/munis/{h(m.path)}/license.json</code> の「許可の記録」に、日付・相手・結果・条件を書く",
-        "許可をもらった情報の「商用利用」を「可」（出典の指定があれば「出典表示で可」）に直し、いちばん上の「商用利用」も直す",
         "出典の書き方の指定があれば、アプリの下の出典（<code>city.js</code> の footer）を直す",
-        "<code>python gomiappV3.1/tools/status.py</code> で、ここが緑になるか確かめる"))
+        "「状況一覧を作り直す」で、表の「商用利用」が緑（入れられる）になるか確かめる"))
     out.append('<p class="muted">許可が取れない情報は、オープンデータに切り替えるか、自分のことばで書き直すか、その自治体は後回しにします。'
                "法律の判断ではないので、迷ったら市に確かめます。</p>")
     return "".join(out)
@@ -589,6 +614,8 @@ ul.notes details[open] summary::after{content:"▾ とじる"}
 .wrap2{overflow-x:auto}
 table.lic{min-width:640px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:13px}
 table.lic th{position:static}
+.permit p.judge{padding:8px 12px;border-radius:8px;margin:8px 0} .permit p.judge.ok{background:var(--ok-bg);color:var(--ok)} .permit p.judge.bad{background:var(--bad-bg);color:var(--bad)}
+label.permit-cb{white-space:nowrap;cursor:pointer;font-weight:700}
 .letter{width:100%;font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);resize:vertical}
 .copy{margin-top:6px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:700;border-radius:999px;padding:4px 14px;cursor:pointer}
 a.cell{color:inherit;text-decoration:none;display:block} a.cell b::after{content:" ›"}
@@ -697,6 +724,42 @@ document.addEventListener("change", async e => {
     if (r.ok) tr.classList.toggle("hid", !cb.checked); else cb.checked = !cb.checked;
     syncPref(tr.closest("details.pg"));
   } catch(err){ cb.checked = !cb.checked; log.textContent = "変えられませんでした：" + err + "（admin.py が止まっていないか見てください）"; }
+  cb.disabled = false;
+});
+// 商用利用：データごとに「公開データ」か「許可をもらった」なら入れられる。全部そうなら、その自治体をアプリに入れられる
+function permitJudge(box){
+  const rows = [...box.querySelectorAll("tbody tr")], miss = [];
+  rows.forEach(tr => {
+    const cb = tr.querySelector("input[data-permit]"), ok = tr.dataset.free === "1" || (cb && cb.checked);
+    const v = tr.querySelector("td.verdict"); v.className = "c verdict " + (ok ? "ok" : "bad");
+    v.innerHTML = ok ? "<b>✓ 入れられる</b>" : "<b>まだ</b>";
+    if (!ok) miss.push(tr.querySelector("td b").textContent);
+  });
+  const j = box.querySelector("p.judge");
+  j.className = "judge " + (miss.length ? "bad" : "ok");
+  j.innerHTML = miss.length ? `<b>× まだアプリ（ストア版）に入れられません</b>（許可がまだ：${miss.join("・")}）`
+                            : "<b>✓ アプリ（ストア版）に入れられます</b>（すべての情報が、公開データか許可あり）";
+}
+document.querySelectorAll("div.permit").forEach(permitJudge);
+// 「許可をもらった」のチェック（license.json の「許可をもらった日」）。admin.py で開いたときだけ変えられる
+document.addEventListener("change", async e => {
+  const cb = e.target.closest("input[data-permit]"); if (!cb) return;
+  const box = cb.closest("div.permit"), code = box.dataset.code, data = cb.dataset.permit, on = cb.checked;
+  const log = box.querySelector("pre.permit-log"); log.hidden = false;
+  if (!SERVED){ cb.checked = !on; log.textContent = "チェックを変えるには、管理アプリ（python gomiappV3.1/tools/admin.py）で開いてください。"; return; }
+  cb.disabled = true;
+  try {
+    const r = await fetch("/api/run", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tool:"permit", code, data, on})});
+    const t = await r.text(); log.textContent = t;
+    if (r.ok){
+      const day = (t.match(/\d{4}-\d{2}-\d{2}/) || [""])[0];
+      // 同じ自治体の表がほかにも出ていれば、そちらも合わせる
+      document.querySelectorAll(`div.permit[data-code="${code}"]`).forEach(b => {
+        b.querySelectorAll("input[data-permit]").forEach(x => { if (x.dataset.permit === data){ x.checked = on; x.closest("td").querySelector(".permit-day").textContent = on ? day : ""; } });
+        permitJudge(b);
+      });
+    } else cb.checked = !on;
+  } catch(err){ cb.checked = !on; log.textContent = "変えられませんでした：" + err + "（admin.py が止まっていないか見てください）"; }
   cb.disabled = false;
 });
 const CMD = {status: () => ["status.py"], latest: c => [`download_sources.py ${NY} ${c} --list`],

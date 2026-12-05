@@ -13,6 +13,7 @@
   いちばん上「令和○年度に切り替える（全部）」… 3月1日から押せる。全部の自治体を次の年度にする
                                    （download_sources.py → update_year.py → check_muni.py → status.py）
   いちばん上「状況一覧を作り直す」 … status.py
+商用利用の「くわしく」の表の「許可をもらった」のチェック … license.json のその情報に「許可をもらった日」を入れる・消す
 アプリには1年度分の収集日しか入らないので、切り替えは年度の始まり（4月）の少し前にする。
 
 このパソコンの中だけで動く（127.0.0.1）。動かせるのは上の道具だけで、ほかのサイトからは動かせない。
@@ -73,6 +74,35 @@ def set_published(code, on, pref=None):
             else f"{hits[0]['name']}（{code}）")
     return (f"{what}を{'公開する' if on else '公開しない'}にしました（data/municipalities.js）。{NL}"
             "アプリに反映するには、GitHub Desktop で Commit → Push origin。")
+
+
+def set_permit(code, data, on, today=None):
+    """license.json の、その情報（データごと）に「許可をもらった日」を入れる（on）か消す。
+    公開データ（商用利用が「可」「出典表示で可」）の情報は許可がいらないので変えない"""
+    ms = {m.code: m for m in M.munis()}
+    if code not in ms:
+        raise ValueError("自治体コードがちがいます")
+    m = ms[code]
+    path = m.tool_dir / "license.json"
+    lic = json.loads(path.read_text(encoding="utf-8"))
+    rows = lic.get("データごと", [])
+    i = next((i for i, d in enumerate(rows) if d.get("データ") == data), None)
+    if i is None:
+        raise ValueError(f"license.json に「{data}」がありません")
+    if rows[i].get("商用利用") in ("可", "出典表示で可"):
+        raise ValueError(f"「{data}」は公開データなので、許可はいりません")
+    day = (today or dt.date.today()).isoformat()
+    d = {k: v for k, v in rows[i].items() if k != "許可をもらった日"}
+    if on:   # 「商用利用」のすぐ後ろに入れる（見やすいように）
+        d = dict(sum(([(k, v), ("許可をもらった日", day)] if k == "商用利用" else [(k, v)] for k, v in d.items()), []))
+    rows[i] = d
+    path.write_text(json.dumps(lic, ensure_ascii=False, indent=2) + NL, encoding="utf-8", newline=NL)
+    rel = path.relative_to(ROOT).as_posix()
+    if on:
+        return (f"{m.name}の「{data}」を「許可をもらった」（{day}）にしました（{rel}）。{NL}"
+                "だれから・どんな条件で許可をもらったかは、同じファイルの「許可の記録」に書いておいてください。"
+                f"表の「商用利用」の色は、状況一覧を作り直すと変わります。")
+    return f"{m.name}の「{data}」の「許可をもらった」を外しました（{rel}）。"
 
 
 def steps(tool, code):
@@ -139,6 +169,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, "だめです")
         try:
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            if req.get("tool") == "permit":
+                with LOCK:
+                    return self.send(200, set_permit(str(req.get("code")), str(req.get("data")), bool(req.get("on"))))
             if req.get("tool") == "publish":
                 with LOCK:
                     return self.send(200, set_published(str(req.get("code")), bool(req.get("on")),
