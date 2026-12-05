@@ -430,6 +430,19 @@ def src_human(t):
     return t.strip(" ・、。")
 
 
+def info_human(t):
+    """license.json の「使っている情報」から、作業のメモ（見くらべ用・読み取った・書き写した）をはぶく"""
+    t = re.sub(r"を読み取った(?=\d)", "の", t)                  # 「早見表を読み取った1214件」→「早見表の1214件」
+    t = re.sub(r"、[^、。（]*（見くらべ用?）", "", t)              # 見くらべるためだけに使った資料（アプリには出ない）
+    t = re.sub(r"見くらべ用?・|・見くらべ用?", "", t)
+
+    def paren(mt):
+        ss = [s for s in mt.group(1).split("。") if s.strip() and not re.search(r"読み取った|書き写した|見くらべ", s)]
+        return f"（{'。'.join(ss)}）" if ss else ""
+    t = re.sub(r"（([^（）]*)）", paren, t)
+    return t
+
+
 def lic_how(m, lic):
     """商用利用で、許可（確認）が必要な情報と、問い合わせ先・例文"""
     rows = lic.get("データごと", [])
@@ -449,7 +462,7 @@ def lic_how(m, lic):
            '<div class="wrap2"><table class="lic"><thead><tr><th>情報</th><th>アプリで使っているもの</th><th>元にした資料</th><th>市のきまり</th><th>判定</th></tr></thead><tbody>']
     for x in need:
         cls = "bad" if x["商用利用"] == "要許可" else "warn"
-        out.append(f'<tr><td><b>{h(x["データ"])}</b></td><td>{h(x.get("使っている情報", ""))}</td><td>{link(x)}</td>'
+        out.append(f'<tr><td><b>{h(x["データ"])}</b></td><td>{h(info_human(x.get("使っている情報", "")))}</td><td>{link(x)}</td>'
                    f'<td>{h(x.get("利用条件", ""))}</td><td class="c {cls}"><b>{h(x["商用利用"])}</b></td></tr>')
     out.append("</tbody></table></div>")
     if ok:
@@ -472,7 +485,7 @@ def lic_how(m, lic):
               "個人で「ごみ出しカレンダー」という、ごみの収集日と分け方を調べるアプリ（ウェブ版と、Android・iPhone のアプリ）を作っています。\n"
               "今後、アプリストアで無料（広告つき）で公開することを考えています。\n\n"
               "アプリでは、貴市の資料をもとに、次の情報をアプリ用の形に直して表示しています。\n\n"
-              + "".join(f"■ {x['データ']}\n　使っている情報：{x.get('使っている情報', '')}\n"
+              + "".join(f"■ {x['データ']}\n　使っている情報：{info_human(x.get('使っている情報', ''))}\n"
                         f"　元にした資料：{src_human(x.get('元', ''))}\n\n" for x in need)
               + "冊子のイラストや画像は使っていません。文章は、アプリ用に短くまとめ直しています。\n"
               "アプリには「市の公式アプリではないこと」「出典」「問い合わせ先として貴市の担当課」を表示しています。\n\n"
