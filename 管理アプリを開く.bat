@@ -4,4 +4,4 @@ rem Keep this file ASCII only: Japanese lines break in cmd. Japanese messages ar
 chcp 65001 >nul
 cd /d "%~dp0"
 python gomiappV3.1\tools\admin.py --bat
-pause
+pause >nul
