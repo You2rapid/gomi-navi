@@ -186,8 +186,20 @@ def main():
     global PORT
     # --port=8768 のように付けると、ちがう番号で開く（ためしに動かすとき。ふだんは 8766）
     PORT = next((int(a[7:]) for a in sys.argv if a.startswith("--port=")), PORT)
-    srv = ThreadingHTTPServer((HOST, PORT), Handler)
     url = f"http://{HOST}:{PORT}/"
+    if "--bat" in sys.argv:            # 管理アプリを開く.bat から（bat は文字化けしないよう英数字だけなので、案内はここで出す）
+        print("管理アプリを開いています… ブラウザに " + url + " が開きます。")
+        print("終わるときは、この画面を閉じるか Ctrl+C を押してください。")
+        print("この黒い画面を閉じると、管理アプリのボタンは使えなくなります（見るだけはできます）。")
+        print()
+    try:
+        srv = ThreadingHTTPServer((HOST, PORT), Handler)
+    except OSError:
+        print(f"{PORT} 番はもう使われています。管理アプリがすでに開いているかもしれません。")
+        print(f"ブラウザで {url} を開いてください（開けないときは、パソコンを再起動するか、この文を Claude に見せてください）。")
+        if "--no-open" not in sys.argv:
+            webbrowser.open(url)
+        sys.exit(1)
     print(f"管理アプリ：{url}  （止めるときは Ctrl+C）")
     if "--no-open" not in sys.argv:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
@@ -198,4 +210,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise
+    except BaseException:
+        if "--bat" not in sys.argv:
+            raise
+        import traceback
+        traceback.print_exc()
+        print()
+        print("うまく開けませんでした。上の文を Claude に見せてください。")
+        sys.exit(1)
