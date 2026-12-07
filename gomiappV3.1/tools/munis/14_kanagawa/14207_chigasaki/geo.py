@@ -1,0 +1,61 @@
+"""神奈川県 茅ヶ崎市（14207）：e-Stat の町丁 → アプリの地区（収集カレンダーのページの地区ごとの町名。1つの町名が1つの地区）。
+
+このファイルのきまり（tools/build_geo.py から使う）:
+  town_info(towns, cal) … e-Stat の町丁ごとに、アプリの地区との対応を返す（c：地区の候補の番号の一覧）
+  extra(cal)            … 自治体ぜんたいの追加データ（なければ {}）
+  search_words(cal)     … 検索用の町名に足す呼び名 {呼び名: [地区の番号, …]}
+地図（KML）：元データ/14_神奈川県/14207_茅ヶ崎市/地図/r2ka14207.kml
+
+  ・e-Stat の町名から「○丁目」をとった名前が、市のページの町名と同じ地区にする。
+  ・町名は、カレンダーのページの「1番地区 香川・松風台・…地区」の町名。1つの町名が1つの地区。
+"""
+import re
+import unicodedata
+
+TOWN_SEARCH = True
+KANJI = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+
+
+def loose(s):
+    s = unicodedata.normalize("NFKC", s).replace("ヶ", "ケ").replace("ヵ", "カ")
+    return re.sub(r"\s+|\(.*?\)", "", s)
+
+
+def estat(t):
+    t = loose(t)
+    m = re.fullmatch(r"(.+?)([一二三四五六七八九十]+)丁目", t)
+    if not m:
+        return t, None
+    k = m[2]
+    v = KANJI[k] if len(k) == 1 else (10 + KANJI.get(k[1:], 0) if k.startswith("十") else KANJI[k[0]] * 10 + KANJI.get(k[2:], 0))
+    return m[1], v
+
+
+def key(n):
+    """地区名 → (町名, 丁目 / None)"""
+    n = loose(re.sub(r"（.*?）", "", n))
+    m = re.fullmatch(r"(.+?)(\d+)丁目", n)
+    return (m[1], int(m[2])) if m else (n, None)
+
+
+def town_info(towns, cal):
+    keys = [key(a["n"]) for a in cal["areas"]]
+    out, miss = [], []
+    for t in towns:
+        town, ch = estat(t["name"])
+        c = [i for i, (tw, k) in enumerate(keys) if tw == town and k is not None and k == ch]
+        if not c:
+            c = [i for i, (tw, k) in enumerate(keys) if tw == town and k is None]
+        if not c:
+            miss.append(t["name"])
+        out.append({"c": c})
+    print(f"  茅ヶ崎市：地区が決まらない町丁 {len(miss)}／{len(towns)}（{'・'.join(miss)}）")
+    return out
+
+
+def extra(cal):
+    return {}
+
+
+def search_words(cal):
+    return {}
