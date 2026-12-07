@@ -364,6 +364,27 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "よこすかし"
   },
   {
+   "code": "14203",
+   "pref": "14",
+   "name": "平塚市",
+   "slug": "hiratsuka",
+   "yomi": "ひらつかし"
+  },
+  {
+   "code": "14207",
+   "pref": "14",
+   "name": "茅ヶ崎市",
+   "slug": "chigasaki",
+   "yomi": "ちがさきし"
+  },
+  {
+   "code": "14213",
+   "pref": "14",
+   "name": "大和市",
+   "slug": "yamato",
+   "yomi": "やまとし"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
