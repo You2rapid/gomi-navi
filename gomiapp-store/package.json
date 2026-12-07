@@ -7,9 +7,11 @@
     "copy": "node scripts/copy-web.mjs",
     "sync": "node scripts/copy-web.mjs && npx cap sync",
     "android": "node scripts/copy-web.mjs && npx cap sync android && npx cap open android",
+    "android:adtest": "node scripts/copy-web.mjs --ads-test && npx cap sync android && npx cap open android",
     "ios": "node scripts/copy-web.mjs && npx cap sync ios && npx cap open ios"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor/android": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "^8.6.2",

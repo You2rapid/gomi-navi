@@ -10,12 +10,13 @@
 | 通知 | 日にちを長押し →「この日を知らせる」で、その日の予定を通知つきでスマホのカレンダーに入れるファイル（.ics）を作る | 日にちを長押し →「この日を知らせる」で、**スマホの中でその日だけ1回の通知を予約する**（ローカル通知）。Android は「ぴったりの時刻のアラーム」の許可を使わないので、数分ずれることがある（Google Play で目覚まし・カレンダー以外のアプリには許されていない） |
 | データ | 同じ場所から読む（オフラインは Service Worker） | まず公開ページ（`REMOTE`）から読み、スマホに保存。電波がなければ保存したもの、なければアプリに入っているもの。**毎年4月の更新は、公開ページを直すだけで届く（審査なし）** |
 | アイコンの数字の印 | 対応するスマホだけ | なし |
+| 広告 | AdSense（ページの下に1つ） | AdMob（画面の下のバナー）。どちらも `data/ads.js` で、市の許可がそろった自治体だけに出す（くわしくは `../gomiappV3.1/ADS.md`） |
 
 ## フォルダ
 
 | 場所 | 中身 |
 | --- | --- |
-| `package.json` | 使う部品（Capacitor・ローカル通知）と、よく使うコマンド |
+| `package.json` | 使う部品（Capacitor・ローカル通知・AdMob）と、よく使うコマンド |
 | `capacitor.config.json` | アプリの ID（`appId`）・名前・通知のアイコン |
 | `scripts/copy-web.mjs` | `../gomiappV3.1` を `www/` に写す（`tools/` と `sw.js` は写さない） |
 | `assets/` | アイコンの元の絵（`python gomiappV3.1/tools/make_icons.py` で作る） |
@@ -66,6 +67,17 @@ gradlew assembleDebug
 4. `npm run ios` で Xcode が開くので、iPhone をつないで ▶
 
 Mac がなくても、クラウドの Mac（Codemagic・GitHub Actions など）で作ることもできます。
+
+## 広告（AdMob）をためす
+
+```
+npm run android:adtest
+```
+
+`npm run android` と同じですが、Google のテスト広告（「Test Ad」のバナー）が、どの自治体でも画面の下に出る版を作ります。
+- テスト広告は押してもお金は動きません。自分のスマホで本物の広告を押すと AdMob のアカウントが止められることがあるので、ためすときはこれを使う。
+- **ストアに出すときは、かならず `npm run android`（または `npm run sync`）で作り直す**（ためしの印が消える）。
+- AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id`（今は Google のテスト用）。AdMob に登録したら自分の ID に書きかえる。広告ユニットの ID は `../gomiappV3.1/data/ads.js` に書く。
 
 ## 中身を直したあと
 

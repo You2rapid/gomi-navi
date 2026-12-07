@@ -1,7 +1,9 @@
 // アプリの中身（../gomiappV3.1）を www/ に写す。ストアのアプリには www/ の中身が入る。
 // 写さないもの：tools/（データを作る道具）、sw.js（オフライン用のしくみ。ストアのアプリでは使わない）
 // 使い方：npm run copy（npm run sync・android・ios でも先に動く）
-import { cpSync, rmSync, existsSync } from "node:fs";
+// --ads-test を付けると、広告のためしの版にする（Google のテスト広告がどの自治体でも出る。npm run android:adtest）。
+//   ストアに出すときは、付けずに作り直す（npm run android か npm run sync）。
+import { cpSync, rmSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,3 +25,14 @@ cpSync(SRC, DEST, {
   },
 });
 console.log(`写しました：${SRC} → ${DEST}`);
+if (process.argv.includes("--ads-test")) {
+  const html = join(DEST, "index.html");
+  const tag = '<script src="data/ads.js"></script>';
+  const text = readFileSync(html, "utf8");
+  if (!text.includes(tag)) {
+    console.error("index.html に広告の設定の読み込みが見つかりません");
+    process.exit(1);
+  }
+  writeFileSync(html, text.replace(tag, tag + "\n<script>window.GOMI_ADS_TEST = true;</script>"));
+  console.log("広告のためしの版にしました（Google のテスト広告が出ます。ストアに出すときは npm run android で作り直す）");
+}

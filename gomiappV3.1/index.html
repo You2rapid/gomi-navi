@@ -285,6 +285,11 @@ a{color:var(--accent)}
 .next-box .more{border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer;padding:4px 0 0;font-size:14px}
 
 footer{font-size:12px;color:var(--muted);padding:8px 0 30px;text-align:center}
+/* 広告の枠（data/ads.js で出す自治体を決める。ためしは ?ads=test） */
+.ad-box{margin:-60px auto 18px;max-width:728px;text-align:center}
+.ad-box .ad-label{font-size:11px;color:var(--muted);margin:0 0 2px}
+.ad-box .ad-test{display:grid;place-items:center;height:100px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface-2);color:var(--muted);font-size:13px;line-height:1.5}
+body.ad-native{padding-bottom:var(--ad-h,0px)}
 .theme-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:34px;height:34px;cursor:pointer;margin-left:auto;flex:none}
 /* ===== カメラで調べる ===== */
 .search-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
@@ -404,10 +409,12 @@ footer{font-size:12px;color:var(--muted);padding:8px 0 30px;text-align:center}
     <section id="view-guide" hidden></section>
     <section id="view-rules" hidden></section>
   </main>
+  <div class="ad-box" id="adBox" hidden></div>
   <footer>
     <div id="cityFoot"></div>
     カメラでの判定は Google の MobileNet と TensorFlow.js（Apache License 2.0）をスマホの中で動かしています。写真は外に送りません。<br>
-    「今いる場所から探す」は、政府統計の総合窓口（e-Stat）の国勢調査（令和2年）町丁・字等別境界データを加工して使っています。位置情報は外に送りません。
+    「今いる場所から探す」は、政府統計の総合窓口（e-Stat）の国勢調査（令和2年）町丁・字等別境界データを加工して使っています。位置情報は外に送りません。<br>
+    <a href="privacy.html" style="color:inherit">プライバシーポリシー</a>
   </footer>
 </div>
 
@@ -421,11 +428,12 @@ function gomiData(code, kind, data){ (window.GOMI_DATA[code] = window.GOMI_DATA[
 </script>
 <script src="data/municipalities.js"></script>
 <script src="data/holidays.js"></script>
+<script src="data/ads.js"></script>
 <script>
 // ストアのアプリ：前に公開ページから取ってきた新しい自治体の一覧・祝日があれば、アプリに入っているものの代わりに使う
 try {
   if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())
-    ["data/municipalities.js", "data/holidays.js"].forEach(p => { const s = localStorage.getItem("gomi31-data:" + p); if (s) (0, eval)(s); });
+    ["data/municipalities.js", "data/holidays.js", "data/ads.js"].forEach(p => { const s = localStorage.getItem("gomi31-data:" + p); if (s) (0, eval)(s); });
 } catch(e){}
 </script>
 <script>
@@ -794,6 +802,7 @@ function useCity(id){
   $("#brandSub").textContent = `${CITY.name}・分別検索つき`;
   $("#cityFoot").innerHTML = CITY.footer + "<br>";
   renderChips(); renderGuide(); renderRules(); render();
+  updateAds();
 }
 // 表示中の地区の市に合わせる（地区がなければ、えらんでいる市）
 function syncCity(){ useCity(calState.area ? calState.area.c : calState.city); }
@@ -2027,8 +2036,70 @@ async function start(){
   if (NATIVE){
     // ストアのアプリ：通知を予約し直す（先の分を足す）。自治体の一覧・祝日は新しいものを取ってきて、次に開いたときから使う
     scheduleNative().then(() => renderCal());
-    ["data/municipalities.js", "data/holidays.js"].forEach(p => dataText(p).catch(() => {}));
+    ["data/municipalities.js", "data/holidays.js", "data/ads.js"].forEach(p => dataText(p).catch(() => {}));
   }
+}
+/* ===== 広告 =====
+   data/ads.js の on が true で、表示中の自治体が munis に入っているときだけ出す（市の許可がそろった自治体だけ）。
+   ・ブラウザ版：AdSense（adsense.client・slot が入っていれば）。ページの下（フッターの上）に1つだけ。
+   ・ストアのアプリ：AdMob のバナーを画面の下に出す（admob.android・ios。全画面の広告は使わない）。
+   ためしに見る：ブラウザ版は ?ads=test（ためしの枠。このスマホ・パソコンだけ。?ads=off で消える）、
+   ストアのアプリは npm run android:adtest で作ったもの（GOMI_ADS_TEST。Google のテスト広告）。 */
+const ADS_TEST_KEY = "gomi31-ads-test";
+try {
+  const q = new URLSearchParams(location.search).get("ads");
+  if (q === "test") localStorage.setItem(ADS_TEST_KEY, "1");
+  if (q === "off") localStorage.removeItem(ADS_TEST_KEY);
+} catch(e){}
+const adsTest = () => { if (window.GOMI_ADS_TEST) return true; try { return localStorage.getItem(ADS_TEST_KEY) === "1"; } catch(e){ return false; } };
+const adsFor = code => { const a = window.GOMI_ADS || {}; return !!(a.on && (a.munis || []).includes(code)); };
+let adShown = null;    // いま出している広告（"web"・"test"・"native"）
+function updateAds(){
+  const test = adsTest(), want = test || adsFor(CITY_ID), a = window.GOMI_ADS || {};
+  if (NATIVE) return nativeAd(want, test, a.admob || {});
+  const box = $("#adBox");
+  if (!want){ box.hidden = true; return; }
+  box.hidden = false;
+  if (test){
+    if (adShown !== "test") box.innerHTML = `<p class="ad-label">広告</p><div class="ad-test">ここに広告が出ます（ためしの表示）<br>はば いっぱい × 高さ 約100</div>`;
+    adShown = "test"; return;
+  }
+  const g = a.adsense || {};
+  if (!g.client || !g.slot){ box.hidden = true; return; }
+  if (adShown === "web") return;     // AdSense の枠は1回だけ作る（自治体を変えても同じ枠のまま）
+  adShown = "web";
+  box.innerHTML = `<p class="ad-label">広告</p><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(g.client)}" data-ad-slot="${esc(g.slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+  const sc = document.createElement("script");
+  sc.async = true; sc.crossOrigin = "anonymous";
+  sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(g.client);
+  document.head.appendChild(sc);
+  (window.adsbygoogle = window.adsbygoogle || []).push({});
+}
+// ストアのアプリ：AdMob のバナー（@capacitor-community/admob）。テストのときは Google のテスト広告の ID を使う
+const ADMOB_TEST = {android: "ca-app-pub-3940256099942544/6300978111", ios: "ca-app-pub-3940256099942544/2934735716"};
+let admobReady = null;
+async function nativeAd(want, test, ids){
+  const AdMob = (window.Capacitor.Plugins || {}).AdMob;
+  if (!AdMob) return;
+  try {
+    if (!want){
+      if (adShown === "native"){ await AdMob.removeBanner(); adShown = null; document.body.style.setProperty("--ad-h", "0px"); }
+      return;
+    }
+    if (adShown === "native") return;
+    const os = window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios" ? "ios" : "android";
+    const id = test ? ADMOB_TEST[os] : ids[os];
+    if (!id) return;
+    if (!admobReady){
+      admobReady = AdMob.initialize({initializeForTesting: test});
+      // バナーの高さだけ、画面の下をあける（カレンダーや一覧がバナーの下にかくれないように）
+      AdMob.addListener("bannerAdSizeChanged", s => document.body.style.setProperty("--ad-h", ((s && s.height) || 0) + "px"));
+      document.body.classList.add("ad-native");
+    }
+    await admobReady;
+    await AdMob.showBanner({adId: id, adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0, isTesting: test});
+    adShown = "native";
+  } catch(e){ /* 広告が出せなくても、アプリはそのまま使える */ }
 }
 start();
 // 日付が変わったら（アプリを開きっぱなしでも）表示を更新
