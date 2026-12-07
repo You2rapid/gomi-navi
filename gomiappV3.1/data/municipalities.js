@@ -26,6 +26,11 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "code": "14",
    "name": "神奈川県",
    "slug": "kanagawa"
+  },
+  {
+   "code": "12",
+   "name": "千葉県",
+   "slug": "chiba"
   }
  ],
  "munis": [
@@ -357,6 +362,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "横須賀市",
    "slug": "yokosuka",
    "yomi": "よこすかし"
+  },
+  {
+   "code": "12100",
+   "pref": "12",
+   "name": "千葉市",
+   "slug": "chiba",
+   "yomi": "ちばし"
+  },
+  {
+   "code": "12204",
+   "pref": "12",
+   "name": "船橋市",
+   "slug": "funabashi",
+   "yomi": "ふなばしし"
   }
  ]
 }/*MUNIS-END*/;
