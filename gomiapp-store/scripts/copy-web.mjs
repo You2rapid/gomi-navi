@@ -1,5 +1,5 @@
 // アプリの中身（../gomiappV3.1）を www/ に写す。ストアのアプリには www/ の中身が入る。
-// 写さないもの：tools/（データを作る道具）、sw.js（オフライン用のしくみ。ストアのアプリでは使わない）
+// 写さないもの：tools/（データを作る道具）、sw.js（オフライン用のしくみ。ストアのアプリでは使わない）、ADS.md・SERVER.md（手順書）
 // 使い方：npm run copy（npm run sync・android・ios でも先に動く）
 // --ads-test を付けると、広告のためしの版にする（Google のテスト広告がどの自治体でも出る。npm run android:adtest）。
 //   ストアに出すときは、付けずに作り直す（npm run android か npm run sync）。
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(dirname(fileURLToPath(import.meta.url)));
 const SRC = join(here, "..", "gomiappV3.1");
 const DEST = join(here, "www");
-const SKIP = ["tools", "sw.js"];
+const SKIP = ["tools", "sw.js", "ADS.md", "SERVER.md"];
 
 if (!existsSync(join(SRC, "index.html"))) {
   console.error("アプリの中身が見つかりません：" + SRC);

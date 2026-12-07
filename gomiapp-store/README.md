@@ -16,14 +16,15 @@
 
 | 場所 | 中身 |
 | --- | --- |
-| `package.json` | 使う部品（Capacitor・ローカル通知・AdMob）と、よく使うコマンド |
+| `package.json` | 使う部品（Capacitor・ローカル通知・AdMob・Firebase の計測とクラッシュ報告）と、よく使うコマンド |
+| `android/app/google-services.json` | Firebase の設定（ご自分で Firebase の画面からダウンロードして置く。**GitHub には上げない**。ないときは Firebase を使わずに作る。くわしくは `../gomiappV3.1/SERVER.md`） |
 | `capacitor.config.json` | アプリの ID（`appId`）・名前・通知のアイコン |
 | `scripts/copy-web.mjs` | `../gomiappV3.1` を `www/` に写す（`tools/` と `sw.js` は写さない） |
 | `assets/` | アイコンの元の絵（`python gomiappV3.1/tools/make_icons.py` で作る） |
 | `android/` | Android のアプリ（Android Studio で開く） |
 | `ios/` | iPhone のアプリ（Mac で `npx cap add ios` すると作られる。まだない） |
 
-`node_modules/`・`www/`・署名の鍵は GitHub に上げません（`.gitignore`）。
+`node_modules/`・`www/`・署名の鍵・`google-services.json` は GitHub に上げません（`.gitignore`）。
 
 ## はじめに（1回だけ）
 

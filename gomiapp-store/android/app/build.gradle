@@ -51,7 +51,9 @@ try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {
         apply plugin: 'com.google.gms.google-services'
+        // Firebase のクラッシュ報告。google-services.json がないとき（GitHub から取ってきたまま）は使わない
+        apply plugin: 'com.google.firebase.crashlytics'
     }
 } catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+    logger.info("google-services.json がないので、Firebase（計測・クラッシュ報告）は使わずに作ります")
 }

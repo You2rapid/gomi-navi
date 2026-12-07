@@ -15,3 +15,6 @@ ios/DerivedData/
 *.jks
 *.keystore
 keystore.properties
+# Firebase の設定ファイル（Firebase の画面からダウンロードして置く。公開のリポジトリには上げない）
+google-services.json
+GoogleService-Info.plist

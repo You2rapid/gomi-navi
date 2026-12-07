@@ -42,18 +42,8 @@ window.GOMI_ADS = {
 
 AdSense は `you2rapid.github.io/gomi-navi/` のような場所では申し込めないので、**自分のドメイン**（例：`gomi-calendar.jp`）が要ります。
 
-公開先の候補：
-
-| | Cloudflare Pages | Firebase Hosting | GitHub Pages（今） |
-| --- | --- | --- | --- |
-| 料金 | 無料（通信量の上限なし） | 無料の枠は **1日 360MB・保存 10GB** まで。こえると止まるか、クレジットカードを登録した従量課金（Blaze）に | 無料（月 100GB 目安） |
-| 独自ドメイン | できる（ドメインも Cloudflare で買える） | できる | できる |
-| 更新のしかた | GitHub に Push すると自動で公開（今と同じ） | `firebase deploy` のコマンド（自動にするには GitHub Actions の設定が要る） | Push で自動 |
-| サーバーでの処理 | Workers（無料の枠あり） | Cloud Functions（Blaze が要る） | できない |
-| ほかの Google のサービス | 別 | AdMob・Google アナリティクスと同じ Google のアカウントでまとめやすい | 別 |
-
-このアプリは1回開くとデータ（品目・地図など）を数MB読むので、利用者が増えると Firebase の無料の枠（1日 360MB）はすぐこえます。
-**Push で自動で公開でき、通信量が無料の Cloudflare Pages がおすすめ**です。Firebase にするなら、Blaze（従量課金）にする前提で考えます。
+公開先は **Cloudflare Pages**（独自ドメイン）に決めました。手順は `SERVER.md` にあります。
+（Firebase Hosting は無料で配れるのが1日 360MB までなので、置き場所には使いません。Firebase はストアのアプリの計測とクラッシュ報告に使います）
 
 ### 2. AdSense（ブラウザ版）
 
