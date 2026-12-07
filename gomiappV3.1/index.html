@@ -690,12 +690,12 @@ function nextBox(c, rd){
   if (cs.length > 1) return `<div class="next-box">
     <div class="lbl">次に出せる日（${esc(calState.area.n)}）</div>
     ${cs.filter(k => sched().rules[k]).map(k => { const d = nextOn(k); return `<div class="small" style="margin-top:4px"><b>${esc((LONG[k] || k).replace(/（[^（）]*地域）$/, ""))}</b>：${d ? `<b>${md(d)}</b>（${untilText(d)}）` : "今年度はもうありません"}</div>`; }).join("")}
-    <div class="small">${cutText()}まで</div>
+    <div class="small">${cutsText(cs.filter(k => sched().rules[k]))}まで</div>
     <button class="more" data-gocal>カレンダーで見る →</button></div>`;
   const d = nextOn(c);
   return `<div class="next-box">
     <div class="lbl">次に出せる日（${esc(calState.area.n)}）</div>
-    ${d ? `<div class="dt">${md(d)}<span class="in">${untilText(d)}</span></div><div class="small">${esc(sched().rules[c] || "")}・${cutText()}まで</div>`
+    ${d ? `<div class="dt">${md(d)}<span class="in">${untilText(d)}</span></div><div class="small">${esc(sched().rules[c] || "")}・${cutText(c)}まで</div>`
         : `<div class="small">今年度のカレンダーにはもう収集日がありません。</div>`}
     <button class="more" data-gocal>カレンダーで見る →</button></div>`;
 }
@@ -808,9 +808,23 @@ function useCity(id){
 function syncCity(){ useCity(calState.area ? calState.area.c : calState.city); }
 // 出す時刻（30分は「半」と短く書く。例：朝8時半）
 // 出す時刻は地区ごとに決まっていればそれを使う（光市の大和地区は朝7時30分まで）
-const cutOf = () => (calState.area && calState.area.c === CITY_ID && CAL && CAL.schedules[calState.area.s] && CAL.schedules[calState.area.s].cut) || CITY.cut;
-const cutText = () => { const c = cutOf(); return `朝${c[0]}時${c[1] === 30 ? "半" : c[1] ? c[1] + "分" : ""}`; };
-const isLate = t => { const c = cutOf(); return t.getHours() * 60 + t.getMinutes() >= c[0] * 60 + c[1]; };
+// 区分ごとに出す時刻がちがう地区は、日程の cutCat に書く（船橋市の夜間収集地区は、可燃ごみだけ夜7時30分まで）
+const curSched = () => calState.area && calState.area.c === CITY_ID && CAL && CAL.schedules[calState.area.s];
+const cutOf = c => { const s = curSched(); return (s && c && s.cutCat && s.cutCat[c]) || (s && s.cut) || CITY.cut; };
+const cutMin = c => { const x = cutOf(c); return x[0] * 60 + x[1]; };
+const cutText = c => clock(cutMin(c));
+const isLate = (t, c) => t.getHours() * 60 + t.getMinutes() >= cutMin(c);
+// いくつかの区分の出す時刻（同じなら「朝8時半」、ちがえば「可燃ごみは夜7時半、不燃ごみは朝8時半」）
+function cutsGroup(cs, minOf, nameOf){
+  const g = new Map();
+  cs.forEach(c => { const m = minOf(c); g.set(m, (g.get(m) || []).concat(c)); });
+  if (g.size <= 1) return clock(cs.length ? minOf(cs[0]) : minOf());
+  return [...g].sort((a, b) => a[0] - b[0]).map(([m, xs]) => `${xs.map(nameOf).join("・")}は${clock(m)}`).join("、");
+}
+const cutsText = cs => cutsGroup(cs, cutMin, c => LONG[c] || c);
+// 通知・カレンダーに入れる用（表示中でない地区 a）
+const cutMinArea = (a, c) => { const s = CITIES[a.c].cal.schedules[a.s], x = (s && c && s.cutCat && s.cutCat[c]) || cutOfArea(a); return x[0] * 60 + x[1]; };
+const cutsTextArea = (a, cs) => cutsGroup(cs, c => cutMinArea(a, c), c => CITIES[a.c].long[c] || c);
 // 地区の説明（例：周南市徳山地域・A日程／下松市）
 const areaSub = a => { const cy = CITIES[a.c], sl = cy.schedLabel(a.s); return cy.name + (a.r ? cy.regionName(a.r) : "") + (sl && sl !== a.n ? "・" + sl : ""); };
 
@@ -885,7 +899,7 @@ function nextFor(c, rd){
 // カレンダーの札の次の日
 function nextOn(c){
   if (!CAL || !calState.area || calState.area.c !== CITY_ID || !sched().rules[c]) return null;
-  let d = isLate(now()) ? addDays(today0(), 1) : today0();
+  let d = isLate(now(), c) ? addDays(today0(), 1) : today0();
   for (let i = 0; i < 400 && inRange(d); i++, d = addDays(d, 1))
     if ((sched().days[ymd(d)] || []).includes(c)) return d;
   return null;
@@ -1009,12 +1023,13 @@ function renderCal(){
 
   // 今日・明日
   if (inRange(today) || inRange(addDays(today, 1))){
-    const late = isLate(t), cut = cutText();
     html += `<div class="day-cards">` + [0, 1].map(i => {
       const d = addDays(today, i);
       const cats = inRange(d) ? catsOn(d) : [];
       const mv = inRange(d) ? movedOn(d) : [];
-      const em = i === 0 && cats.length ? (late ? `<b class="late">受付は終了</b>` : `${cut}までに出す`) : (i === 1 && cats.length ? `あすの${cut}まで` : "");
+      // きょうは、出す時刻がまだ来ていない区分だけ（全部すぎたら「受付は終了」）
+      const open = i === 0 ? cats.filter(c => !isLate(t, c)) : cats;
+      const em = i === 0 && cats.length ? (!open.length ? `<b class="late">受付は終了</b>` : `${cutsText(open)}までに出す`) : (i === 1 && cats.length ? `あすの${cutsText(cats)}まで` : "");
       return `<button class="day-card${i === 0 ? " today" : ""}" data-day="${ymd(d)}">
         <div class="when"><b>${i === 0 ? "きょう" : "あした"}</b><span>${md(d)}</span>${em ? `<em>${em}</em>` : ""}</div>
         ${cats.length ? `<div class="big">${cats.map(c => `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}"><span class="tn">${esc(LONG[c])}</span>${mv.includes(c) ? `<span class="moved">振替</span>` : ""}<small>${esc(BAG[c])}</small></span>`).join("")}</div>`
@@ -1340,7 +1355,7 @@ function openDay(k, focus){
   const sh = $("#sheet");
   sh.innerHTML = `<div class="grab"></div>
     <div class="sh-top"><h2 id="shTitle">${d.getFullYear()}年${md(d)}${HOLIDAYS.has(k) ? `<span class="small">　祝日・休日</span>` : ""}</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
-    ${cats.length ? `<div class="sec"><p class="small" style="margin:6px 0 0">${esc(calState.area.n)}（${esc(areaSub(calState.area))}）／${cutText()}までに決められた場所へ</p></div>`
+    ${cats.length ? `<div class="sec"><p class="small" style="margin:6px 0 0">${esc(calState.area.n)}（${esc(areaSub(calState.area))}）／${cutsText(cats)}までに決められた場所へ</p></div>`
       + cats.map(c => {
         const cc = CATS[c];
         return `<div class="verdict" style="--cc:${cssVar(c)}"><div class="cat">${esc(cc.name)}${mv.includes(c) ? `<span class="moved">振替</span>` : ""}</div>
@@ -1454,7 +1469,7 @@ const notifyCats = k => (sched().days[k] || []).slice().sort((x, y) => CAL_ORDER
 function soonCats(){
   if (!CAL || !calState.area || calState.area.c !== CITY_ID) return null;
   const td = today0(), tm = addDays(td, 1);
-  if (inRange(td) && !isLate(now())){ const cs = notifyCats(ymd(td)); if (cs.length) return {when:"きょう", cs}; }
+  if (inRange(td)){ const cs = notifyCats(ymd(td)).filter(c => !isLate(now(), c)); if (cs.length) return {when:"きょう", cs}; }
   if (inRange(tm)){ const cs = notifyCats(ymd(tm)); if (cs.length) return {when:"あした", cs}; }
   return null;
 }
@@ -1463,7 +1478,7 @@ function remindHtml(){
   if (!s) return "";
   return `<div class="remind" role="status"><span class="ic" aria-hidden="true">🔔</span><div>
     <p><b>${s.when}は ${s.cs.map(c => esc(LONG[c])).join("・")} の日です</b></p>
-    <small>${s.when === "きょう" ? "" : "あすの"}${cutText()}までに出してください。</small></div></div>`;
+    <small>${s.when === "きょう" ? "" : "あすの"}${cutsText(s.cs)}までに出してください。</small></div></div>`;
 }
 function updateBadge(){
   if (!canBadge) return;
@@ -1494,11 +1509,12 @@ async function scheduleNative(){
     if (list.length !== notify.days.length){ notify.days = list.map(x => ({a: x.a, k: x.k})); saveNotify(); }
     if (!list.length) return;
     await LN.schedule({notifications: list.slice(0, 60).map((x, i) => {
-      const cy = CITIES[x.area.c], at = notifyAt(x.area, x.k), c = cutOfArea(x.area);
-      const names = (schedOfArea(x.area).days[x.k] || []).slice().sort((p, q) => cy.calOrder.indexOf(p) - cy.calOrder.indexOf(q)).map(n => cy.long[n]).join("・");
+      const cy = CITIES[x.area.c], at = notifyAt(x.area, x.k);
+      const cs = (schedOfArea(x.area).days[x.k] || []).slice().sort((p, q) => cy.calOrder.indexOf(p) - cy.calOrder.indexOf(q));
+      const names = cs.map(n => cy.long[n]).join("・");
       const eve = notify.time < 0;
       return {id: i + 1, title: `${eve ? "あした" : "きょう"}は ${names} の日`,
-        body: `${eve ? "あすの" : ""}朝${c[0]}時${c[1] === 30 ? "半" : c[1] ? c[1] + "分" : ""}までに出してください（${x.area.n}）`,
+        body: `${eve ? "あすの" : ""}${cutsTextArea(x.area, cs)}までに出してください（${x.area.n}）`,
         // Android：ぴったりの時刻の「アラーム」の許可（ストアの審査で使い道を聞かれる）は使わない。数分ずれることがある
         schedule: {at, allowWhileIdle: true}, isExactNotification: false};
     })});
@@ -1537,9 +1553,9 @@ function icsFold(line){
 }
 const icsDur = m => { const v = Math.abs(m), h = Math.floor(v / 60), mm = v % 60; return `${m < 0 ? "-" : ""}PT${h ? h + "H" : ""}${mm || !h ? mm + "M" : ""}`; };
 function icsText(a, k){
-  const cy = CITIES[a.c], d = new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10)), c = cutOfArea(a);
+  const cy = CITIES[a.c], d = new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
   const cs = (schedOfArea(a).days[k] || []).slice().sort((p, q) => cy.calOrder.indexOf(p) - cy.calOrder.indexOf(q));
-  const names = cs.map(x => cy.long[x]).join("・"), cut = `朝${c[0]}時${c[1] === 30 ? "半" : c[1] ? c[1] + "分" : ""}`;
+  const names = cs.map(x => cy.long[x]).join("・"), cut = cutsTextArea(a, cs);
   const at = notifyAt(a, k), trig = Math.round((at - d) / 60000);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//gomi-navi//gomiappV3.1//JA", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",

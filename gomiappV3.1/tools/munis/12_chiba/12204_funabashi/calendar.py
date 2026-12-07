@@ -285,6 +285,8 @@ def make_calendar(folder, year):
             rl = {c: say(rules[c]) for c in CATS if rules[c]}
             rl["可燃"] += "（夜間収集：午後7時30分まで）" if night else "（昼間収集：午前8時30分まで）"
             schedules[name] = {"rules": rl, "days": days, "moved": moved}
+            if night:   # 夜間収集地区は、可燃ごみだけ当日の午後7時30分まで（ほかのごみは市の cut の午前8時30分まで）
+                schedules[name]["cutCat"] = {"可燃": [19, 30]}
         n = area_name(r["town"], r["detail"])
         if n in names:
             problems.append(f"同じ名前の行：{n}")
