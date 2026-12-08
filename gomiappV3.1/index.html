@@ -736,7 +736,8 @@ const nendo = cal => cal ? `令和${cal.year - 2018}年度` : "";
 const MUNI_ALL = window.GOMI_MUNIS || {prefs:[], munis:[]};
 const PREF = Object.fromEntries(MUNI_ALL.prefs.map(p => [p.code, p]));
 const MUNI_REG = {munis: MUNI_ALL.munis.filter(m => !m.hidden)};
-MUNI_REG.prefs = MUNI_ALL.prefs.filter(p => MUNI_REG.munis.some(m => m.pref === p.code));
+// 都道府県は、都道府県コードの順（北海道 01 → 沖縄県 47）にならべる（データに足した順ではなく）
+MUNI_REG.prefs = MUNI_ALL.prefs.filter(p => MUNI_REG.munis.some(m => m.pref === p.code)).sort((a, b) => a.code.localeCompare(b.code));
 const MUNIS = MUNI_REG.munis.map(m => ({...m, path:`${m.pref}_${PREF[m.pref].slug}/${m.code}_${m.slug}`}));
 const MUNI = Object.fromEntries(MUNIS.map(m => [m.code, m]));
 const DEFAULT_CITY = MUNI["35215"] ? "35215" : (MUNIS[0] || {}).code;   // はじめて開いたときの自治体（周南市）
