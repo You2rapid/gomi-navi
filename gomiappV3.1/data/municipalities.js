@@ -413,6 +413,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "はだのし"
   },
   {
+   "code": "14215",
+   "pref": "14",
+   "name": "海老名市",
+   "slug": "ebina",
+   "yomi": "えびなし"
+  },
+  {
+   "code": "14216",
+   "pref": "14",
+   "name": "座間市",
+   "slug": "zama",
+   "yomi": "ざまし"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
