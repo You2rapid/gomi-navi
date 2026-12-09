@@ -385,6 +385,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "やまとし"
   },
   {
+   "code": "14212",
+   "pref": "14",
+   "name": "厚木市",
+   "slug": "atsugi",
+   "yomi": "あつぎし"
+  },
+  {
+   "code": "14206",
+   "pref": "14",
+   "name": "小田原市",
+   "slug": "odawara",
+   "yomi": "おだわらし"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
