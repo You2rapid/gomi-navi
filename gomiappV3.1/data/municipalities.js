@@ -427,6 +427,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "ざまし"
   },
   {
+   "code": "14214",
+   "pref": "14",
+   "name": "伊勢原市",
+   "slug": "isehara",
+   "yomi": "いせはらし"
+  },
+  {
+   "code": "14218",
+   "pref": "14",
+   "name": "綾瀬市",
+   "slug": "ayase",
+   "yomi": "あやせし"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
