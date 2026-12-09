@@ -29,6 +29,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_muni as CM  # noqa: E402
 
 OK, WARN, BAD = "ok", "warn", "bad"
+
+# 人口（令和2年国勢調査。tools/build_population.py で作る）。{コード5けた: 人口}。都道府県は "14000" の形
+_POPF = Path(__file__).resolve().parent / "lib" / "population.json"
+POP = json.loads(_POPF.read_text(encoding="utf-8"))["pop"] if _POPF.exists() else {}
+
+
+def pop_of(code):
+    return POP.get(code[:2] + "000" if len(code) == 2 else code[:5])
+
+
+def pop_txt(n, unit="人"):
+    """人口を短く：1万人以上は「17.3万人」、それより少ないと「9,300人」"""
+    if not n:
+        return ""
+    return f"{n / 10000:,.1f}万{unit}" if n >= 10000 else f"{n:,}{unit}"
 INFO = "info"   # 知っておくこと（数えない）
 
 
@@ -660,7 +675,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;verti
 th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;background:var(--surface);position:sticky;top:0}
 tr:last-child td{border-bottom:0}
 td.pref{color:var(--muted);font-size:13px;white-space:nowrap}
-td.name{white-space:nowrap} td.name small{color:var(--muted);font-size:12px}
+td.name{white-space:nowrap} td.name small{color:var(--muted);font-size:12px} td.name small.pop{display:block;font-size:11.5px}
 .c{white-space:nowrap}
 .c b{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:600}
 .c small{display:block;color:var(--muted);font-size:12px;white-space:normal}
@@ -950,7 +965,8 @@ def progress_html(prefs, prog):
     n = len(prog)
     html_ = [f"""<h2 id="progress">全国の進み具合</h2>
 <p class="howto">総務省の全国地方公共団体コード（{n:,} 市区町村。政令指定都市の区は市にふくめる）のうち、
-できた {tot['done']}・直すことあり {tot['fix']}・作業中 {tot['wip']}・未着手 {tot['todo']:,}。県をクリックすると自治体の一覧が出ます。</p>
+できた {tot['done']}・直すことあり {tot['fix']}・作業中 {tot['wip']}・未着手 {tot['todo']:,}。県をクリックすると自治体の一覧が出ます。
+人口は令和2年国勢調査（<code>tools/build_population.py</code> で作る）。自治体は、できた・作業中・未着手ごとに人口の多い順です。</p>
 <div class="bar big">{''.join(f'<i class="{k}" style="width:{tot[k] / n * 100:.3f}%"></i>' for k, _ in STATES if tot[k])}</div>
 <p class="legend">{''.join(f'<span><i class="{k}"></i>{lb}</span>' for k, lb in STATES)}</p>
 <ul class="prefs">"""]
@@ -962,10 +978,10 @@ def progress_html(prefs, prog):
         started = len(ms) - c["todo"]
         items = "".join(
             f'<li class="{st}">' + (f'<a href="#m-{g["code"]}">' if st in ("done", "fix") else "")
-            + f'{h(g["name"])}' + ("</a>" if st in ("done", "fix") else "") + f'<small>{h(KIND.get(g["kind"], ""))}</small></li>'
-            for g, st in sorted(ms, key=lambda x: (["done", "fix", "wip", "todo"].index(x[1]), x[0]["code"])))
+            + f'{h(g["name"])}' + ("</a>" if st in ("done", "fix") else "") + f'<small>{h(KIND.get(g["kind"], ""))}{"・" + pop_txt(pop_of(g["code"])) if pop_of(g["code"]) else ""}</small></li>'
+            for g, st in sorted(ms, key=lambda x: (["done", "fix", "wip", "todo"].index(x[1]), -(pop_of(x[0]["code"]) or 0), x[0]["code"])))
         html_.append(f'<li id="pref-{p["code"]}"><details{" open" if started else ""}><summary><b>{h(p["name"])}</b>'
-                     f'<span class="cnt">{c["done"] + c["fix"]}/{len(ms)}{f"（作業中 {c[chr(119) + chr(105) + chr(112)]}）" if c["wip"] else ""}</span>'
+                     f'<span class="cnt">{pop_txt(pop_of(p["code"])) + "・" if pop_of(p["code"]) else ""}{c["done"] + c["fix"]}/{len(ms)}{f"（作業中 {c[chr(119) + chr(105) + chr(112)]}）" if c["wip"] else ""}</span>'
                      f'<span class="bar">{"".join(f"<i class={chr(34)}{k}{chr(34)} style={chr(34)}width:{c[k] / len(ms) * 100:.2f}%{chr(34)}></i>" for k, _ in STATES if c[k])}</span></summary>'
                      f'<ul class="munis">{items}</ul></details></li>')
     html_.append("</ul>")
@@ -1033,12 +1049,14 @@ def main():
     n_bad = sum(1 for lv, *_ in all_notes if lv == BAD)
     n_warn = sum(1 for lv, *_ in all_notes if lv == WARN)
     prefs = {m.pref for m, *_ in rows}
+    cov = sum(pop_of(m.code) or 0 for m, *_ in rows)   # アプリに入っている自治体の人口の合計（令和2年国勢調査）
     body = [f"""<main>
 <h1>ごみ出しカレンダー 状況一覧</h1>
 <p class="sub">{today:%Y年%m月%d日} に作成（今は{reiwa(now_fy)}）。作り直すには <code>python gomiappV3.1/tools/status.py</code>{'' if web else '（市のサイトに次の年度が出ているかも調べるときは <code>--web</code> を付ける）'}</p>
 <div class="sum">
   <div><b>{len(prefs)}</b><span>都道府県</span></div>
   <div><b>{len(rows)}</b><span>自治体</span></div>
+  {f'<div><b>{pop_txt(cov, "")}</b><span>入っている人口（全国の {cov / POP["00000"] * 100:.1f}%）</span></div>' if POP else ''}
   <div><b>{sum(1 for m, r, _ in rows if r['cal'][0] == OK)}</b><span>収集日が今の年度</span></div>
   <div><b>{n_bad}</b><span>直すこと</span></div>
   <div><b>{n_warn}</b><span>気をつけること</span></div>
@@ -1072,7 +1090,7 @@ def main():
         npub = sum(1 for m, _, _ in grp if m.code not in hidden)
         pstate = "checked" if npub == len(grp) else "" if npub == 0 else "data-mixed"
         body.append(f'<details class="pg" id="t-{h(pcode)}" data-pref="{h(pcode)}"><summary><b>{h(pcode)} {h(grp[0][0].pref_name)}</b>'
-                    f'<span class="cnt">{len(grp)} 自治体</span>{tags}'
+                    f'<span class="cnt">{len(grp)} 自治体{f"・人口 {pop_txt(sum(pop_of(m.code) or 0 for m, *_ in grp))}（県の {sum(pop_of(m.code) or 0 for m, *_ in grp) / pop_of(pcode) * 100:.0f}%）" if pop_of(pcode) else ""}</span>{tags}'
                     f'<label class="pubpref" title="この県の自治体をまとめて公開する・しない"><input type="checkbox" data-pubpref {pstate}> 県ごと公開'
                     f'<small>（公開 {npub}/{len(grp)}）</small></label></summary><div class="wrap">{tbl}{head}<tbody>')
         for m, row, notes in grp:
@@ -1085,7 +1103,7 @@ def main():
                  f'<td class="c {row[k][0]}"><b>{h(row[k][1])}</b><small>{h(row[k][2])}</small>{act.get(k, "")}</td>') if k in row else "<td></td>"
                 for k, _ in cols)
             pub = m.code not in hidden
-            body.append(f'<tr data-code="{h(m.code)}"{"" if pub else " class=" + chr(34) + "hid" + chr(34)}><td class="name"><a href="#m-{h(m.code)}"><small>{h(m.code)}</small> <b>{h(m.name)}</b></a>'
+            body.append(f'<tr data-code="{h(m.code)}"{"" if pub else " class=" + chr(34) + "hid" + chr(34)}><td class="name"><a href="#m-{h(m.code)}"><small>{h(m.code)}</small> <b>{h(m.name)}</b>{f' <small class="pop">{pop_txt(pop_of(m.code))}</small>' if pop_of(m.code) else ""}</a>'
                         f'<label class="pub" title="アプリに出すかどうか（data/municipalities.js）"><input type="checkbox" data-pub{" checked" if pub else ""}> 公開</label></td>{cells}</tr>'
                         f'<tr class="logrow" hidden><td colspan="{len(cols) + 1}"><pre class="log"></pre></td></tr>')
         body.append("</tbody></table></div></details>")

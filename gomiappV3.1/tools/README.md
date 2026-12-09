@@ -28,6 +28,7 @@ gomiappV3.1/
     build_geo.py                地図（geo/）を作る
     build_lgcode.py             全国地方公共団体コードの一覧を作る（総務省の Excel から。元データ/全国/地方公共団体コード/lgcode.json・lgcode.csv。道具用で、アプリでは使わない）
     build_zip.py                全国の郵便番号一覧を県ごとに作る（日本郵便のデータ。元データ/全国/郵便番号/県別/。町名の照合用で、アプリでは使わない）
+    build_population.py         全国の都道府県・市区町村の人口の表を作る（令和2年国勢調査。lib/population.json。状況一覧に人口を出すためで、アプリでは使わない）
     status.py                   状況一覧（元データ/状況一覧.html）を作る
     admin.py                    状況一覧を「更新」ボタン付きで開く（このパソコンの中だけで動く http://127.0.0.1:8766/）
     check_muni.py               自治体のデータが決まった形・ルールどおりか自動で調べる（エージェントが作ったデータの検査。直すことがあると終了コード 1）
@@ -222,3 +223,4 @@ python gomiappV3.1/tools/update_opendata.py --check    ← 取ってきて、カ
 - **分別の冊子**（品目検索）：自治体ごとの README.md に作り方があります。改定されたら Claude に頼んでください。
 - **町の境目の地図**：国勢調査（5年ごと）の新しい境界データが出たら、各自治体の `地図/` の KML を差しかえて `python gomiappV3.1/tools/build_geo.py`
 - **郵便番号**：日本郵便のデータは毎月末ごろ更新。`python gomiappV3.1/tools/build_zip.py --download` で最新を取ってきて `元データ/全国/郵便番号/県別/` を作り直す（状況一覧の「住所」の列と、京都市の町名の照合に使う）
+- **人口**：状況一覧の人口は令和2年国勢調査（e-Stat「都道府県・市区町村別の主な結果」）。次の国勢調査（令和7年）の結果が出たら、`build_population.py` の URL を新しい表にして `--download` で作り直す
