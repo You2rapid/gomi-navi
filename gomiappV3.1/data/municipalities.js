@@ -399,6 +399,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "おだわらし"
   },
   {
+   "code": "14204",
+   "pref": "14",
+   "name": "鎌倉市",
+   "slug": "kamakura",
+   "yomi": "かまくらし"
+  },
+  {
+   "code": "14211",
+   "pref": "14",
+   "name": "秦野市",
+   "slug": "hadano",
+   "yomi": "はだのし"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
