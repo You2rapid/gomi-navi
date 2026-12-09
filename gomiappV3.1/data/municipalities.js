@@ -441,6 +441,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "あやせし"
   },
   {
+   "code": "14208",
+   "pref": "14",
+   "name": "逗子市",
+   "slug": "zushi",
+   "yomi": "ずしし"
+  },
+  {
+   "code": "14321",
+   "pref": "14",
+   "name": "寒川町",
+   "slug": "samukawa",
+   "yomi": "さむかわまち"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
