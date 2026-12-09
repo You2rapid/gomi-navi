@@ -300,6 +300,7 @@ body.ad-native{padding-bottom:var(--ad-h,0px)}
 .cam-btns label.btn{text-align:center;box-sizing:border-box}
 .sheet .btn.sub{background:var(--surface-2);color:var(--text);margin-top:10px}
 .cam-foot{padding:10px 18px 0;margin:0}
+.cam-sim{padding:0 18px;margin:0 0 6px;color:var(--muted)} .cam-sim b{color:var(--text)}
 .cam-photo{margin:12px 18px 0;border-radius:14px;overflow:hidden;background:var(--surface-2);text-align:center}
 .cam-photo img{display:block;max-width:100%;max-height:34vh;margin:0 auto}
 .cam-wait{display:flex;align-items:center;gap:10px;padding:14px 18px 0;margin:0}
@@ -1823,6 +1824,50 @@ const CAM_ALT = {
   "テント":["キャンプ用品","レジャーシート"], "松葉づえ":["つえ","杖","ステッキ"], "モップ":["ほうき","掃除用具"], "浴槽":["風呂","ベビーバス"],
   "キャビネット":["たんす","タンス","棚"], "自動車部品":["カー用品","タイヤ","バッテリー"], "草花":["草","花","落ち葉","枝"], "落ち葉":["草","葉","枝","剪定枝"]
 };
+// 似た物の仲間（大きさ・材質・出し方が近いもの）。AI の見立ての品目がその市の一覧にないときは、
+// 同じ仲間のほかのことばで探して「同じような品目」として出す（例：マウスがない市では、キーボード・パソコン周辺機器・小型家電）。
+// 前にあることばほど近い。"@区分" は、その区分の品目を見るボタンを出す
+const CAM_FAMILY = [
+  ["マウス","キーボード","パソコン周辺機器","ルーター","ハードディスク","プリンター","パソコン","小型家電","電子機器"],
+  ["携帯電話","タブレット","ゲーム機","カメラ","デジタルカメラ","小型家電"],
+  ["リモコン","電話機","電卓","ゲーム機","小型家電"],
+  ["ラジオ","ラジカセ","CDプレーヤー","スピーカー","ステレオ","小型家電"],
+  ["テレビ","パソコン","モニター","家電"],
+  ["トースター","オーブントースター","電子レンジ","炊飯器","コーヒーメーカー","ホットプレート","電気ポット","小型家電"],
+  ["扇風機","掃除機","アイロン","ドライヤー","ファンヒーター","ストーブ","電気製品","小型家電"],
+  ["時計","腕時計","電卓","小型家電"],
+  ["電気スタンド","照明器具","懐中電灯","蛍光灯","電気製品"],
+  ["フライパン","鍋","やかん","ボウル","調理器具","金属"],
+  ["コップ","食器","陶磁器類","茶わん","ガラス製品"],
+  ["ペットボトル","水筒","ポリタンク","プラスチック製品"],
+  ["ガラスびん","空き缶","スプレー缶"],
+  ["かさ","つえ","ほうき","モップ"],
+  ["バケツ","たらい","洗面器","ごみ箱","かご","プラスチック製品"],
+  ["くつした","Tシャツ","服","衣類","布類"],
+  ["靴","スニーカー","サンダル","ブーツ","長靴"],
+  ["バッグ","リュック","かばん","革製品"],
+  ["帽子","ヘルメット","衣類"],
+  ["ボールペン","鉛筆","文房具","消しゴム","筆"],
+  ["本類","雑誌","新聞","パンフレット","紙類"],
+  ["ぬいぐるみ","おもちゃ","ボール","風船"],
+  ["かなづち","ドライバー","工具","くぎ","ねじ","金属"],
+  ["楽器","ギター","ハーモニカ","おもちゃ"],
+  ["布団","まくら","毛布","カーペット","マット"],
+  ["たんす","机","テーブル","ベッド","ソファー","@粗大"]
+];
+// 見立てのことば qs のどれかが入っている仲間から、ほかのことばで品目を探す（多くても5つ）
+function camSimilar(qs){
+  const own = new Set(qs), items = [], ids = new Set(), cats = new Set();
+  for (const fam of CAM_FAMILY.filter(f => f.some(w => own.has(w)))){
+    for (const w of fam){
+      if (own.has(w)) continue;
+      if (w[0] === "@"){ const c = CITY.aiCat[w.slice(1)] || w.slice(1); if (CATS[c]) cats.add(c); continue; }
+      for (const it of camFind(w)){ if (items.length < 5 && !ids.has(it.id)){ ids.add(it.id); items.push(it); } }
+      if (items.length >= 5) break;
+    }
+  }
+  return {items, cats:[...cats]};
+}
 // 品目を探す：はじめのことばで見つからなければ、言いかえをためす
 function camFind(q){
   let r = findItems(q);
@@ -1954,7 +1999,18 @@ function renderGuesses(out, preds){
       html += `<ul class="items cam-items">${shown.map(it => itemRow(it, "")).join("")}</ul>`;
       if (items.length > shown.length) html += `<button class="more cam-more" data-camq="${esc(g.qs[0])}">「${esc(g.qs[0])}」で品目検索する →</button>`;
     }
-    if (!cats.length && !items.length) html += `<p class="small cam-foot" style="padding-top:0">${esc(CITY.name)}の品目一覧には見つかりませんでした。「分別区分」タブで材質から確かめてください。</p>`;
+    if (!cats.length && !items.length){
+      // 一覧にないときは、似た物（同じ仲間）の品目を候補に出す
+      const sim = camSimilar(g.qs.filter(q => q[0] !== "@"));
+      if (sim.items.length || sim.cats.length){
+        html += `<p class="small cam-sim">${esc(CITY.name)}の品目一覧に「${esc(g.label)}」はありませんでした。<b>同じような品目</b>を出します（出し方は、それぞれの品目で確かめてください）。</p>`;
+        if (sim.cats.length) html += `<ul class="items cam-items">${sim.cats.map(c => `<li><button class="item" data-filter="${esc(c)}">
+          <span class="txt"><span class="nm">${esc(CATS[c].name)}の品目を見る</span></span><span class="bcol">${badge(c)}</span></button></li>`).join("")}</ul>`;
+        if (sim.items.length) html += `<ul class="items cam-items">${sim.items.map(it => itemRow(it, "")).join("")}</ul>`;
+      } else {
+        html += `<p class="small cam-foot" style="padding-top:0">${esc(CITY.name)}の品目一覧には見つかりませんでした。「分別区分」タブで材質から確かめてください。</p>`;
+      }
+    }
   });
   out.innerHTML = html + again;
 }
