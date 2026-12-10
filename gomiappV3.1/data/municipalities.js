@@ -467,6 +467,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "船橋市",
    "slug": "funabashi",
    "yomi": "ふなばしし"
+  },
+  {
+   "code": "12207",
+   "pref": "12",
+   "name": "松戸市",
+   "slug": "matsudo",
+   "yomi": "まつどし"
+  },
+  {
+   "code": "12203",
+   "pref": "12",
+   "name": "市川市",
+   "slug": "ichikawa",
+   "yomi": "いちかわし"
   }
  ]
 }/*MUNIS-END*/;
