@@ -31,6 +31,11 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "code": "12",
    "name": "千葉県",
    "slug": "chiba"
+  },
+  {
+   "code": "27",
+   "name": "大阪府",
+   "slug": "osaka"
   }
  ],
  "munis": [
@@ -558,6 +563,13 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "浦安市",
    "slug": "urayasu",
    "yomi": "うらやすし"
+  },
+  {
+   "code": "27100",
+   "pref": "27",
+   "name": "大阪市",
+   "slug": "osaka",
+   "yomi": "おおさかし"
   }
  ]
 }/*MUNIS-END*/;
