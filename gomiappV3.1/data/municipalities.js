@@ -455,6 +455,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "さむかわまち"
   },
   {
+   "code": "14210",
+   "pref": "14",
+   "name": "三浦市",
+   "slug": "miura",
+   "yomi": "みうらし"
+  },
+  {
+   "code": "14217",
+   "pref": "14",
+   "name": "南足柄市",
+   "slug": "minamiashigara",
+   "yomi": "みなみあしがらし"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
