@@ -23,6 +23,11 @@ PAGE = SITE + "/kurashi/gomi_kankyou/gomi/kateigomi/6895.html"
 PDF = SITE + "/material/files/group/15/"
 BLOCKS = {"半原・田代": "hanbara", "春日台": "kasuga", "高峰・中津①": "takami", "中津②": "naka2"}
 YOMI = {"半原・田代": "はんばら・たしろ", "春日台": "かすがだい", "高峰・中津①": "たかみね・なかつ1", "中津②": "なかつ2"}
+# 地区の説明（総合カレンダーの「収集ブロック・収集地区」の表のとおり）。中津は県道65号線などで分かれる
+DESC = {"半原・田代": "半原・田代の全域",
+        "春日台": "春日台の全域と、中津の一部（大塚・六倉（上段）・上熊坂（菅原地区））",
+        "高峰・中津①": "角田・三増の全域と、中津の一部（大塚下・下六倉）。中津①は県道65号線から内陸工業団地側",
+        "中津②": "中津の、県道65号線から中津川側"}
 NEED = [f"2026_{s}.pdf" for s in BLOCKS.values()]
 LABEL = {"もやす": "もやす", "資源A": "資源A", "資源B": "資源B", "プラ": "プラ", "枝": "枝"}
 CATS = ["もやす", "資源A", "資源B", "プラ", "枝"]
@@ -115,6 +120,6 @@ def make_calendar(folder, year):
             rules[c] = (f"毎週{w}曜日" if cnt > 60 * len(ws) / 1.5 else f"隔週{w}曜日")
         days = {k: sorted(v, key=CATS.index) for k, v in sorted(cal.items()) if v}
         schedules[name] = {"rules": rules, "days": days, "moved": {}}
-        areas.append({"n": name, "s": name, "y": YOMI[name]})
+        areas.append({"n": name, "s": name, "y": YOMI[name], "d": DESC[name]})
         print(f"愛川町 {name}：{len(days)}日 {rules}")
     return {"year": year, "schedules": schedules, "areas": areas, "yearEnd": {"off": [f"{year}-12-30", f"{year + 1}-01-03"], "tentative": False}}
