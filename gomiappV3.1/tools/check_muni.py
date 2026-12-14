@@ -66,13 +66,15 @@ def check(m, lg, geo_cities):
     if lg is None:
         say(WARN, f"コード表がありません（{LGCODE.relative_to(M.ROOT)}）。python gomiappV3.1/tools/build_lgcode.py で作る")
     else:
-        g = lg.get(m.code)
+        # 1つの市を地域で2つに分けたとき（例：柏市の柏地域 12217・沼南地域 12217s）は、5けたのコードと「市の名前（○○地域）」で見る
+        split = re.fullmatch(r"\d{5}[a-z]", m.code)
+        g = lg.get(m.code[:5] if split else m.code)
         if not g:
             say(BAD, f"コード {m.code} が全国地方公共団体コードにありません")
         else:
             if g["kind"] == "ward":
                 say(BAD, f"{m.code} は政令指定都市の区です。市（{g.get('city')}）を1つの自治体にして、区は city.js の regions（地域）にする")
-            if g["name"] != m.name:
+            if g["name"] != m.name and not m.name.startswith(g["name"] + "（"):
                 say(BAD, f"名前がコード表とちがいます（アプリ：{m.name}／コード表：{g['name']}）")
             if g["pref"] != m.pref:
                 say(BAD, f"県コードがコード表とちがいます（アプリ：{m.pref}／コード表：{g['pref']}）")

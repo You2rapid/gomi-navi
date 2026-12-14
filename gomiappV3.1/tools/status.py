@@ -35,7 +35,13 @@ _POPF = Path(__file__).resolve().parent / "lib" / "population.json"
 POP = json.loads(_POPF.read_text(encoding="utf-8"))["pop"] if _POPF.exists() else {}
 
 
+# 1つの市を地域で2つに分けたときの、それぞれの人口（市の資料にないので、e-Stat の町丁の人口（令和2年）を地域ごとに足したもの）
+SPLIT_POP = {"12217": 373951, "12217s": 52517}   # 柏市：柏地域・沼南地域
+
+
 def pop_of(code):
+    if code in SPLIT_POP:
+        return SPLIT_POP[code]
     return POP.get(code[:2] + "000" if len(code) == 2 else code[:5])
 
 
@@ -978,8 +984,8 @@ def progress_html(prefs, prog):
         started = len(ms) - c["todo"]
         items = "".join(
             f'<li class="{st}">' + (f'<a href="#m-{g["code"]}">' if st in ("done", "fix") else "")
-            + f'{h(g["name"])}' + ("</a>" if st in ("done", "fix") else "") + f'<small>{h(KIND.get(g["kind"], ""))}{"・" + pop_txt(pop_of(g["code"])) if pop_of(g["code"]) else ""}</small></li>'
-            for g, st in sorted(ms, key=lambda x: (["done", "fix", "wip", "todo"].index(x[1]), -(pop_of(x[0]["code"]) or 0), x[0]["code"])))
+            + f'{h(g["name"])}' + ("</a>" if st in ("done", "fix") else "") + f'<small>{h(KIND.get(g["kind"], ""))}{"・" + pop_txt(POP.get(g["code"])) if POP.get(g["code"]) else ""}</small></li>'
+            for g, st in sorted(ms, key=lambda x: (["done", "fix", "wip", "todo"].index(x[1]), -(POP.get(x[0]["code"]) or 0), x[0]["code"])))
         html_.append(f'<li id="pref-{p["code"]}"><details{" open" if started else ""}><summary><b>{h(p["name"])}</b>'
                      f'<span class="cnt">{pop_txt(pop_of(p["code"])) + "・" if pop_of(p["code"]) else ""}{c["done"] + c["fix"]}/{len(ms)}{f"（作業中 {c[chr(119) + chr(105) + chr(112)]}）" if c["wip"] else ""}</span>'
                      f'<span class="bar">{"".join(f"<i class={chr(34)}{k}{chr(34)} style={chr(34)}width:{c[k] / len(ms) * 100:.2f}%{chr(34)}></i>" for k, _ in STATES if c[k])}</span></summary>'
