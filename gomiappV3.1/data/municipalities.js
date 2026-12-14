@@ -495,6 +495,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "市川市",
    "slug": "ichikawa",
    "yomi": "いちかわし"
+  },
+  {
+   "code": "12219",
+   "pref": "12",
+   "name": "市原市",
+   "slug": "ichihara",
+   "yomi": "いちはらし"
+  },
+  {
+   "code": "12220",
+   "pref": "12",
+   "name": "流山市",
+   "slug": "nagareyama",
+   "yomi": "ながれやまし"
   }
  ]
 }/*MUNIS-END*/;
