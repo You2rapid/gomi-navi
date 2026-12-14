@@ -469,6 +469,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "みなみあしがらし"
   },
   {
+   "code": "14401",
+   "pref": "14",
+   "name": "愛川町",
+   "slug": "aikawa",
+   "yomi": "あいかわまち"
+  },
+  {
+   "code": "14301",
+   "pref": "14",
+   "name": "葉山町",
+   "slug": "hayama",
+   "yomi": "はやままち"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
