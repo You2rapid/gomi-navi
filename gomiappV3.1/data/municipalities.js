@@ -497,6 +497,13 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "いちかわし"
   },
   {
+   "code": "12216",
+   "pref": "12",
+   "name": "習志野市",
+   "slug": "narashino",
+   "yomi": "ならしのし"
+  },
+  {
    "code": "12217",
    "pref": "12",
    "name": "柏市（柏地域）",
@@ -530,6 +537,13 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "八千代市",
    "slug": "yachiyo",
    "yomi": "やちよし"
+  },
+  {
+   "code": "12227",
+   "pref": "12",
+   "name": "浦安市",
+   "slug": "urayasu",
+   "yomi": "うらやすし"
   }
  ]
 }/*MUNIS-END*/;
