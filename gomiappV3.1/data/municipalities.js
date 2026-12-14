@@ -497,6 +497,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "いちかわし"
   },
   {
+   "code": "12217",
+   "pref": "12",
+   "name": "柏市（柏地域）",
+   "slug": "kashiwa",
+   "yomi": "かしわし"
+  },
+  {
+   "code": "12217s",
+   "pref": "12",
+   "name": "柏市（沼南地域）",
+   "slug": "kashiwa-shonan",
+   "yomi": "かしわし"
+  },
+  {
    "code": "12219",
    "pref": "12",
    "name": "市原市",
@@ -509,6 +523,13 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "流山市",
    "slug": "nagareyama",
    "yomi": "ながれやまし"
+  },
+  {
+   "code": "12221",
+   "pref": "12",
+   "name": "八千代市",
+   "slug": "yachiyo",
+   "yomi": "やちよし"
   }
  ]
 }/*MUNIS-END*/;
