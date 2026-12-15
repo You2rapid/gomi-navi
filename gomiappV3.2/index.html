@@ -854,12 +854,12 @@ const ZH = {
   "データを読み込めませんでした。電波のよい所で、開き直してください。": "无法读取数据。请在信号好的地方重新打开。",
   "開き直す": "重新打开",
   "広告": "广告",
-  "（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）": "（分类和垃圾袋的名称与垃圾袋、告示牌上的日语相同，下面附有本应用的翻译。投放方法、物品和规则目前以日语显示。这些翻译都不是市政府的官方翻译。）",
+  "（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）": "（分类和垃圾袋的名称与垃圾袋、告示牌上的日语相同，下面附有本应用的翻译。投放方法、物品和规则只在有翻译的城市显示本应用的翻译。这些翻译都不是市政府的官方翻译。）",
   "市の資料の日本語": "城市资料的日语原文"
 };
 const DICT = {en: EN, zh: ZH};
 // 市ごとの訳のファイルがある言語と市（ないファイルは読みに行かない）。i18n/<言語>/<自治体コード>.js を足したら、ここにも足す
-const TR_FILES = {en: ["35215", "35207", "35210"]};
+const TR_FILES = {en: ["35215", "35207", "35210"], zh: ["35215"]};
 function tr(s, ...a){
   const D = DICT[LANG], r = D && D[s] != null ? D[s] : s;
   return a.length ? r.replace(/\{(\d+)\}/g, (m, i) => a[i] == null ? "" : String(a[i])) : r;
@@ -976,6 +976,34 @@ const catSub = name => { const t = LANG === "ja" ? "" : catTr(name, LANG); retur
 const roman = slug => String(slug || "").split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("-");
 const prefName = p => LATIN && p.slug ? `${roman(p.slug)} (${p.name})` : p.name;
 const muniName = m => LATIN && m.slug ? `${roman(m.slug)} (${m.name})` : m.name;
+// 中国語の画面で、訳のない日本語（かなを含む文）に lang="ja" を付けて、日本語の字の形で出す
+// （付けないと、中国語の字の形で出て、かなや漢字が少し崩れて見える）
+// 訳の中にかっこで入れた日本語（“燃やせるごみ”（可燃垃圾）など）は、その部分だけ日本語にする
+if (LANG === "zh") (function markJa(){
+  const KANA = /[ぁ-ゟ゠-ヿｦ-ﾟ]/;
+  const SEG = /“[^“”]*[ぁ-ゟ゠-ヿ][^“”]*”|（[^（）]*[ぁ-ゟ゠-ヿ][^（）]*）/g;
+  const jaSpan = t => { const s = document.createElement("span"); s.lang = "ja"; s.textContent = t; return s; };
+  const fix = n => {
+    const p = n.parentElement, t = n.data;
+    if (!p || !KANA.test(t) || /^(SCRIPT|STYLE|TITLE|TEXTAREA|OPTION)$/.test(p.tagName)) return;
+    const l = p.closest("[lang]"); if (l && /^ja\b/.test(l.lang)) return;
+    // かっこの中だけに日本語があるときは、そこだけ。ほかにもあれば、文ぜんぶを日本語にする
+    if (KANA.test(t.replace(SEG, ""))) { n.replaceWith(jaSpan(t)); return; }
+    const f = document.createDocumentFragment(); let i = 0;
+    t.replace(SEG, (m, at) => { f.append(t.slice(i, at), jaSpan(m)); i = at + m.length; return m; });
+    f.append(t.slice(i)); n.replaceWith(f);
+  };
+  const scan = root => {
+    if (root.nodeType === 3) return fix(root);
+    if (root.nodeType !== 1) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = [];
+    for (let n; (n = w.nextNode());) ns.push(n);
+    ns.forEach(fix);
+  };
+  new MutationObserver(ms => ms.forEach(m => m.type === "characterData" ? fix(m.target) : m.addedNodes.forEach(scan)))
+    .observe(document.documentElement, {childList: true, subtree: true, characterData: true});
+  scan(document.documentElement);
+})();
 // 画面にはじめからある文字と、ことばを切り替えるボタン
 (function applyLang(){
   const el = id => document.getElementById(id);
@@ -1123,7 +1151,7 @@ function nextLabel(it){
 /* ===== 検索 ===== */
 function search(){
   const qn = normChar(state.q);
-  const qe = LANG !== "ja" && /[a-z]/i.test(state.q) ? state.q.trim().toLowerCase().replace(/\s+/g, " ") : "";
+  const qe = LANG !== "ja" && (LANG !== "en" || /[a-z]/i.test(state.q)) ? state.q.trim().toLowerCase().replace(/\s+/g, " ") : "";
   let list = ITEMS.filter(it => !state.cat || it.c === state.cat);
   if (qn){
     const scored = [];
@@ -1164,7 +1192,7 @@ function render(){
       return;
     }
     let html = "";
-    const qe = LANG !== "ja" && /[a-z]/i.test(state.q) ? state.q.trim().toLowerCase().replace(/\s+/g, " ") : "";
+    const qe = LANG !== "ja" && (LANG !== "en" || /[a-z]/i.test(state.q)) ? state.q.trim().toLowerCase().replace(/\s+/g, " ") : "";
     const named = list.filter(it => it._n.s.includes(qn) || it._y.includes(qn) || it._parts.some(p=>p.startsWith(qn)) || (qe && it._e.includes(qe)));
     const noted = list.filter(it => !named.includes(it));
     if (named.length) html += `<ul class="items">${named.map(it => itemRow(it, qn)).join("")}</ul>`;
@@ -1369,7 +1397,7 @@ function makeCity(code, d){
     items: d.items.map(x => Array.isArray(x) ? {n:x[0], c:x[1], y:x[2], d:x[3], rd:x[4]} : {...x}).map(it => it.k ? it : {...it, k: kanaHead(it.y)})
       .map(it => LANG === "ja" ? it : {...it, e: T[it.n] || "", de: (it.d && T[it.d]) || ""}),
     darkInk: new Set(c.darkInk || []), dayAs: c.dayAs || {}, regionDayAs: c.regionDayAs || {}, outline: new Set(c.outlineInk || []), calOrder: c.calOrder, short: c.short, long: c.long, bag: c.bag,
-    regions: c.regions || [], regionName: r => r ? (T[r] ? T[r] + " area" : r + (c.regionSuffix || "")) : "",
+    regions: c.regions || [], regionName: r => r ? (T[r] && LATIN ? T[r] + " area" : T[r] && LANG === "zh" ? T[r] + "区域" : r + (c.regionSuffix || "")) : "",
     // schedHide：日程の名前を出さない（京都市など、町ごとに曜日が決まる市）。
     // そうでなくても、決まりを並べた長い名前（「可燃:水曜・土曜／不燃:…」など）は、地区をえらぶ手がかりにならないので出さない
     schedLabel: s => c.schedHide || /[:：／|]/.test(s) || s.length > 16 ? "" : re && re.test(s) ? label.replace("{s}", s) : s,
