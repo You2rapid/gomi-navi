@@ -116,6 +116,11 @@ ul.items li + li{border-top:1px solid var(--line)}
 .cat-card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);margin:0 0 14px;overflow:hidden;border-top:6px solid var(--cc)}
 .cat-card .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:14px 16px 6px}
 .cat-card h2{font-size:18px;margin:0;flex:1 1 100%}
+/* 区分の見出しは「きょう・あした」と同じく区分の色の札にする */
+.cat-card h2.cat-h{background:var(--cc);color:#fff;border-radius:10px;padding:9px 12px;font-weight:800;line-height:1.3}
+.cat-card h2.cat-h.ink-d{color:#1a1a1a}
+.cat-card h2.cat-h.ink-o{box-shadow:inset 0 0 0 1.5px #333}
+.cat-card h2.cat-h .cat-tr{color:inherit;opacity:.9;font-weight:600}
 .cat-tr{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px;line-height:1.4}
 .cat-card .bag{font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 9px;background:color-mix(in srgb,var(--cc) 15%,var(--surface));color:var(--text);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent)}
 .cat-card .bd{padding:4px 16px 14px}
@@ -623,8 +628,8 @@ const EN = {
   "読み込んでいます…": "Loading…",
   "データを読み込めませんでした。電波のよい所で、開き直してください。": "Could not load the data. Please reopen the app where the signal is good.",
   "開き直す": "Reopen", "広告": "Ad",
-  "（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけ訳を出し、市の資料の日本語を下に付けています。どれも市の公式の訳ではありません）":
-    "(Category and bag names are shown in Japanese, as on garbage bags and signs, with a translation by this app below. Instructions, item names and rules are translated by this app where available, with the city's Japanese below. None of these are official city translations.)",
+  "（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）":
+    "(Category and bag names are shown in Japanese, as on garbage bags and signs, with a translation by this app below. Instructions, item names and rules are translated by this app where available. None of these are official city translations.)",
   "市の資料の日本語": "Original Japanese (city materials)"
 };
 function tr(s, ...a){
@@ -647,7 +652,7 @@ function ruleText(s){
   return /[ぁ-んァ-ヶ一-龠々]/.test(r) ? s : r;
 }
 // 英語のときだけ、区分・品目は市の資料の日本語のままと書く
-const langNote = () => LANG === "en" ? `<p class="small lang-note">${tr("（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけ訳を出し、市の資料の日本語を下に付けています。どれも市の公式の訳ではありません）")}</p>` : "";
+const langNote = () => LANG === "en" ? `<p class="small lang-note">${tr("（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）")}</p>` : "";
 // 区分の名前の訳（i18n/terms.js の辞書で、ことばに切り分けて訳す。訳せないことばがあれば "" ）
 function catTr(name, lang){
   const T = window.GOMI_TERMS, d = T && T[lang];
@@ -689,8 +694,10 @@ const catTt = name => { const t = LANG === "ja" ? "" : catTr(name, LANG); return
 const howTr = (s, code = CITY_ID) => { if (LANG === "ja" || !s) return null; const m = (window.GOMI_TR[LANG] || {})[code]; return m && m[s] ? m[s] : null; };
 // 出し方の一覧：訳があれば訳を大きく、市の資料の日本語を下に小さく
 function howList(arr){
-  return arr && arr.length ? `<ul>${arr.map(x => { const t = howTr(x); return `<li>${t ? `<span lang="${LANG}">${esc(t)}</span><span class="ja-src" lang="ja">${esc(x)}</span>` : esc(x)}</li>`; }).join("")}</ul>` : "";
+  return arr && arr.length ? `<ul>${arr.map(x => { const t = howTr(x); return `<li>${t ? `<span lang="${LANG}">${esc(t)}</span>` : esc(x)}</li>`; }).join("")}</ul>` : "";
 }
+// 訳だけ（訳がなければ日本語のまま）。出し方・主なもの・品目の注意に使う
+const trOnly = s => { const t = howTr(s); return t ? `<span lang="${LANG}">${esc(t)}</span>` : esc(s); };
 // 一つの文：訳があれば訳を大きく、市の資料の日本語を下に小さく（なければ日本語のまま）
 const trTwo = s => { const t = howTr(s); return t ? `<span lang="${LANG}">${esc(t)}</span><span class="ja-src" lang="ja">${esc(s)}</span>` : esc(s); };
 // 地区の名前の読み（ひらがな）をローマ字にする（英語のときに地区の名前の下に出す。読みがなければ出さない）
@@ -844,7 +851,7 @@ function highlight(it, qn){
 function itemRow(it, qn){
   const flags = (it.new ? `<span class="flag new">${tr("新規掲載")}</span>` : "") + (it.chg ? `<span class="flag chg">${tr("区分変更")}</span>` : "");
   return `<li><button class="item" data-id="${it.id}">
-    <span class="txt">${it.e ? `<span class="nm"><span lang="${LANG}">${esc(it.e)}</span>${flags}</span><span class="ja-src" lang="ja">${highlight(it, qn)}</span>` : `<span class="nm">${highlight(it, qn)}${flags}</span>`}${it.d ? `<span class="nt" style="display:block">${trTwo(it.d)}</span>` : ""}</span>
+    <span class="txt">${it.e ? `<span class="nm"><span lang="${LANG}">${esc(it.e)}</span>${flags}</span><span class="ja-src" lang="ja">${highlight(it, qn)}</span>` : `<span class="nm">${highlight(it, qn)}${flags}</span>`}${it.d ? `<span class="nt" style="display:block">${trOnly(it.d)}</span>` : ""}</span>
     <span class="bcol">${badge(it.c)}${nextLabel(it)}</span></button></li>`;
 }
 // 品目一覧の「次 11/25（水）」表示（同じ区分は1回だけ計算）
@@ -981,7 +988,7 @@ function updateChipNav(){
 })();
 
 /* ===== 詳細シート ===== */
-function list(arr){ return arr && arr.length ? `<ul>${arr.map(x => `<li>${trTwo(x)}</li>`).join("")}</ul>` : ""; }
+function list(arr){ return arr && arr.length ? `<ul>${arr.map(x => `<li>${trOnly(x)}</li>`).join("")}</ul>` : ""; }
 function openItem(id){
   const it = ITEMS.find(x => x.id === id);
   const c = CATS[it.c] || CATS["―"];
@@ -994,7 +1001,7 @@ function openItem(id){
       ${c.bag ? `<div class="bag">${tr("出し方：")}${esc(c.bag)}${bagSub(c.bag)}</div>` : ""}
     </div>
     ${nextBox(it.c, it.rd)}
-    ${it.d ? `<div class="sec"><h3>${tr("この品目の注意")}</h3><div class="note-box">${trTwo(it.d)}</div></div>` : ""}
+    ${it.d ? `<div class="sec"><h3>${tr("この品目の注意")}</h3><div class="note-box">${trOnly(it.d)}</div></div>` : ""}
     ${c.how.length ? `<div class="sec"><h3>${tr("{0}の出し方", esc(c.name.replace(/（.*?）/,"")))}</h3>${howList(c.how)}</div>` : ""}
     ${c.tip ? `<div class="sec"><p class="small">${trTwo(c.tip)}</p></div>` : ""}
     ${ORDER.includes(it.c) ? `<button class="btn" data-guide="${esc(it.c)}">${tr("区分の説明をもっと見る")}</button>` : ""}`;
@@ -1030,7 +1037,7 @@ function renderGuide(){
     const c = CATS[k];
     const n = ITEMS.filter(it => it.c === k).length;
     return `<article class="cat-card" id="cat-${esc(k)}" style="--cc:${cssVar(k)}">
-      <div class="hd"><h2>${esc(c.name)}${catSub(c.name)}</h2>${c.bag ? `<span class="bag">${esc(c.bag.replace(/（(白|緑|黄|青|赤)[）・].*/, "（$1）"))}</span>` : ""}</div>
+      <div class="hd"><h2 class="cat-h${ink(k)}">${esc(c.name)}${catSub(c.name)}</h2>${c.bag ? `<span class="bag">${esc(c.bag.replace(/（(白|緑|黄|青|赤)[）・].*/, "（$1）"))}</span>` : ""}</div>
       <div class="bd">
         ${c.bag ? `<p class="small">${esc(c.bag)}${c.page ? tr("　／　冊子 {0}ページ", esc(c.page)) : ""}${bagSub(c.bag)}</p>` : ""}
         <h3>${tr("出し方")}</h3>${howList(c.how)}
