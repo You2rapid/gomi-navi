@@ -698,8 +698,6 @@ function howList(arr){
 }
 // 訳だけ（訳がなければ日本語のまま）。出し方・主なもの・品目の注意に使う
 const trOnly = s => { const t = howTr(s); return t ? `<span lang="${LANG}">${esc(t)}</span>` : esc(s); };
-// 一つの文：訳があれば訳を大きく、市の資料の日本語を下に小さく（なければ日本語のまま）
-const trTwo = s => { const t = howTr(s); return t ? `<span lang="${LANG}">${esc(t)}</span><span class="ja-src" lang="ja">${esc(s)}</span>` : esc(s); };
 // 地区の名前の読み（ひらがな）をローマ字にする（英語のときに地区の名前の下に出す。読みがなければ出さない）
 function kanaRoma(y){
   if (!y) return "";
@@ -1003,7 +1001,7 @@ function openItem(id){
     ${nextBox(it.c, it.rd)}
     ${it.d ? `<div class="sec"><h3>${tr("この品目の注意")}</h3><div class="note-box">${trOnly(it.d)}</div></div>` : ""}
     ${c.how.length ? `<div class="sec"><h3>${tr("{0}の出し方", esc(c.name.replace(/（.*?）/,"")))}</h3>${howList(c.how)}</div>` : ""}
-    ${c.tip ? `<div class="sec"><p class="small">${trTwo(c.tip)}</p></div>` : ""}
+    ${c.tip ? `<div class="sec"><p class="small">${trOnly(c.tip)}</p></div>` : ""}
     ${ORDER.includes(it.c) ? `<button class="btn" data-guide="${esc(it.c)}">${tr("区分の説明をもっと見る")}</button>` : ""}`;
   $("#scrim").classList.add("open"); sh.classList.add("open");
   sh.scrollTop = 0;
@@ -1043,7 +1041,7 @@ function renderGuide(){
         <h3>${tr("出し方")}</h3>${howList(c.how)}
         <h3>${tr("主なもの")}</h3>${list(c.ex)}
         ${c.ng ? `<h3>${tr("この区分に出せないもの")}</h3>${list(c.ng)}` : ""}
-        ${c.tip ? `<div class="note-box">${trTwo(c.tip)}</div>` : ""}
+        ${c.tip ? `<div class="note-box">${trOnly(c.tip)}</div>` : ""}
         ${c.link ? `<p><a href="${c.link.href}" target="_blank" rel="noopener">${esc(howTr(c.link.text) || c.link.text)} ↗</a></p>` : ""}
         <button class="more" data-filter="${esc(k)}">${tr("この区分の品目を見る（{0}件） →", n)}</button>
       </div></article>`;
