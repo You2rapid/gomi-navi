@@ -183,6 +183,7 @@ a{color:var(--accent)}
 /* ごみの名前と袋の色が1行に入らないときは、袋の色を次の行（右寄せ）へ */
 .day-card .big .tag{flex-wrap:wrap;row-gap:2px}
 .day-card .big .tag .tn{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.day-card .big .tag .tt{display:block;font-size:12px;font-weight:600;opacity:.9;margin-top:1px}
 .day-card{min-width:0} .day-card .big .tag{min-width:0;max-width:100%}
 @media (max-width:599px){.day-card .big .tag small{flex-basis:100%;margin-left:0;white-space:normal}}
 .day-card .note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
@@ -560,7 +561,7 @@ const EN = {
   // 通知
   "前の日の{0}": "{0} the day before", "当日の{0}": "{0} on the day",
   "{0}は {1} の日です": "{0} is {1} day", "{0}までに出してください。": "Please put it out by {0}.", "あすの{0}までに出してください。": "Please put it out by {0} tomorrow.",
-  "{0}は {1} の日": "{0}: {1} day", "あすの{0}までに出してください（{1}）": "Put it out by {0} tomorrow ({1})", "{0}までに出してください（{1}）": "Put it out by {0} ({1})",
+  "{0}は {1} の日": "{0}: {1} day", "{0}は ごみの収集日": "{0}: garbage collection day", "{0}は ごみの収集日です": "{0} is garbage collection day", "ごみの収集日": "Garbage collection day", "あすの{0}までに出してください（{1}）": "Put it out by {0} tomorrow ({1})", "{0}までに出してください（{1}）": "Put it out by {0} ({1})",
   "{0}までに決められた場所へ出してください。": "Put it out at your collection point by {0}.",
   "ごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。": "Made with Garbage Calendar (unofficial). Check the city's calendar or website for the latest information.",
   "🔔 {0}に知らせます": "🔔 Reminder at {0}", "知らせるのをやめる": "Cancel reminder",
@@ -665,6 +666,7 @@ function catTr(name, lang){
   return r ? r.replace(/\s+/g, " ").replace(/ ,/g, ",").trim() : "";
 }
 // 区分の名前の下に付ける訳（日本語のときは付けない）
+const catTt = name => { const t = LANG === "ja" ? "" : catTr(name, LANG); return t ? `<span class="tt" lang="${LANG}">${esc(t)}</span>` : ""; };
 const catSub = name => { const t = LANG === "ja" ? "" : catTr(name, LANG); return t ? `<span class="cat-tr" lang="${LANG}">${esc(t)}</span>` : ""; };
 // 都道府県・市町村の名前（英語のときはローマ字も付ける。例：Shunan（周南市））
 const roman = slug => String(slug || "").split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("-");
@@ -1081,9 +1083,20 @@ function cutsGroup(cs, minOf, nameOf){
   const g = new Map();
   cs.forEach(c => { const m = minOf(c); g.set(m, (g.get(m) || []).concat(c)); });
   if (g.size <= 1) return clock(cs.length ? minOf(cs[0]) : minOf());
-  return [...g].sort((a, b) => a[0] - b[0]).map(([m, xs]) => tr("{0}は{1}", xs.map(nameOf).join("・"), clock(m))).join(LANG === "en" ? "; " : "、");
+  if (LANG !== "ja"){
+    if (!cs.every(c => catTr(nameOf(c), LANG))) return clock(Math.min(...g.keys()));
+    const o = nameOf; nameOf = c => catTr(o(c), LANG);
+  }
+  return [...g].sort((a, b) => a[0] - b[0]).map(([m, xs]) => tr("{0}は{1}", xs.map(nameOf).join(LANG === "ja" ? "・" : ", "), clock(m))).join(LANG === "en" ? "; " : "、");
 }
 const cutsText = cs => cutsGroup(cs, cutMin, c => LONG[c] || c);
+// 通知（お知らせ・スマホの通知・カレンダーに入れる予定）に出す区分の名前。日本語以外のときは、えらんだ言語だけにする
+// （訳せない名前が1つでもあれば null。そのときは「ごみの収集日」とだけ出す）
+function notifNames(names){
+  if (LANG === "ja") return names.join("・");
+  const t = names.map(n => catTr(n, LANG));
+  return t.every(Boolean) ? t.join(", ") : null;
+}
 // 通知・カレンダーに入れる用（表示中でない地区 a）
 const cutMinArea = (a, c) => { const s = CITIES[a.c].cal.schedules[a.s], x = (s && c && s.cutCat && s.cutCat[c]) || cutOfArea(a); return x[0] * 60 + x[1]; };
 const cutsTextArea = (a, cs) => cutsGroup(cs, c => cutMinArea(a, c), c => CITIES[a.c].long[c] || c);
@@ -1297,7 +1310,7 @@ function renderCal(){
       const em = i === 0 && cats.length ? (!open.length ? `<b class="late">${tr("受付は終了")}</b>` : tr("{0}までに出す", cutsText(open))) : (i === 1 && cats.length ? tr("あすの{0}まで", cutsText(cats)) : "");
       return `<button class="day-card${i === 0 ? " today" : ""}" data-day="${ymd(d)}">
         <div class="when"><b>${i === 0 ? tr("きょう") : tr("あした")}</b><span>${md(d)}</span>${em ? `<em>${em}</em>` : ""}</div>
-        ${cats.length ? `<div class="big">${cats.map(c => `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}"><span class="tn">${esc(LONG[c])}</span>${mv.includes(c) ? `<span class="moved">${tr("振替")}</span>` : ""}<small>${esc(BAG[c])}</small></span>`).join("")}</div>`
+        ${cats.length ? `<div class="big">${cats.map(c => `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}"><span class="tn">${esc(LONG[c])}${catTt(LONG[c])}</span>${mv.includes(c) ? `<span class="moved">${tr("振替")}</span>` : ""}<small>${esc(BAG[c])}</small></span>`).join("")}</div>`
           : undecided(d) ? `<div class="none">${tr("年末年始の収集日は未定です（{0}）", esc(yearEndOf().note || tr("市の発表待ち")))}</div>` : `<div class="none">${tr("収集はありません")}</div>`}
       </button>`;
     }).join("") + `</div>`;
@@ -1743,7 +1756,7 @@ function remindHtml(){
   const s = notify.remind && soonCats();
   if (!s) return "";
   return `<div class="remind" role="status"><span class="ic" aria-hidden="true">🔔</span><div>
-    <p><b>${tr("{0}は {1} の日です", tr(s.when), s.cs.map(c => esc(LONG[c])).join("・"))}</b></p>
+    <p><b>${(nm => nm ? tr("{0}は {1} の日です", tr(s.when), esc(nm)) : tr("{0}は ごみの収集日です", tr(s.when)))(notifNames(s.cs.map(c => LONG[c])))}</b></p>
     <small>${tr(s.when === "きょう" ? "{0}までに出してください。" : "あすの{0}までに出してください。", cutsText(s.cs))}</small></div></div>`;
 }
 function updateBadge(){
@@ -1777,10 +1790,12 @@ async function scheduleNative(){
     await LN.schedule({notifications: list.slice(0, 60).map((x, i) => {
       const cy = CITIES[x.area.c], at = notifyAt(x.area, x.k);
       const cs = (schedOfArea(x.area).days[x.k] || []).slice().sort((p, q) => cy.calOrder.indexOf(p) - cy.calOrder.indexOf(q));
-      const names = cs.map(n => cy.long[n]).join("・");
-      const eve = notify.time < 0;
-      return {id: i + 1, title: tr("{0}は {1} の日", tr(eve ? "あした" : "きょう"), names),
-        body: tr(eve ? "あすの{0}までに出してください（{1}）" : "{0}までに出してください（{1}）", cutsTextArea(x.area, cs), x.area.n),
+      const names = notifNames(cs.map(n => cy.long[n]));
+      const eve = notify.time < 0, when = tr(eve ? "あした" : "きょう");
+      // 日本語以外のときは、地区の名前（日本語）を付けない
+      return {id: i + 1, title: names ? tr("{0}は {1} の日", when, names) : tr("{0}は ごみの収集日", when),
+        body: LANG === "ja" ? tr(eve ? "あすの{0}までに出してください（{1}）" : "{0}までに出してください（{1}）", cutsTextArea(x.area, cs), x.area.n)
+          : tr(eve ? "あすの{0}までに出してください。" : "{0}までに出してください。", cutsTextArea(x.area, cs)),
         // Android：ぴったりの時刻の「アラーム」の許可（ストアの審査で使い道を聞かれる）は使わない。数分ずれることがある
         schedule: {at, allowWhileIdle: true}, isExactNotification: false};
     })});
@@ -1821,17 +1836,19 @@ const icsDur = m => { const v = Math.abs(m), h = Math.floor(v / 60), mm = v % 60
 function icsText(a, k){
   const cy = CITIES[a.c], d = new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
   const cs = (schedOfArea(a).days[k] || []).slice().sort((p, q) => cy.calOrder.indexOf(p) - cy.calOrder.indexOf(q));
-  const names = cs.map(x => cy.long[x]).join("・"), cut = cutsTextArea(a, cs);
+  const names = notifNames(cs.map(x => cy.long[x])), cut = cutsTextArea(a, cs);
   const at = notifyAt(a, k), trig = Math.round((at - d) / 60000);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//gomi-navi//gomiappV3.2//JA", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT", `UID:${a.c}-${a.s}-${k.replace(/-/g, "")}@gomi-navi`, "DTSTAMP:" + stamp,
     "DTSTART;VALUE=DATE:" + k.replace(/-/g, ""), "DTEND;VALUE=DATE:" + ymd(addDays(d, 1)).replace(/-/g, ""),
-    "SUMMARY:" + icsEsc(`🗑 ${names}`),
-    "DESCRIPTION:" + icsEsc(tr("{0}までに決められた場所へ出してください。", cut) + "\n" + cs.map(x => `・${cy.long[x]}：${cy.bag[x]}`).join("\n")
-      + `\n\n${a.n}（${areaSub(a)}）\n` + tr("ごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。")),
+    "SUMMARY:" + icsEsc(`🗑 ${names || tr("ごみの収集日")}`),
+    // 日本語以外のときは、市の資料の日本語（出し方・地区の名前）を入れず、市の名前はローマ字にする
+    "DESCRIPTION:" + icsEsc(tr("{0}までに決められた場所へ出してください。", cut) + "\n"
+      + (LANG === "ja" ? cs.map(x => `・${cy.long[x]}：${cy.bag[x]}`).join("\n") + `\n\n${a.n}（${areaSub(a)}）\n` : `\n${MUNI[a.c].slug ? roman(MUNI[a.c].slug) : ""}\n`)
+      + tr("ごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。")),
     "TRANSP:TRANSPARENT",
-    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(tr("{0}は {1} の日", tr(trig < 0 ? "あした" : "きょう"), names)), "TRIGGER:" + icsDur(trig), "END:VALARM",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(names ? tr("{0}は {1} の日", tr(trig < 0 ? "あした" : "きょう"), names) : tr("{0}は ごみの収集日", tr(trig < 0 ? "あした" : "きょう"))), "TRIGGER:" + icsDur(trig), "END:VALARM",
     "END:VEVENT", "END:VCALENDAR"];
   return L.map(icsFold).join("\r\n") + "\r\n";
 }
