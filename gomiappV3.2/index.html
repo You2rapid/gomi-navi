@@ -306,6 +306,14 @@ body.ad-native{padding-bottom:var(--ad-h,0px)}
 .theme-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:34px;height:34px;cursor:pointer;margin-left:auto;flex:none}
 .lang-btn{width:auto;min-width:34px;padding:0 10px;font-size:12px;font-weight:700;color:var(--text)}
 .lang-btn + .theme-btn{margin-left:0}
+.lang-btn + .lang-menu + .theme-btn{margin-left:0}
+.brand{position:relative}
+.lang-menu{position:absolute;top:calc(100% - 4px);right:0;z-index:60;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;min-width:140px}
+.lang-menu[hidden]{display:none}
+.lang-menu button{border:0;background:transparent;color:var(--text);text-align:left;font-size:15px;padding:10px 12px;border-radius:8px;cursor:pointer}
+.lang-menu button:hover,.lang-menu button[aria-checked="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+:lang(zh){font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
+:lang(zh) [lang="ja"],:lang(zh) .ja-src{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif}
 .lang-note{color:var(--muted);margin:0 0 10px}
 /* ===== カメラで調べる ===== */
 .search-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
@@ -461,16 +469,24 @@ try {
 </script>
 <script>
 "use strict";
-/* ===== ことば（日本語・英語） =====
-   はじめはスマホの言語の設定に合わせる（日本語なら日本語、それ以外は英語）。右上のボタンで切り替えると、このスマホに覚える。
-   tr("日本語の文", 値…)：英語のときは EN の訳を使う（訳がなければ日本語のまま）。文の中の {0} {1} … に値が入る。
+/* ===== ことば（日本語・英語・中国語） =====
+   はじめはスマホの言語の設定に合わせる（日本語なら日本語、中国語なら中国語（簡体字）、それ以外は英語）。
+   右上のボタンで言語をえらぶと、このスマホに覚える。
+   tr("日本語の文", 値…)：えらんだ言語の辞書（EN・ZH）の訳を使う（訳がなければ日本語のまま）。文の中の {0} {1} … に値が入る。
+   言語を足すときは、LANGS に足し、EN と同じ形の辞書と、i18n/terms.js の区分のことばを足す。
    市のデータ（区分・品目・出し方・地区の名前）は、市の資料の日本語のまま。市の公式の外国語版があれば、あとで市ごとに足す。 */
 const LANG_KEY = "gomi32-lang";
+// えらべる言語（ボタンの一覧に出す名前は、その言語で書く）
+const LANGS = {ja: "日本語", en: "English", zh: "简体中文"};
 const LANG = (() => {
-  try { const s = localStorage.getItem(LANG_KEY); if (s === "ja" || s === "en") return s; } catch(e){}
+  try { const s = localStorage.getItem(LANG_KEY); if (LANGS[s]) return s; } catch(e){}
   const l = (navigator.languages && navigator.languages[0]) || navigator.language || "ja";
-  return /^ja\b/i.test(l) ? "ja" : "en";
+  return /^ja\b/i.test(l) ? "ja" : /^zh\b/i.test(l) ? "zh" : "en";
 })();
+// 画面の lang（中国語は簡体字の字形で出るように zh-Hans）
+const HL = LANG === "zh" ? "zh-Hans" : LANG;
+// ローマ字で書く言語（地区・市の名前にローマ字を付ける）。中国語は漢字のままで読めるので付けない
+const LATIN = LANG === "en";
 const EN = {
   "ごみ出しカレンダー": "Garbage Calendar",
   "{0}・分別検索つき": "{0} · with sorting search",
@@ -632,14 +648,228 @@ const EN = {
     "(Category and bag names are shown in Japanese, as on garbage bags and signs, with a translation by this app below. Instructions, item names and rules are translated by this app where available. None of these are official city translations.)",
   "市の資料の日本語": "Original Japanese (city materials)"
 };
+// 中国語（簡体字）。EN と同じ文を、同じ順に訳したもの
+const ZH = {
+  "ごみ出しカレンダー": "垃圾投放日历",
+  "{0}・分別検索つき": "{0}・附分类检索",
+  "品目検索": "物品检索",
+  "分別区分": "分类",
+  "出し方": "投放方法",
+  "表示テーマ切替": "切换显示主题",
+  "品目名（例：かさ、電池）": "物品名（日语，例：かさ、電池）",
+  "品目名で検索": "按物品名检索",
+  "入力を消す": "清除",
+  "カメラで調べる": "用相机查询",
+  "区分を左へスクロール": "向左滚动分类",
+  "区分を右へスクロール": "向右滚动分类",
+  "カメラでの判定は Google の MobileNet と TensorFlow.js（Apache License 2.0）をスマホの中で動かしています。写真は外に送りません。": "相机识别是在手机内运行 Google 的 MobileNet 和 TensorFlow.js（Apache License 2.0）。照片不会发送到外部。",
+  "「今いる場所から探す」は、政府統計の総合窓口（e-Stat）の国勢調査（令和2年）町丁・字等別境界データを加工して使っています。位置情報は外に送りません。": "“从当前位置查找”使用了经加工的政府统计综合窗口（e-Stat）2020年人口普查町丁・字等边界数据。位置信息不会发送到外部。",
+  "プライバシーポリシー": "隐私政策（日语）",
+  "（区分・品目・出し方は市の資料の日本語のままです）": "分类名称、物品名称和投放规则按各市公布的资料以日语显示。",
+  "市で収集しない": "不收集",
+  "参照": "参照",
+  "新規掲載": "新增",
+  "区分変更": "分类变更",
+  "次 {0}": "下次 {0}",
+  "「{0}」の「{1}」の検索結果：{2}件": "“{0}”中“{1}”的检索结果：{2}件",
+  "「{0}」の検索結果：{1}件": "“{0}”的检索结果：{1}件",
+  "「{0}」の中には見つかりませんでした": "在“{0}”中没有找到",
+  "すべての区分で「{0}」を探す →": "在所有分类中查找“{0}” →",
+  "見つかりませんでした": "没有找到",
+  "ひらがな・カタカナ・別の呼び方（例：「傘」→「かさ」）でも試してみてください。": "物品名称是日语。请试试平假名、片假名或其他叫法（例：傘 → かさ）。",
+  "迷ったときは「分別区分」タブの説明や、{0}へ。": "不确定时，请看“分类”页的说明，或咨询{0}。",
+  "備考に「{0}」を含む品目": "备注中含有“{0}”的物品",
+  "「{0}」の品目一覧：{1}件（五十音順）": "“{0}”的物品一览：{1}件（日语五十音顺）",
+  "品目一覧：{0}件（五十音順）": "物品一览：{0}件（日语五十音顺）",
+  "{0}行": "{0}行",
+  "該当する品目がありません": "没有符合的物品",
+  "すべて": "全部",
+  "閉じる": "关闭",
+  "出し方：": "投放方法：",
+  "この品目の注意": "此物品的注意事项",
+  "{0}の出し方": "{0}的投放方法",
+  "区分の説明をもっと見る": "查看此分类的更多说明",
+  "「収集日」タブで「{0}」をえらぶと、次に出せる日が表示されます。": "在“收集日”页选择“{0}”后，会显示下次可以投放的日期。",
+  "えらぶ →": "选择 →",
+  "「収集日」タブで地区をえらぶと、この品目を次に出せる日が表示されます。": "在“收集日”页选择地区后，会显示此物品下次可以投放的日期。",
+  "地区をえらぶ →": "选择地区 →",
+  "次に出せる日（{0}）": "下次可投放日（{0}）",
+  "今年度はもうありません": "本年度已没有",
+  "{0}まで": "{0}前",
+  "カレンダーで見る →": "在日历中查看 →",
+  "今年度のカレンダーにはもう収集日がありません。": "本年度的日历中已没有收集日。",
+  "　／　冊子 {0}ページ": "　/　手册第{0}页",
+  "主なもの": "主要物品",
+  "この区分に出せないもの": "此分类不收的物品",
+  "この区分の品目を見る（{0}件） →": "查看此分类的物品（{0}件） →",
+  "{0}は{1}": "{0}：{1}",
+  "きょう": "今天",
+  "あした": "明天",
+  "あと{0}日": "还有{0}天",
+  "<b>{0}</b> は収集がありません": "<b>{0}</b> 没有收集",
+  "<b>{0}</b> は {1} の振替日です": "<b>{0}</b> 是 {1} 的调换日",
+  "<b>{0}</b> の年末年始の収集日は未定です（{1}）": "<b>{0}</b> 的新年假期收集日未定（{1}）",
+  "<b>{0}</b> の年末年始の収集日は、まだ市から発表されていません（市の広報・ホームページで確かめてください）": "市政府尚未公布 <b>{0}</b>（新年假期）的收集日。请查看市政府的公报或网站。",
+  "えらぶ": "选择",
+  "わからない（カレンダーに出さない）": "不知道（不在日历上显示）",
+  "収集日データが読み込めませんでした。": "无法读取收集日数据。",
+  "地区の追加・変更": "添加・更改地区",
+  "表示する地区": "显示的地区",
+  "お知らせ（これから2週間）": "通知（今后2周）",
+  "受付は終了": "今天已截止",
+  "{0}までに出す": "请在{0}前投放",
+  "あすの{0}まで": "明天{0}前",
+  "振替": "调换",
+  "年末年始の収集日は未定です（{0}）": "新年假期的收集日未定（{0}）",
+  "市の発表待ち": "等待市政府公布",
+  "収集はありません": "没有收集",
+  "つぎの収集日": "下次收集日",
+  "（年末年始は未定のため、その前の日は出ていません）": "（新年假期的收集日未定，因此之后的日期没有显示）",
+  "通知の設定": "通知设置",
+  "前の月": "上个月",
+  "次の月": "下个月",
+  "今月": "本月",
+  "収集なし": "无收集",
+  "未定": "未定",
+  "通知あり": "已设提醒",
+  "日付をタップすると、出せるごみの詳しい出し方が見られます。": "点击日期，可以查看可投放垃圾的详细投放方法。",
+  "祝日などで収集日が移った日には「振替」と表示しています。": "因节假日等改变收集日的日子，标有“调换”。",
+  "年末年始（{0}〜{1}）の収集日は、{2}「未定」と表示しています。": "新年假期（{0}–{1}）的收集日显示为“未定”（{2}）。",
+  "。そのため": "",
+  "市の発表を待っているので": "正在等待市政府公布",
+  "このアプリには{0}（{1}年4月〜{2}年3月）の収集日が入っています。新しい年度のカレンダーが出たら更新してください。": "本应用收录了{0}（{1}年4月–{2}年3月）的收集日。新年度的日历发布后，请更新。",
+  "登録している地区": "已登记的地区",
+  "タップすると表示を切り替えます。自宅と実家など、{0}か所まで登録できます。": "点击可切换显示。最多可登记{0}个地区（例如自己家和老家）。",
+  "表示中": "显示中",
+  "{0}を削除": "删除{0}",
+  "もどる": "返回",
+  "地区を追加する": "添加地区",
+  "お住まいの地区をえらんでください": "请选择您居住的地区",
+  "市や町名によって、ごみの収集日がちがいます。えらんだ地区はこのスマホに記憶されます。": "垃圾收集日因市町和地区而不同。选择的地区会保存在这部手机上。",
+  "📍 今いる場所から探す": "📍 从当前位置查找",
+  "位置情報はこのスマホの中だけで使い、外には送りません。": "位置信息只在这部手机内使用，不会发送到外部。",
+  "市町村": "市町村",
+  "地域": "区域",
+  "地区": "地区",
+  "都道府県": "都道府县",
+  "市町村名で絞り込む（例：{0}）": "按市町村名筛选（例：{0}）",
+  "地区名・町名で探す（例：{0}）": "用日语地区名・町名查找（例：{0}）",
+  "地区名で探す": "用日语地区名查找",
+  " ほか{0}": " 另有{0}个",
+  "（いくつかの地区にまたがる町です。お住まいの地区をえらんでください）": "（此町跨几个地区，请选择您居住的地区）",
+  "町名から（{0}）": "按町名（{0}）",
+  "見つかりませんでした。漢字で入力するか、{0}探してください。": "没有找到。请用汉字输入，或{0}查找。",
+  "上の地域から": "从上面的区域中",
+  "検索欄を空にして一覧から": "清空检索栏后从一览中",
+  "データを読み込めませんでした。電波のよい所で、もう一度お試しください。": "无法读取数据。请在信号好的地方再试一次。",
+  "位置情報の利用が許可されていません。スマホの設定で、ブラウザ（Safari や Chrome）に位置情報の利用を許可してから、もう一度お試しください。": "未允许使用位置信息。请在手机设置中允许本应用或浏览器（Safari 或 Chrome）使用位置信息，然后再试一次。",
+  "このブラウザでは現在地を使えません。下の一覧からえらんでください。": "此浏览器无法使用当前位置。请从下面的一览中选择。",
+  "地図のデータを読み込めませんでした。電波のよい所で、もう一度お試しください。": "无法读取地图数据。请在信号好的地方再试一次。",
+  "現在地が分かりませんでした。屋外や窓の近くで、もう一度お試しください。": "无法确定当前位置。请在室外或窗边再试一次。",
+  "現在地を調べています…": "正在查找当前位置…",
+  "{0}の外にいるようです。このアプリで使えるのは{0}だけです。": "您似乎在{0}以外。本应用只能用于{0}。",
+  "このアプリで使える市町村の外にいるようです。": "您似乎在本应用支持的市町村以外。",
+  "下の一覧からえらんでください。": "请从下面的一览中选择。",
+  "📍 <b>{0}</b> の近くにいるようです": "📍 您似乎在 <b>{0}</b> 附近",
+  "📍 <b>{0}</b> のあたりにいるようです": "📍 您似乎在 <b>{0}</b> 一带",
+  "現在地の誤差が大きいので、ずれているかもしれません。": "当前位置的误差较大，可能不准确。",
+  "{0}と{1}の<b>境目の近く</b>です。市のごみカレンダーの地図で確かめてからえらんでください。": "您在{0}和{1}的<b>交界附近</b>。请先用市政府垃圾日历上的地图确认后再选择。",
+  "現在地は <b>{0}</b> のようです。合っていればタップしてください。": "当前位置似乎是 <b>{0}</b>。如果正确，请点击。",
+  "現在地": "当前位置",
+  "当てはまる地区をタップしてください。": "请点击符合的地区。",
+  "見つからないときは、下の一覧{0}から探してください。": "如果找不到，请在下面的一览{0}中查找。",
+  "この辺りの地区は、下の一覧{0}から探してください。": "这一带的地区，请在下面的一览{0}中查找。",
+  "登録できるのは{0}か所までです。使わない地区を ✕ で削除してください。": "最多可登记{0}个地区。请用 ✕ 删除不用的地区。",
+  "「{0}」を登録から外しますか？": "要取消登记“{0}”吗？",
+  "　祝日・休日": "　节假日",
+  "{0}までに決められた場所へ": "请在{0}前投放到指定地点",
+  "この区分の品目を見る →": "查看此分类的物品 →",
+  "この日は収集がありません。": "这一天没有收集。",
+  "前の日の{0}": "前一天{0}",
+  "当日の{0}": "当天{0}",
+  "{0}は {1} の日です": "{0}是{1}的收集日",
+  "{0}までに出してください。": "请在{0}前投放。",
+  "あすの{0}までに出してください。": "请在明天{0}前投放。",
+  "{0}は {1} の日": "{0}：{1}收集日",
+  "{0}は ごみの収集日": "{0}：垃圾收集日",
+  "{0}は ごみの収集日です": "{0}是垃圾收集日",
+  "ごみの収集日": "垃圾收集日",
+  "あすの{0}までに出してください（{1}）": "请在明天{0}前投放（{1}）",
+  "{0}までに出してください（{1}）": "请在{0}前投放（{1}）",
+  "{0}までに決められた場所へ出してください。": "请在{0}前投放到指定地点。",
+  "ごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。": "由垃圾投放日历（非官方）制作。最新信息请查看市政府的日历或网站。",
+  "🔔 {0}に知らせます": "🔔 将在{0}提醒",
+  "知らせるのをやめる": "取消提醒",
+  "知らせる時刻（{0}）を過ぎています。": "已过提醒时间（{0}）。",
+  "🔔 この日を知らせる": "🔔 提醒这一天",
+  "{0}に、1回だけ": "在{0}，只提醒1次",
+  "（スマホのカレンダーに入れます）": "（添加到手机的日历中）",
+  "時刻を変える →": "更改时间 →",
+  "通知が許可されていません。スマホの「設定」で、このアプリの通知を許可してください。": "未允许通知。请在手机“设置”中允许本应用的通知。",
+  "<b>ファイルを作りました。</b>出てきた画面で「追加」を押すと完了です（iPhone は「カレンダーに追加」、Android はカレンダーのアプリで開く）。": "<b>文件已生成。</b>在出现的画面上点“添加”即可完成（iPhone 点“添加到日历”，Android 用日历应用打开）。",
+  "つぎ：{0}（{1}）": "下次：{0}（{1}）",
+  "ほか{0}件": "另有{0}件",
+  "日にちを長押しすると、その日を{0}に知らせます": "长按日期，将在{0}提醒那一天",
+  "やめる": "取消",
+  "まだありません。カレンダーの日にちを長押しして「🔔 この日を知らせる」を押してください。": "还没有。请长按日历上的日期，然后点“🔔 提醒这一天”。",
+  "カレンダーの日にちを長押し（タップでも）して「🔔 この日を知らせる」を押すと、その日だけ1回知らせます。": "长按（或点击）日历上的日期，然后点“🔔 提醒这一天”，就会只提醒那一天1次。",
+  "スマホのカレンダーに、通知つきで入れます。": "会带提醒添加到手机的日历中。",
+  "知らせる時刻": "提醒时间",
+  "前の日の夕方": "前一天傍晚",
+  "夜": "晚上",
+  "当日の朝": "当天早上",
+  "知らせる日": "提醒的日期",
+  "アプリを開いたとき": "打开应用时",
+  "「あしたは○○の日です」をいちばん上に出す": "在最上面显示“明天是○○的收集日”",
+  "ホーム画面のアイコンに数字の印を付ける": "在主屏幕图标上显示数字标记",
+  "きょう（出す時刻の前）か、あしたに出すごみの数を出します。印はアプリを開いたときに変わります。": "显示今天（投放时间之前）或明天要投放的垃圾种类数。标记在打开应用时更新。",
+  "iPhone は、ホーム画面に追加したアプリで「通知を許可」すると使えます。": "iPhone 需要在添加到主屏幕的应用中“允许通知”后才能使用。",
+  "通知が許可されていないので、印が出ません。iPhone の「設定」→「通知」で、このアプリの通知を許可してください。": "未允许通知，因此不显示标记。请在 iPhone 的“设置”→“通知”中允许本应用的通知。",
+  "可能性が高い": "可能性高",
+  "かもしれません": "也许是",
+  "もしかすると": "或许是",
+  "ごみを1つだけ写すと、何のごみかをAIが見分けて、近い品目を出します。": "只拍一件垃圾，AI 会判断是什么垃圾，并显示相近的物品。",
+  "明るい所で、全体が写るように撮ってください": "请在明亮的地方拍下整件物品",
+  "うしろは机や床など、ほかの物が写らない所がおすすめです": "背景最好是桌子或地板等，不要拍到其他东西",
+  "写真はスマホの中だけで調べ、外には送りません": "照片只在手机内识别，不会发送到外部",
+  "📷 撮影する": "📷 拍照",
+  "🖼 写真から選ぶ": "🖼 从照片中选择",
+  "はじめて使うときは、見分けるためのデータ（約15MB）を読み込みます。Wi-Fiでの利用がおすすめです。": "第一次使用时，会读取识别用的数据（约15MB）。建议使用 Wi-Fi。",
+  "撮った写真": "拍的照片",
+  "見分けています…": "正在识别…",
+  "見分けるためのデータを読み込んでいます…（はじめてのときは少し時間がかかります）": "正在读取识别用的数据…（第一次需要一点时间）",
+  "うまく読み込めませんでした。電波のよい所で、もう一度お試しください。": "读取失败。请在信号好的地方再试一次。",
+  "でうまくいきませんでした：": " 失败：",
+  "もう一度撮る": "再拍一次",
+  "文字で検索する": "用文字检索",
+  "うまく見分けられませんでした。": "未能识别。",
+  "ごみを1つだけ、明るい所で大きめに撮ると見分けやすくなります。食品の容器などは「品目検索」で名前を入れて探してください。": "只拍一件垃圾，在明亮的地方拍大一点更容易识别。食品容器等请在“物品检索”中输入名称查找。",
+  "AIの見立て（それらしい順）": "AI 的判断（按可能性排序）",
+  "素材（プラスチック・金属・紙など）や汚れ、マークは写真では分かりません。下の品目から当てはまるものを選んでください。": "照片无法判断材质（塑料・金属・纸等）、污渍和标志。请从下面的物品中选择符合的。",
+  "{0}の品目を見る": "查看{0}的物品",
+  "「{0}」で品目検索する →": "用“{0}”检索物品 →",
+  "{0}の品目一覧に「{1}」はありませんでした。<b>同じような品目</b>を出します（出し方は、それぞれの品目で確かめてください）。": "{0}的物品一览中没有“{1}”。下面显示<b>类似的物品</b>（投放方法请在各物品中确认）。",
+  "{0}の品目一覧には見つかりませんでした。「分別区分」タブで材質から確かめてください。": "在{0}的物品一览中没有找到。请在“分类”页按材质确认。",
+  "読み込んでいます…": "正在读取…",
+  "データを読み込めませんでした。電波のよい所で、開き直してください。": "无法读取数据。请在信号好的地方重新打开。",
+  "開き直す": "重新打开",
+  "広告": "广告",
+  "（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）": "（分类和垃圾袋的名称与垃圾袋、告示牌上的日语相同，下面附有本应用的翻译。投放方法、物品和规则目前以日语显示。这些翻译都不是市政府的官方翻译。）",
+  "市の資料の日本語": "城市资料的日语原文"
+};
+const DICT = {en: EN, zh: ZH};
+// 市ごとの訳のファイルがある言語と市（ないファイルは読みに行かない）。i18n/<言語>/<自治体コード>.js を足したら、ここにも足す
+const TR_FILES = {en: ["35215", "35207", "35210"]};
 function tr(s, ...a){
-  const r = LANG === "en" && EN[s] != null ? EN[s] : s;
+  const D = DICT[LANG], r = D && D[s] != null ? D[s] : s;
   return a.length ? r.replace(/\{(\d+)\}/g, (m, i) => a[i] == null ? "" : String(a[i])) : r;
 }
 const WDE = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WDZ = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // 収集の決まり（「毎週月・木曜日」「第1・3水曜日」など）を英語にする。訳しきれないもの（日本語が残るもの）は日本語のまま
 function ruleText(s){
+  if (LANG === "zh") return ruleTextZh(s);
   if (LANG !== "en" || !s) return s;
   const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
   let r = s.normalize("NFKC")
@@ -651,20 +881,35 @@ function ruleText(s){
   r = r.replace(/\s+/g, " ").trim();
   return /[ぁ-んァ-ヶ一-龠々]/.test(r) ? s : r;
 }
-// 英語のときだけ、区分・品目は市の資料の日本語のままと書く
-const langNote = () => LANG === "en" ? `<p class="small lang-note">${tr("（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）")}</p>` : "";
+// 中国語：毎週月・木曜日 → 每周一、四、毎月第1・3水曜日 → 每月第1、3个周三、月1回 → 每月1次
+function ruleTextZh(s){
+  if (!s) return s;
+  const days = m => m.replace(/曜日?$/, "").split(/[・、]/).map(c => "日一二三四五六"["日月火水木金土".indexOf(c)]).join("、");
+  const D = "([月火水木金土日](?:[・、][月火水木金土日])*)曜日?";
+  let r = s.normalize("NFKC")
+    .replace(/（日はカレンダーで確認）|\(日はカレンダーで確認\)/g, "（日期请看日历）").replace(/（カレンダーで確認）|\(カレンダーで確認\)/g, "（请看日历）")
+    .replace(/月(\d+)[〜~](\d+)回/g, "每月$1–$2次").replace(/月(\d+)回/g, "每月$1次").replace(/年(\d+)回/g, "每年$1次")
+    .replace(new RegExp("(?:毎月)?第(\\d+(?:[・、]\\d+)*)" + D, "g"), (m, n, d) => `每月第${n.split(/[・、]/).join("、")}个周${days(d)}`)
+    .replace(new RegExp("毎週" + D, "g"), (m, d) => `每周${days(d)}`).replace(new RegExp("隔週" + D, "g"), (m, d) => `隔周${days(d)}`)
+    .replace(new RegExp(D, "g"), (m, d) => `周${days(d)}`);
+  r = r.trim().replace(/\s+/g, "，");   // 中国語は空白で区切らない（每月1次 周三 → 每月1次，周三）
+  return /[ぁ-んァ-ヶ曜毎週]/.test(r) ? s : r;
+}
+// 日本語以外のときだけ、区分・品目は市の資料の日本語のままと書く
+const langNote = () => LANG !== "ja" ? `<p class="small lang-note">${tr("（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）")}</p>` : "";
 // 区分の名前の訳（i18n/terms.js の辞書で、ことばに切り分けて訳す。訳せないことばがあれば "" ）
 function catTr(name, lang){
   const T = window.GOMI_TERMS, d = T && T[lang];
   if (!d || !name) return "";
   const sep = T.sep[lang] || {}, ng = T.ng[lang] || [];
-  const keys = catTr.keys || (catTr.keys = Object.keys(d).concat(Object.keys(sep)).sort((a, b) => b.length - a.length));
+  const keys = (catTr.keys = catTr.keys || {})[lang] || (catTr.keys[lang] = Object.keys(d).concat(Object.keys(sep)).sort((a, b) => b.length - a.length));
+  const [po, pc] = lang === "zh" ? ["（", "）"] : [" (", ")"];
   const one = s => {
     if (d[s] != null) return d[s];
     for (const [re, t] of ng) if (re.test(s)) return t;
     // 「市で収集しないもの（排出禁止物）」のように、かっこの前が「収集しないもの」の形のとき
     const pm = s.match(/^(.+?)（([^（）]*)）$/);
-    if (pm) for (const [re, t] of ng) if (re.test(pm[1])){ const r = one(pm[2]); return r ? `${t} (${r})` : t; }
+    if (pm) for (const [re, t] of ng) if (re.test(pm[1])){ const r = one(pm[2]); return r ? `${t}${po}${r}${pc}` : t; }
     let out = "", i = 0;
     while (i < s.length){
       const ch = s[i];
@@ -673,7 +918,7 @@ function catTr(name, lang){
         if (j < 0) return null;
         const r = one(s.slice(i + 1, j));
         if (r == null) return null;
-        out += " (" + r + ")"; i = j + 1; continue;
+        out += po + r + pc; i = j + 1; continue;
       }
       const k = keys.find(k => s.startsWith(k, i));
       if (!k && /[A-Za-z0-9①-⑩]/.test(ch)){ out += ch; i++; continue; }
@@ -689,15 +934,15 @@ function catTr(name, lang){
   return r ? r.replace(/\s+/g, " ").replace(/ ,/g, ",").trim() : "";
 }
 // 区分の名前の下に付ける訳（日本語のときは付けない）
-const catTt = name => { const t = LANG === "ja" ? "" : catTr(name, LANG); return t ? `<span class="tt" lang="${LANG}">${esc(t)}</span>` : ""; };
+const catTt = name => { const t = LANG === "ja" ? "" : catTr(name, LANG); return t ? `<span class="tt" lang="${HL}">${esc(t)}</span>` : ""; };
 // 出し方・袋の文の訳（この市の訳のファイルにあれば。なければ null）
 const howTr = (s, code = CITY_ID) => { if (LANG === "ja" || !s) return null; const m = (window.GOMI_TR[LANG] || {})[code]; return m && m[s] ? m[s] : null; };
 // 出し方の一覧：訳があれば訳を大きく、市の資料の日本語を下に小さく
 function howList(arr){
-  return arr && arr.length ? `<ul>${arr.map(x => { const t = howTr(x); return `<li>${t ? `<span lang="${LANG}">${esc(t)}</span>` : esc(x)}</li>`; }).join("")}</ul>` : "";
+  return arr && arr.length ? `<ul>${arr.map(x => { const t = howTr(x); return `<li>${t ? `<span lang="${HL}">${esc(t)}</span>` : esc(x)}</li>`; }).join("")}</ul>` : "";
 }
 // 訳だけ（訳がなければ日本語のまま）。出し方・主なもの・品目の注意に使う
-const trOnly = s => { const t = howTr(s); return t ? `<span lang="${LANG}">${esc(t)}</span>` : esc(s); };
+const trOnly = s => { const t = howTr(s); return t ? `<span lang="${HL}">${esc(t)}</span>` : esc(s); };
 // 地区の名前の読み（ひらがな）をローマ字にする（英語のときに地区の名前の下に出す。読みがなければ出さない）
 function kanaRoma(y){
   if (!y) return "";
@@ -720,27 +965,38 @@ function kanaRoma(y){
 }
 // 覚えている地区には読みがないことがあるので、市の地区の一覧から読みをさがす
 const areaRo = a => {
-  if (LANG === "ja" || !a) return "";
+  if (!LATIN || !a) return "";
   const y = a.y || ((CITIES[a.c] && CITIES[a.c].cal.areas.find(x => x.n === a.n && x.s === a.s)) || {}).y;
   return y ? kanaRoma(y) : "";
 };
 // 袋の名前：区分の名前と同じく、日本語のまま出して下に訳を付ける
-const bagSub = s => { const t = howTr(s); return t ? `<span class="bag-tr" lang="${LANG}">${esc(t)}</span>` : ""; };
-const catSub = name => { const t = LANG === "ja" ? "" : catTr(name, LANG); return t ? `<span class="cat-tr" lang="${LANG}">${esc(t)}</span>` : ""; };
+const bagSub = s => { const t = howTr(s); return t ? `<span class="bag-tr" lang="${HL}">${esc(t)}</span>` : ""; };
+const catSub = name => { const t = LANG === "ja" ? "" : catTr(name, LANG); return t ? `<span class="cat-tr" lang="${HL}">${esc(t)}</span>` : ""; };
 // 都道府県・市町村の名前（英語のときはローマ字も付ける。例：Shunan（周南市））
 const roman = slug => String(slug || "").split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("-");
-const prefName = p => LANG === "en" && p.slug ? `${roman(p.slug)} (${p.name})` : p.name;
-const muniName = m => LANG === "en" && m.slug ? `${roman(m.slug)} (${m.name})` : m.name;
+const prefName = p => LATIN && p.slug ? `${roman(p.slug)} (${p.name})` : p.name;
+const muniName = m => LATIN && m.slug ? `${roman(m.slug)} (${m.name})` : m.name;
 // 画面にはじめからある文字と、ことばを切り替えるボタン
 (function applyLang(){
   const el = id => document.getElementById(id);
-  document.documentElement.lang = LANG;
-  const lb = el("langBtn");
-  lb.textContent = LANG === "en" ? "日本語" : "EN";
-  const lbl = LANG === "en" ? "日本語に切り替える" : "Switch to English"; lb.title = lbl; lb.setAttribute("aria-label", lbl);
-  lb.lang = LANG === "en" ? "ja" : "en";
-  lb.addEventListener("click", () => {
-    try { localStorage.setItem(LANG_KEY, LANG === "en" ? "ja" : "en"); } catch(e){}
+  document.documentElement.lang = HL;
+  // ボタンには今の言語を短く出し、押すと言語の一覧を開く（一覧の名前はそれぞれの言語で書く）
+  const lb = el("langBtn"), SHORT_L = {ja: "日本語", en: "EN", zh: "中文"};
+  lb.textContent = "🌐 " + SHORT_L[LANG];
+  const lbl = "言語 / Language / 语言"; lb.title = lbl; lb.setAttribute("aria-label", lbl);
+  lb.setAttribute("aria-haspopup", "true"); lb.setAttribute("aria-expanded", "false");
+  const menu = document.createElement("div");
+  menu.className = "lang-menu"; menu.hidden = true; menu.setAttribute("role", "menu");
+  menu.innerHTML = Object.entries(LANGS).map(([k, n]) => `<button role="menuitemradio" aria-checked="${k === LANG}" data-lang="${k}" lang="${k === "zh" ? "zh-Hans" : k}">${k === LANG ? "✓ " : ""}${n}</button>`).join("");
+  lb.after(menu);
+  const show = on => { menu.hidden = !on; lb.setAttribute("aria-expanded", String(on)); };
+  lb.addEventListener("click", e => { e.stopPropagation(); show(menu.hidden); });
+  document.addEventListener("click", e => { if (!menu.contains(e.target)) show(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") show(false); });
+  menu.addEventListener("click", e => {
+    const b = e.target.closest("[data-lang]"); if (!b) return;
+    if (b.dataset.lang === LANG){ show(false); return; }
+    try { localStorage.setItem(LANG_KEY, b.dataset.lang); } catch(e){}
     location.reload();
   });
   if (LANG === "ja") return;
@@ -749,8 +1005,9 @@ const muniName = m => LANG === "en" && m.slug ? `${roman(m.slug)} (${m.name})` :
   if (h1 && h1.firstChild) h1.firstChild.textContent = tr("ごみ出しカレンダー");
   const lab = (x, s) => x.setAttribute("aria-label", s);
   const tb = el("themeBtn"); tb.title = tr("表示テーマ切替"); lab(tb, tb.title);
-  const TABS_EN = {cal: "Calendar", search: "Items", guide: "Categories", rules: "Rules"};   // タブは短く
-  document.querySelectorAll(".tabs [data-tab]").forEach(b => { b.textContent = TABS_EN[b.dataset.tab] || b.textContent; });
+  const TABS_L = {en: {cal: "Calendar", search: "Items", guide: "Categories", rules: "Rules"},   // タブは短く
+                  zh: {cal: "收集日", search: "物品", guide: "分类", rules: "规则"}}[LANG] || {};
+  document.querySelectorAll(".tabs [data-tab]").forEach(b => { b.textContent = TABS_L[b.dataset.tab] || b.textContent; });
   const q = el("q"); q.placeholder = tr("品目名（例：かさ、電池）"); lab(q, tr("品目名で検索"));
   lab(el("clear"), tr("入力を消す"));
   const co = el("camOpen"); co.title = tr("カメラで調べる"); lab(co, co.title);
@@ -849,7 +1106,7 @@ function highlight(it, qn){
 function itemRow(it, qn){
   const flags = (it.new ? `<span class="flag new">${tr("新規掲載")}</span>` : "") + (it.chg ? `<span class="flag chg">${tr("区分変更")}</span>` : "");
   return `<li><button class="item" data-id="${it.id}">
-    <span class="txt">${it.e ? `<span class="nm"><span lang="${LANG}">${esc(it.e)}</span>${flags}</span><span class="ja-src" lang="ja">${highlight(it, qn)}</span>` : `<span class="nm">${highlight(it, qn)}${flags}</span>`}${it.d ? `<span class="nt" style="display:block">${trOnly(it.d)}</span>` : ""}</span>
+    <span class="txt">${it.e ? `<span class="nm"><span lang="${HL}">${esc(it.e)}</span>${flags}</span><span class="ja-src" lang="ja">${highlight(it, qn)}</span>` : `<span class="nm">${highlight(it, qn)}${flags}</span>`}${it.d ? `<span class="nt" style="display:block">${trOnly(it.d)}</span>` : ""}</span>
     <span class="bcol">${badge(it.c)}${nextLabel(it)}</span></button></li>`;
 }
 // 品目一覧の「次 11/25（水）」表示（同じ区分は1回だけ計算）
@@ -992,7 +1249,7 @@ function openItem(id){
   const c = CATS[it.c] || CATS["―"];
   const sh = $("#sheet");
   sh.innerHTML = `<div class="grab"></div>
-    <div class="sh-top"><h2 id="shTitle">${it.e ? `<span lang="${LANG}">${esc(it.e)}</span><span class="ja-src" lang="ja">${esc(it.n)}</span>` : esc(it.n)}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
+    <div class="sh-top"><h2 id="shTitle">${it.e ? `<span lang="${HL}">${esc(it.e)}</span><span class="ja-src" lang="ja">${esc(it.n)}</span>` : esc(it.n)}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
     <div class="verdict" style="--cc:${cssVar(it.c)}">
       <div class="lbl">${tr("分別区分")}</div>
       <div class="cat">${esc(c.name)}${catSub(c.name)}</div>
@@ -1059,7 +1316,7 @@ const WDJ = "日月火水木金土";
 const HOLIDAYS = new Set((window.GOMI_HOLIDAYS || {}).holidays || []);
 const YEAR_END = new Set((window.GOMI_HOLIDAYS || {}).yearEnd || []);
 // 年度の呼び方（例：2026 → 令和8年度）。収集日データ（data/<県>/<自治体>/calendar.js）の年度から作る
-const nendo = cal => cal ? (LANG === "en" ? `FY${cal.year}` : `令和${cal.year - 2018}年度`) : "";
+const nendo = cal => cal ? (LANG === "en" ? `FY${cal.year}` : LANG === "zh" ? `${cal.year}年度` : `令和${cal.year - 2018}年度`) : "";
 /* ===== 自治体（市町村）ごとのデータ =====
    data/municipalities.js に使える自治体の一覧がある。自治体ごとの設定・品目・収集日は
    data/<県コード>_<県>/<自治体コード>_<名前>/ の city.js・items.js・calendar.js にあり、
@@ -1086,7 +1343,7 @@ function loadCity(code){
     cityLoading[code] = Promise.all(["city", "items", "calendar"].map(k => loadData(dir + k + ".js"))
       .concat(loadData(dir + "towns.js").catch(() => null))
       // 出し方の訳（3.2 のフォルダにある。まだ訳のない市はなくてよい）
-      .concat(LANG === "ja" ? [] : loadScript(`i18n/${LANG}/${code}.js`).catch(() => null)))
+      .concat((TR_FILES[LANG] || []).includes(code) ? loadScript(`i18n/${LANG}/${code}.js`).catch(() => null) : []))
       .then(() => (CITIES[code] = makeCity(code, window.GOMI_DATA[code])))
       .catch(e => { delete cityLoading[code]; throw e; });
   }
@@ -1162,7 +1419,7 @@ function cutsGroup(cs, minOf, nameOf){
     if (!cs.every(c => catTr(nameOf(c), LANG))) return clock(Math.min(...g.keys()));
     const o = nameOf; nameOf = c => catTr(o(c), LANG);
   }
-  return [...g].sort((a, b) => a[0] - b[0]).map(([m, xs]) => tr("{0}は{1}", xs.map(nameOf).join(LANG === "ja" ? "・" : ", "), clock(m))).join(LANG === "en" ? "; " : "、");
+  return [...g].sort((a, b) => a[0] - b[0]).map(([m, xs]) => tr("{0}は{1}", xs.map(nameOf).join(LANG === "ja" ? "・" : LANG === "zh" ? "、" : ", "), clock(m))).join(LANG === "en" ? "; " : LANG === "zh" ? "；" : "、");
 }
 const cutsText = cs => cutsGroup(cs, cutMin, c => LONG[c] || c);
 // 通知（お知らせ・スマホの通知・カレンダーに入れる予定）に出す区分の名前。日本語以外のときは、えらんだ言語だけにする
@@ -1170,7 +1427,7 @@ const cutsText = cs => cutsGroup(cs, cutMin, c => LONG[c] || c);
 function notifNames(names){
   if (LANG === "ja") return names.join("・");
   const t = names.map(n => catTr(n, LANG));
-  return t.every(Boolean) ? t.join(", ") : null;
+  return t.every(Boolean) ? t.join(LANG === "zh" ? "、" : ", ") : null;
 }
 // 通知・カレンダーに入れる用（表示中でない地区 a）
 const cutMinArea = (a, c) => { const s = CITIES[a.c].cal.schedules[a.s], x = (s && c && s.cutCat && s.cutCat[c]) || cutOfArea(a); return x[0] * 60 + x[1]; };
@@ -1178,7 +1435,7 @@ const cutsTextArea = (a, cs) => cutsGroup(cs, c => cutMinArea(a, c), c => CITIES
 // 地区の説明（例：周南市徳山地域・A日程／下松市）
 const areaSub = a => { const cy = CITIES[a.c], sl = cy.schedLabel(a.s);
   // 英語のときは、市の名前をローマ字にして「Shunan · Tokuyama area · Schedule A」の形にする
-  if (LANG !== "ja") return [MUNI[a.c] && MUNI[a.c].slug ? roman(MUNI[a.c].slug) : cy.name, a.r ? cy.regionName(a.r) : "", sl && sl !== a.n ? sl : ""].filter(Boolean).join(" · ");
+  if (LATIN) return [MUNI[a.c] && MUNI[a.c].slug ? roman(MUNI[a.c].slug) : cy.name, a.r ? cy.regionName(a.r) : "", sl && sl !== a.n ? sl : ""].filter(Boolean).join(" · ");
   return cy.name + (a.r ? cy.regionName(a.r) : "") + (sl && sl !== a.n ? "・" + sl : ""); };
 
 // v3 から地区に市（c）を記録する。保存場所も v2 と分ける（v2 は下松市の地区を知らないため）
@@ -1188,7 +1445,7 @@ const MAX_AREAS = 6;
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const md = d => LANG === "en" ? `${d.getMonth()+1}/${d.getDate()} (${WDE[d.getDay()]})` : `${d.getMonth()+1}/${d.getDate()}（${WDJ[d.getDay()]}）`;
+const md = d => LANG === "en" ? `${d.getMonth()+1}/${d.getDate()} (${WDE[d.getDay()]})` : LANG === "zh" ? `${d.getMonth()+1}/${d.getDate()}（${WDZ[d.getDay()]}）` : `${d.getMonth()+1}/${d.getDate()}（${WDJ[d.getDay()]}）`;
 function now(){
   // 動作確認用：URL に ?date=2026-12-28 のように付けるとその日として表示
   const m = location.search.match(/date=(\d{4})-(\d{2})-(\d{2})/);
@@ -1366,7 +1623,7 @@ function renderCal(){
   const a = calState.area;
   let html = `<div class="area-bar">
       <svg class="pin" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-      <div class="nm">${esc(a.n)}${areaRo(a) ? ` <span class="ro" lang="${LANG}">${esc(areaRo(a))}</span>` : ""}<small>${esc(areaSub(a))}</small></div>
+      <div class="nm">${esc(a.n)}${areaRo(a) ? ` <span class="ro" lang="${HL}">${esc(areaRo(a))}</span>` : ""}<small>${esc(areaSub(a))}</small></div>
       <button class="btn-sub" data-pick>${tr("地区の追加・変更")}</button></div>`;
   if (calState.areas.length > 1){
     html += `<div class="seg area-switch" role="group" aria-label="${tr("表示する地区")}">${calState.areas.map((x, i) =>
@@ -1388,7 +1645,7 @@ function renderCal(){
       const em = i === 0 && cats.length ? (!open.length ? `<b class="late">${tr("受付は終了")}</b>` : tr("{0}までに出す", cutsText(open))) : (i === 1 && cats.length ? tr("あすの{0}まで", cutsText(cats)) : "");
       return `<button class="day-card${i === 0 ? " today" : ""}" data-day="${ymd(d)}">
         <div class="when"><b>${i === 0 ? tr("きょう") : tr("あした")}</b><span>${md(d)}</span>${em ? `<em>${em}</em>` : ""}</div>
-        ${cats.length ? `<div class="big">${cats.map(c => `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}"><span class="tn">${esc(LONG[c])}${catTt(LONG[c])}</span>${mv.includes(c) ? `<span class="moved">${tr("振替")}</span>` : ""}<small>${esc(BAG[c])}${(t => t ? `<span class="tt" lang="${LANG}">${esc(t)}</span>` : "")(howTr(BAG[c]))}</small></span>`).join("")}</div>`
+        ${cats.length ? `<div class="big">${cats.map(c => `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}"><span class="tn">${esc(LONG[c])}${catTt(LONG[c])}</span>${mv.includes(c) ? `<span class="moved">${tr("振替")}</span>` : ""}<small>${esc(BAG[c])}${(t => t ? `<span class="tt" lang="${HL}">${esc(t)}</span>` : "")(howTr(BAG[c]))}</small></span>`).join("")}</div>`
           : undecided(d) ? `<div class="none">${tr("年末年始の収集日は未定です（{0}）", esc(yearEndOf().note || tr("市の発表待ち")))}</div>` : `<div class="none">${tr("収集はありません")}</div>`}
       </button>`;
     }).join("") + `</div>`;
@@ -1416,7 +1673,7 @@ function renderCal(){
       <h2>${LANG === "en" ? `${MONTHS_EN[mo]} ${y}` : `${y}年${mo+1}月`}</h2>
       ${inRange(today) && (y !== today.getFullYear() || mo !== today.getMonth()) ? `<button class="to-today" data-mon="0">${tr("今月")}</button>` : ""}
       <button data-mon="1" ${canNext ? "" : "disabled"} aria-label="${tr("次の月")}">›</button></div>
-    <div class="cal">` + (LANG === "en" ? ["Su","Mo","Tu","We","Th","Fr","Sa"] : [...WDJ]).map((w, i) => `<div class="wd${i === 0 ? " sun" : i === 6 ? " sat" : ""}">${w}</div>`).join("");
+    <div class="cal">` + (LANG === "en" ? ["Su","Mo","Tu","We","Th","Fr","Sa"] : LANG === "zh" ? ["日","一","二","三","四","五","六"] : [...WDJ]).map((w, i) => `<div class="wd${i === 0 ? " sun" : i === 6 ? " sat" : ""}">${w}</div>`).join("");
   for (let i = 0; i < first.getDay(); i++) html += `<div class="d blank"></div>`;
   for (let day = 1; day <= ndays; day++){
     const d = new Date(y, mo, day), k = ymd(d);
@@ -1433,7 +1690,7 @@ function renderCal(){
     const cats = catsOn(d);
     html += `<button class="d next" data-day="${k}" aria-label="${esc(`${d.getMonth()+1}月${i}日 ${cats.length ? cats.map(c => LONG[c]).join("、") : tr("収集なし")}`)}"><span class="n">${d.getMonth()+1}/${i}</span>${cats.map(c => calTag(c)).join("")}${undecided(d) ? `<span class="mv und">${tr("未定")}</span>` : ""}</button>`;
   }
-  html += `</div><div class="legend">` + CAL_ORDER.filter(c => sched().rules[c]).map(c => `<span><i style="--cc:${cssVar(c)}"></i>${esc(SHORT[c])}＝${esc(LONG[c])}${(t => t ? ` (${esc(t)})` : "")(LANG === "ja" ? "" : catTr(LONG[c], LANG))}</span>`).join("") + `</div>
+  html += `</div><div class="legend">` + CAL_ORDER.filter(c => sched().rules[c]).map(c => `<span><i style="--cc:${cssVar(c)}"></i>${esc(SHORT[c])}＝${esc(LONG[c])}${(t => t ? (LANG === "zh" ? `（${esc(t)}）` : ` (${esc(t)})`) : "")(LANG === "ja" ? "" : catTr(LONG[c], LANG))}</span>`).join("") + `</div>
     <p class="small" style="margin:10px 0 0">${tr("日付をタップすると、出せるごみの詳しい出し方が見られます。")}${Object.keys(sched().moved).length ? tr("祝日などで収集日が移った日には「振替」と表示しています。") : ""}${yearEndOf() && yearEndOf().tentative ? tr("年末年始（{0}〜{1}）の収集日は、{2}「未定」と表示しています。", md(new Date(yearEndOf().off[0] + "T00:00")), md(new Date(yearEndOf().off[1] + "T00:00")), esc(yearEndOf().note ? yearEndOf().note + tr("。そのため") : tr("市の発表を待っているので"))) : ""}</p></div>`;
   if (!inRange(today)) html += `<div class="empty">${tr("このアプリには{0}（{1}年4月〜{2}年3月）の収集日が入っています。新しい年度のカレンダーが出たら更新してください。", nendo(CAL), CAL.year, CAL.year + 1)}</div>`;
   v.innerHTML = html;
@@ -1507,7 +1764,7 @@ function renderAreaList(){
   const list = cy.cal.areas.map((a, i) => ({...a, i})).filter(a => qn
     ? normChar(a.n).includes(qn) || normChar(a.y || "").includes(qn) || normChar(a.d || "").includes(qn)
     : !cy.regions.length || a.r === calState.region);
-  let html = list.map(a => `<li><button data-area="${a.i}"><span class="nm2">${esc(a.n)}${areaRo(a) ? `<span class="desc" lang="${LANG}">${esc(areaRo(a))}</span>` : ""}${a.d ? `<span class="desc">${esc(a.d)}</span>` : ""}</span>${reg(a)}${sched(a)}</button></li>`).join("");
+  let html = list.map(a => `<li><button data-area="${a.i}"><span class="nm2">${esc(a.n)}${areaRo(a) ? `<span class="desc" lang="${HL}">${esc(areaRo(a))}</span>` : ""}${a.d ? `<span class="desc">${esc(a.d)}</span>` : ""}</span>${reg(a)}${sched(a)}</button></li>`).join("");
   // 町名から：「新天町 → 新川」のように、その町の地区を出す（2つ以上のときは、どちらかをえらぶ）
   // 地区ごとに1行にまとめる（中央町一丁目・二丁目…が同じ地区なら1行）
   if (qn && cy.towns.length){
@@ -1664,7 +1921,7 @@ function geoBoxHtml(){
   const cy = CITIES[g.city], areas = cy.cal.areas;
   const head = `<p class="geo-hd">${tr(g.near ? "📍 <b>{0}</b> の近くにいるようです" : "📍 <b>{0}</b> のあたりにいるようです", esc(cy.name) + " " + esc(g.name))}</p>
     ${g.rough ? `<p class="small">${tr("現在地の誤差が大きいので、ずれているかもしれません。")}</p>` : ""}`;
-  const row = (i, mark) => `<li><button data-area="${i}"><span class="nm2">${mark ? `<span class="city-badge geo-mark">${mark}</span>` : ""}${esc(areas[i].n)}${areaRo(areas[i]) ? `<span class="desc" lang="${LANG}">${esc(areaRo(areas[i]))}</span>` : ""}${areas[i].d ? `<span class="desc">${esc(areas[i].d)}</span>` : ""}</span>${(cy.schedLabel(areas[i].s) || areas[i].n) !== areas[i].n ? `<span class="s">${esc(cy.schedLabel(areas[i].s))}</span>` : ""}</button></li>`;
+  const row = (i, mark) => `<li><button data-area="${i}"><span class="nm2">${mark ? `<span class="city-badge geo-mark">${mark}</span>` : ""}${esc(areas[i].n)}${areaRo(areas[i]) ? `<span class="desc" lang="${HL}">${esc(areaRo(areas[i]))}</span>` : ""}${areas[i].d ? `<span class="desc">${esc(areas[i].d)}</span>` : ""}</span>${(cy.schedLabel(areas[i].s) || areas[i].n) !== areas[i].n ? `<span class="s">${esc(cy.schedLabel(areas[i].s))}</span>` : ""}</button></li>`;
   if (g.sides){
     const order = areas.map((a, i) => i).sort((a, b) => (areas[b].s === g.side) - (areas[a].s === g.side));
     return `<div class="geo-res">${head}
@@ -1710,7 +1967,7 @@ function openDay(k, focus){
   const cats = catsOn(d), mv = movedOn(d);
   const sh = $("#sheet");
   sh.innerHTML = `<div class="grab"></div>
-    <div class="sh-top"><h2 id="shTitle">${LANG === "en" ? md(d) + " " + d.getFullYear() : d.getFullYear() + "年" + md(d)}${HOLIDAYS.has(k) ? `<span class="small">${tr("　祝日・休日")}</span>` : ""}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
+    <div class="sh-top"><h2 id="shTitle">${LANG === "en" ? md(d) + " " + d.getFullYear() : LANG === "zh" ? `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WDZ[d.getDay()]}）` : d.getFullYear() + "年" + md(d)}${HOLIDAYS.has(k) ? `<span class="small">${tr("　祝日・休日")}</span>` : ""}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
     ${cats.length ? `<div class="sec"><p class="small" style="margin:6px 0 0">${esc(calState.area.n)}（${esc(areaSub(calState.area))}）／${tr("{0}までに決められた場所へ", cutsText(cats))}</p></div>`
       + cats.map(c => {
         const cc = CATS[c];
@@ -1801,6 +2058,7 @@ const cutOfArea = a => { const cy = CITIES[a.c]; return (cy.cal.schedules[a.s] &
 function clock(min){
   const h = Math.floor(min / 60), m = min % 60;
   if (LANG === "en") return `${(h + 11) % 12 + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  if (LANG === "zh") return `${h < 12 ? "早上" : h < 18 ? "下午" : "晚上"}${h > 12 ? h - 12 : h}:${String(m).padStart(2, "0")}`;
   const word = h < 11 ? "朝" : h < 16 ? "昼" : h < 18 ? "夕方" : "夜";
   return `${word}${h > 12 ? h - 12 : h}時${m === 30 ? "半" : m ? m + "分" : ""}`;
 }
@@ -1923,7 +2181,7 @@ function icsText(a, k){
     "SUMMARY:" + icsEsc(`🗑 ${names || tr("ごみの収集日")}`),
     // 日本語以外のときは、市の資料の日本語（出し方・地区の名前）を入れず、市の名前はローマ字にする
     "DESCRIPTION:" + icsEsc(tr("{0}までに決められた場所へ出してください。", cut) + "\n"
-      + (LANG === "ja" ? cs.map(x => `・${cy.long[x]}：${cy.bag[x]}`).join("\n") + `\n\n${a.n}（${areaSub(a)}）\n` : `\n${MUNI[a.c].slug ? roman(MUNI[a.c].slug) : ""}\n`)
+      + (LANG === "ja" ? cs.map(x => `・${cy.long[x]}：${cy.bag[x]}`).join("\n") + `\n\n${a.n}（${areaSub(a)}）\n` : `\n${LATIN ? (MUNI[a.c].slug ? roman(MUNI[a.c].slug) : "") : cy.name}\n`)
       + tr("ごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。")),
     "TRANSP:TRANSPARENT",
     "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(names ? tr("{0}は {1} の日", tr(trig < 0 ? "あした" : "きょう"), names) : tr("{0}は ごみの収集日", tr(trig < 0 ? "あした" : "きょう"))), "TRIGGER:" + icsDur(trig), "END:VALARM",
@@ -1934,7 +2192,7 @@ function saveIcs(k){
   const a = calState.area;
   const url = URL.createObjectURL(new Blob([icsText(a, k)], {type:"text/calendar;charset=utf-8"}));
   const link = document.createElement("a");
-  link.href = url; link.download = `${LANG === "en" ? "garbage" : "ごみ出し"}_${k}.ics`;
+  link.href = url; link.download = `${LANG === "ja" ? "ごみ出し" : "garbage"}_${k}.ics`;
   document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }

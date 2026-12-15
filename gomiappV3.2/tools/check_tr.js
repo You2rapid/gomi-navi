@@ -2,6 +2,8 @@
 // 使い方（gomiappV3.2 のフォルダで）：
 //   node tools/check_tr.js            … 全部の市町村のまとめ
 //   node tools/check_tr.js 35215      … その市の、訳のない文を全部出す（訳を足すときに使う）
+//   GOMI_LANG=zh node tools/check_tr.js … 中国語で数える（はじめは en）
+// 画面の文字の辞書（index.html の EN・ZH）の抜けと、TR_FILES（訳のファイルの一覧）が本当のファイルと合っているかも見る
 // 訳のファイルのある市は、品目の名前・注意、主なもの・出せないもの、問い合わせ先、ルール（__rules）・フッター（__footer）の訳も数える
 // 訳のファイルの左側（日本語）は、city.js の bag・how・long・cats の bag とまったく同じ文にする。
 // 市の資料が直されて日本語が変わると「ずれ」に出るので、そのときは訳も直す。
@@ -66,7 +68,18 @@ for (const {code, x, items} of cities.sort((a, b) => a.code.localeCompare(b.code
   }
   rows.push(`${code}\t区分の名前の抜け ${nm.length}\t出し方 ${texts.size - miss.length}/${texts.size}${has ? `\t品目など ${more.size - moreMiss.length}/${more.size}` : ""}${extra.length ? `\tずれ ${extra.length}` : ""}`);
 }
+// 画面の文字の辞書：EN にある文が、えらんだ言語の辞書にもあるか
+const dictOf = name => { const m = html.match(new RegExp("const " + name + " = (\\{[\\s\\S]*?\\n\\});")); return m ? eval("(" + m[1] + ")") : null; };
+const EN = dictOf("EN"), D = dictOf(LANG.toUpperCase());
+const uiMiss = D ? Object.keys(EN).filter(k => D[k] == null) : null;
+// TR_FILES と、i18n/<言語>/ にあるファイルが合っているか
+const TRF = eval("(" + html.match(/const TR_FILES = (\{[^\n]*\});/)[1] + ")");
+const dir = path.join(ROOT, "i18n", LANG);
+const real = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f)).map(f => f.slice(0, -3)).sort() : [];
+const listed = (TRF[LANG] || []).slice().sort();
+const trfOk = real.join() === listed.join();
 if (!only){
   console.log(rows.join("\n"));
   console.log(`\n市町村 ${cities.length}／区分の名前の抜け ${catMiss}／出し方の訳がある市 ${withTr}／出し方の文 ${done}/${lines}／訳のある市の品目・ルールなど ${itemDone}/${itemAll}`);
+  console.log(`言語 ${LANG}／画面の文字の辞書の抜け ${uiMiss ? uiMiss.length : "辞書がありません"}${uiMiss && uiMiss.length ? "（" + uiMiss.slice(0, 5).join("・") + "…）" : ""}／TR_FILES ${trfOk ? "ファイルと合っています" : "ファイルと合いません（ファイル " + real.join(",") + "、一覧 " + listed.join(",") + "）"}`);
 }
