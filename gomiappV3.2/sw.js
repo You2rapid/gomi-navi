@@ -7,7 +7,7 @@
 // 3.2 は画面だけの版。データ（data/・geo/・ai/）は ../gomiappV3.1/ から読む。
 // もう公開していない前の版（初版 gomi-v1・v2 の gomi2-・v3 の gomi3-）のキャッシュは消す。
 const PREFIX = "gomiapp32-";
-const VERSION = PREFIX + "v2";
+const VERSION = PREFIX + "v3";
 const OLD = ["gomi-v1", "gomi2-", "gomi3-"];
 const FILES = [
   "./",
