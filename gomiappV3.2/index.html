@@ -859,7 +859,7 @@ const ZH = {
 };
 const DICT = {en: EN, zh: ZH};
 // 市ごとの訳のファイルがある言語と市（ないファイルは読みに行かない）。i18n/<言語>/<自治体コード>.js を足したら、ここにも足す
-const TR_FILES = {en: ["35215", "35207", "35210"], zh: ["35215"]};
+const TR_FILES = {en: ["35215", "35207", "35210"], zh: ["35215", "35207", "35210"]};
 function tr(s, ...a){
   const D = DICT[LANG], r = D && D[s] != null ? D[s] : s;
   return a.length ? r.replace(/\{(\d+)\}/g, (m, i) => a[i] == null ? "" : String(a[i])) : r;
