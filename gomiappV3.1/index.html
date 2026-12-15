@@ -291,6 +291,9 @@ footer{font-size:12px;color:var(--muted);padding:8px 0 30px;text-align:center}
 .ad-box .ad-test{display:grid;place-items:center;height:100px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface-2);color:var(--muted);font-size:13px;line-height:1.5}
 body.ad-native{padding-bottom:var(--ad-h,0px)}
 .theme-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:34px;height:34px;cursor:pointer;margin-left:auto;flex:none}
+.lang-btn{width:auto;min-width:34px;padding:0 10px;font-size:12px;font-weight:700;color:var(--text)}
+.lang-btn + .theme-btn{margin-left:0}
+.lang-note{color:var(--muted);margin:0 0 10px}
 /* ===== カメラで調べる ===== */
 .search-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 .search-row .search{flex:1;min-width:0;margin-bottom:0}
@@ -371,6 +374,7 @@ body.ad-native{padding-bottom:var(--ad-h,0px)}
     <div class="brand">
       <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="18" width="36" height="40" rx="5" fill="var(--accent)"/><rect x="10" y="11" width="44" height="7" rx="3" fill="var(--accent)" opacity=".8"/><rect x="26" y="5" width="12" height="6" rx="2" fill="var(--accent)" opacity=".8"/><path d="M24 26v24M32 26v24M40 26v24" stroke="var(--surface)" stroke-width="3.5" stroke-linecap="round"/></svg>
       <h1>ごみ出しカレンダー<small id="brandSub">周南市・分別検索つき</small></h1>
+      <button class="theme-btn lang-btn" id="langBtn"></button>
       <button class="theme-btn" id="themeBtn" title="表示テーマ切替" aria-label="表示テーマ切替">◐</button>
     </div>
     <div class="tabs" role="tablist">
@@ -413,9 +417,10 @@ body.ad-native{padding-bottom:var(--ad-h,0px)}
   <div class="ad-box" id="adBox" hidden></div>
   <footer>
     <div id="cityFoot"></div>
-    カメラでの判定は Google の MobileNet と TensorFlow.js（Apache License 2.0）をスマホの中で動かしています。写真は外に送りません。<br>
-    「今いる場所から探す」は、政府統計の総合窓口（e-Stat）の国勢調査（令和2年）町丁・字等別境界データを加工して使っています。位置情報は外に送りません。<br>
-    <a href="privacy.html" style="color:inherit">プライバシーポリシー</a>
+    <span id="footLang"></span>
+    <span id="footCam">カメラでの判定は Google の MobileNet と TensorFlow.js（Apache License 2.0）をスマホの中で動かしています。写真は外に送りません。</span><br>
+    <span id="footGeo">「今いる場所から探す」は、政府統計の総合窓口（e-Stat）の国勢調査（令和2年）町丁・字等別境界データを加工して使っています。位置情報は外に送りません。</span><br>
+    <a href="privacy.html" style="color:inherit" id="footPriv">プライバシーポリシー</a>
   </footer>
 </div>
 
@@ -439,6 +444,224 @@ try {
 </script>
 <script>
 "use strict";
+/* ===== ことば（日本語・英語） =====
+   はじめはスマホの言語の設定に合わせる（日本語なら日本語、それ以外は英語）。右上のボタンで切り替えると、このスマホに覚える。
+   tr("日本語の文", 値…)：英語のときは EN の訳を使う（訳がなければ日本語のまま）。文の中の {0} {1} … に値が入る。
+   市のデータ（区分・品目・出し方・地区の名前）は、市の資料の日本語のまま。市の公式の外国語版があれば、あとで市ごとに足す。 */
+const LANG_KEY = "gomi31-lang";
+const LANG = (() => {
+  try { const s = localStorage.getItem(LANG_KEY); if (s === "ja" || s === "en") return s; } catch(e){}
+  const l = (navigator.languages && navigator.languages[0]) || navigator.language || "ja";
+  return /^ja\b/i.test(l) ? "ja" : "en";
+})();
+const EN = {
+  "ごみ出しカレンダー": "Garbage Calendar",
+  "{0}・分別検索つき": "{0} · with sorting search",
+  "品目検索": "Item search", "分別区分": "Category", "出し方": "How to put out",
+  "表示テーマ切替": "Change theme",
+  "品目名（例：かさ、電池）": "Item name in Japanese (e.g. かさ, 電池)", "品目名で検索": "Search by item name", "入力を消す": "Clear",
+  "カメラで調べる": "Search by camera", "区分を左へスクロール": "Scroll categories left", "区分を右へスクロール": "Scroll categories right",
+  "カメラでの判定は Google の MobileNet と TensorFlow.js（Apache License 2.0）をスマホの中で動かしています。写真は外に送りません。":
+    "Camera recognition runs Google's MobileNet with TensorFlow.js (Apache License 2.0) on your phone. Photos are never sent anywhere.",
+  "「今いる場所から探す」は、政府統計の総合窓口（e-Stat）の国勢調査（令和2年）町丁・字等別境界データを加工して使っています。位置情報は外に送りません。":
+    "\"Find from my location\" uses processed 2020 Census boundary data from e-Stat (Portal Site of Official Statistics of Japan). Your location is never sent anywhere.",
+  "プライバシーポリシー": "Privacy policy (Japanese)",
+  "（区分・品目・出し方は市の資料の日本語のままです）":
+    "Category names, item names and rules are shown in Japanese, as published by each city. English will be added where the city provides an official translation.",
+  // 品目検索
+  "市で収集しない": "Not collected", "参照": "See", "新規掲載": "New", "区分変更": "Changed", "次 {0}": "Next {0}",
+  "「{0}」の「{1}」の検索結果：{2}件": "Results for \"{1}\" in \"{0}\": {2}",
+  "「{0}」の検索結果：{1}件": "Results for \"{0}\": {1}",
+  "「{0}」の中には見つかりませんでした": "Nothing found in \"{0}\"",
+  "すべての区分で「{0}」を探す →": "Search \"{0}\" in all categories →",
+  "見つかりませんでした": "Not found",
+  "ひらがな・カタカナ・別の呼び方（例：「傘」→「かさ」）でも試してみてください。": "Item names are in Japanese. Try hiragana, katakana or another name (e.g. 傘 → かさ).",
+  "迷ったときは「分別区分」タブの説明や、{0}へ。": "If unsure, see the \"Categories\" tab or contact {0}.",
+  "備考に「{0}」を含む品目": "Items with \"{0}\" in the notes",
+  "「{0}」の品目一覧：{1}件（五十音順）": "Items in \"{0}\": {1} (Japanese order)",
+  "品目一覧：{0}件（五十音順）": "All items: {0} (Japanese order)",
+  "{0}行": "{0}", "該当する品目がありません": "No items", "すべて": "All",
+  // 品目の画面
+  "閉じる": "Close", "出し方：": "How to put out: ", "この品目の注意": "Notes for this item", "{0}の出し方": "How to put out: {0}",
+  "区分の説明をもっと見る": "More about this category",
+  "「収集日」タブで「{0}」をえらぶと、次に出せる日が表示されます。": "Choose \"{0}\" on the \"Calendar\" tab to see the next day you can put this out.",
+  "えらぶ →": "Choose →",
+  "「収集日」タブで地区をえらぶと、この品目を次に出せる日が表示されます。": "Choose your area on the \"Calendar\" tab to see the next day you can put this out.",
+  "地区をえらぶ →": "Choose area →",
+  "次に出せる日（{0}）": "Next collection ({0})", "今年度はもうありません": "No more this year", "{0}まで": "by {0}",
+  "カレンダーで見る →": "See calendar →", "今年度のカレンダーにはもう収集日がありません。": "No more collection days in this year's calendar.",
+  // 分別区分
+  "　／　冊子 {0}ページ": " / booklet p.{0}", "主なもの": "Examples", "この区分に出せないもの": "Not accepted in this category",
+  "この区分の品目を見る（{0}件） →": "See items in this category ({0}) →",
+  // 収集日
+  "{0}は{1}": "{0}: {1}", "きょう": "Today", "あした": "Tomorrow", "あと{0}日": "in {0} days",
+  "<b>{0}</b> は収集がありません": "No collection on <b>{0}</b>",
+  "<b>{0}</b> は {1} の振替日です": "<b>{0}</b> is a substitute day for {1}",
+  "<b>{0}</b> の年末年始の収集日は未定です（{1}）": "Collection on <b>{0}</b> (New Year holidays) is not decided yet ({1})",
+  "<b>{0}</b> の年末年始の収集日は、まだ市から発表されていません（市の広報・ホームページで確かめてください）":
+    "The city has not announced collection for <b>{0}</b> (New Year holidays) yet. Check the city's newsletter or website.",
+  "えらぶ": "Choose", "わからない（カレンダーに出さない）": "Not sure (don't show on calendar)",
+  "収集日データが読み込めませんでした。": "Could not load the collection data.",
+  "地区の追加・変更": "Add / change area", "表示する地区": "Area to show", "お知らせ（これから2週間）": "Notices (next 2 weeks)",
+  "受付は終了": "Too late for today", "{0}までに出す": "Put out by {0}", "あすの{0}まで": "by {0} tomorrow",
+  "振替": "Moved", "年末年始の収集日は未定です（{0}）": "New Year collection not decided yet ({0})", "市の発表待ち": "waiting for the city",
+  "収集はありません": "No collection", "つぎの収集日": "Next collection days",
+  "（年末年始は未定のため、その前の日は出ていません）": " (New Year days are not decided yet, so later days are not shown)",
+  "通知の設定": "Notification settings", "前の月": "Previous month", "次の月": "Next month", "今月": "This month",
+  "収集なし": "No collection", "未定": "TBD", "通知あり": "Reminder set",
+  "日付をタップすると、出せるごみの詳しい出し方が見られます。": "Tap a date to see how to put out each type of garbage. ",
+  "祝日などで収集日が移った日には「振替」と表示しています。": "Days moved because of holidays are marked \"Moved\". ",
+  "年末年始（{0}〜{1}）の収集日は、{2}「未定」と表示しています。": "Collection days for the New Year holidays ({0}–{1}) are shown as \"TBD\" ({2}).",
+  "。そのため": "", "市の発表を待っているので": "waiting for the city's announcement",
+  "このアプリには{0}（{1}年4月〜{2}年3月）の収集日が入っています。新しい年度のカレンダーが出たら更新してください。":
+    "This app has collection days for {0} (April {1} – March {2}). Please update when the new year's calendar is out.",
+  // 地区をえらぶ
+  "登録している地区": "Your areas",
+  "タップすると表示を切り替えます。自宅と実家など、{0}か所まで登録できます。": "Tap to switch. You can save up to {0} areas (for example, home and family).",
+  "表示中": "Showing", "{0}を削除": "Delete {0}", "もどる": "Back", "地区を追加する": "Add an area",
+  "お住まいの地区をえらんでください": "Choose your area",
+  "市や町名によって、ごみの収集日がちがいます。えらんだ地区はこのスマホに記憶されます。": "Collection days differ by city and town. Your choice is saved on this phone.",
+  "📍 今いる場所から探す": "📍 Find from my location",
+  "位置情報はこのスマホの中だけで使い、外には送りません。": "Your location is used only on this phone and never sent anywhere.",
+  "市町村": "City / town", "地域": "District", "地区": "Area", "都道府県": "Prefecture",
+  "市町村名で絞り込む（例：{0}）": "Filter by city name (e.g. {0})",
+  "地区名・町名で探す（例：{0}）": "Search area or town name in Japanese (e.g. {0})", "地区名で探す": "Search area name (in Japanese)",
+  " ほか{0}": " +{0} more", "（いくつかの地区にまたがる町です。お住まいの地区をえらんでください）": " (this town spans several areas — choose yours)",
+  "町名から（{0}）": "From town names ({0})",
+  "見つかりませんでした。漢字で入力するか、{0}探してください。": "Not found. Try typing in kanji, or pick {0}.",
+  "上の地域から": "from the districts above", "検索欄を空にして一覧から": "from the list (clear the search box)",
+  "データを読み込めませんでした。電波のよい所で、もう一度お試しください。": "Could not load the data. Please try again where the signal is good.",
+  // 今いる場所
+  "位置情報の利用が許可されていません。スマホの設定で、ブラウザ（Safari や Chrome）に位置情報の利用を許可してから、もう一度お試しください。":
+    "Location access is not allowed. Allow location for this app or your browser (Safari or Chrome) in your phone's settings, then try again.",
+  "このブラウザでは現在地を使えません。下の一覧からえらんでください。": "This browser can't use your location. Please choose from the list below.",
+  "地図のデータを読み込めませんでした。電波のよい所で、もう一度お試しください。": "Could not load the map data. Please try again where the signal is good.",
+  "現在地が分かりませんでした。屋外や窓の近くで、もう一度お試しください。": "Could not find your location. Try again outdoors or near a window.",
+  "現在地を調べています…": "Finding your location…",
+  "{0}の外にいるようです。このアプリで使えるのは{0}だけです。": "You seem to be outside {0}. This app only covers {0}. ",
+  "このアプリで使える市町村の外にいるようです。": "You seem to be outside the cities this app covers. ",
+  "下の一覧からえらんでください。": "Please choose from the list below.",
+  "📍 <b>{0}</b> の近くにいるようです": "📍 You seem to be near <b>{0}</b>",
+  "📍 <b>{0}</b> のあたりにいるようです": "📍 You seem to be around <b>{0}</b>",
+  "現在地の誤差が大きいので、ずれているかもしれません。": "Your location is not very accurate, so this may be off.",
+  "{0}と{1}の<b>境目の近く</b>です。市のごみカレンダーの地図で確かめてからえらんでください。":
+    "You are <b>near the border</b> of {0} and {1}. Check the map in the city's garbage calendar before choosing.",
+  "現在地は <b>{0}</b> のようです。合っていればタップしてください。": "You seem to be in <b>{0}</b>. Tap it if correct.",
+  "現在地": "Here", "当てはまる地区をタップしてください。": "Tap your area.",
+  "見つからないときは、下の一覧{0}から探してください。": "If it's not here, look in the list below{0}.",
+  "この辺りの地区は、下の一覧{0}から探してください。": "Look for areas around here in the list below{0}.",
+  "登録できるのは{0}か所までです。使わない地区を ✕ で削除してください。": "You can save up to {0} areas. Delete one you don't use with ✕.",
+  "「{0}」を登録から外しますか？": "Remove \"{0}\"?",
+  // 日にちの画面
+  "　祝日・休日": "  Holiday", "{0}までに決められた場所へ": "put out at your collection point by {0}",
+  "この区分の品目を見る →": "See items in this category →", "この日は収集がありません。": "No collection on this day.",
+  // 通知
+  "前の日の{0}": "{0} the day before", "当日の{0}": "{0} on the day",
+  "{0}は {1} の日です": "{0} is {1} day", "{0}までに出してください。": "Please put it out by {0}.", "あすの{0}までに出してください。": "Please put it out by {0} tomorrow.",
+  "{0}は {1} の日": "{0}: {1} day", "あすの{0}までに出してください（{1}）": "Put it out by {0} tomorrow ({1})", "{0}までに出してください（{1}）": "Put it out by {0} ({1})",
+  "{0}までに決められた場所へ出してください。": "Put it out at your collection point by {0}.",
+  "ごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。": "Made with Garbage Calendar (unofficial). Check the city's calendar or website for the latest information.",
+  "🔔 {0}に知らせます": "🔔 Reminder at {0}", "知らせるのをやめる": "Cancel reminder",
+  "知らせる時刻（{0}）を過ぎています。": "The reminder time ({0}) has passed.",
+  "🔔 この日を知らせる": "🔔 Remind me of this day", "{0}に、1回だけ": "Once, at {0}", "（スマホのカレンダーに入れます）": " (adds it to your phone's calendar)",
+  "時刻を変える →": "Change time →",
+  "通知が許可されていません。スマホの「設定」で、このアプリの通知を許可してください。": "Notifications are not allowed. Allow notifications for this app in your phone's Settings.",
+  "<b>ファイルを作りました。</b>出てきた画面で「追加」を押すと完了です（iPhone は「カレンダーに追加」、Android はカレンダーのアプリで開く）。":
+    "<b>File created.</b> Tap \"Add\" on the screen that appears (iPhone: \"Add to Calendar\"; Android: open it with your calendar app).",
+  "つぎ：{0}（{1}）": "Next: {0} ({1})", "ほか{0}件": " +{0} more",
+  "日にちを長押しすると、その日を{0}に知らせます": "Press and hold a date to get a reminder at {0}",
+  "やめる": "Cancel",
+  "まだありません。カレンダーの日にちを長押しして「🔔 この日を知らせる」を押してください。": "None yet. Press and hold a date on the calendar and tap \"🔔 Remind me of this day\".",
+  "カレンダーの日にちを長押し（タップでも）して「🔔 この日を知らせる」を押すと、その日だけ1回知らせます。":
+    "Press and hold (or tap) a date on the calendar and tap \"🔔 Remind me of this day\" to get one reminder for that day.",
+  "スマホのカレンダーに、通知つきで入れます。": " It is added to your phone's calendar with an alert.",
+  "知らせる時刻": "Reminder time", "前の日の夕方": "Evening before", "夜": "Night", "当日の朝": "Morning of",
+  "知らせる日": "Reminders", "アプリを開いたとき": "When you open the app",
+  "「あしたは○○の日です」をいちばん上に出す": "Show \"Tomorrow is … day\" at the top",
+  "ホーム画面のアイコンに数字の印を付ける": "Show a number badge on the home screen icon",
+  "きょう（出す時刻の前）か、あしたに出すごみの数を出します。印はアプリを開いたときに変わります。":
+    "Shows how many kinds of garbage go out today (before the deadline) or tomorrow. The badge updates when you open the app.",
+  "iPhone は、ホーム画面に追加したアプリで「通知を許可」すると使えます。": " On iPhone, it works after you allow notifications in the app added to your home screen.",
+  "通知が許可されていないので、印が出ません。iPhone の「設定」→「通知」で、このアプリの通知を許可してください。":
+    "Notifications are not allowed, so no badge is shown. Allow notifications for this app in iPhone Settings → Notifications.",
+  // カメラ
+  "可能性が高い": "Likely", "かもしれません": "Maybe", "もしかすると": "Possibly",
+  "ごみを1つだけ写すと、何のごみかをAIが見分けて、近い品目を出します。": "Take a photo of one item. AI guesses what it is and shows matching items.",
+  "明るい所で、全体が写るように撮ってください": "Take it in a bright place, showing the whole item",
+  "うしろは机や床など、ほかの物が写らない所がおすすめです": "A plain background such as a table or floor works best",
+  "写真はスマホの中だけで調べ、外には送りません": "Photos are checked only on this phone and never sent anywhere",
+  "📷 撮影する": "📷 Take photo", "🖼 写真から選ぶ": "🖼 Choose photo",
+  "はじめて使うときは、見分けるためのデータ（約15MB）を読み込みます。Wi-Fiでの利用がおすすめです。": "The first time, about 15 MB of recognition data is downloaded. Wi-Fi is recommended.",
+  "撮った写真": "Your photo", "見分けています…": "Recognizing…",
+  "見分けるためのデータを読み込んでいます…（はじめてのときは少し時間がかかります）": "Loading recognition data… (this takes a while the first time)",
+  "うまく読み込めませんでした。電波のよい所で、もう一度お試しください。": "Could not load. Please try again where the signal is good.",
+  "でうまくいきませんでした：": " failed: ",
+  "もう一度撮る": "Take again", "文字で検索する": "Search by text",
+  "うまく見分けられませんでした。": "Could not recognize it.",
+  "ごみを1つだけ、明るい所で大きめに撮ると見分けやすくなります。食品の容器などは「品目検索」で名前を入れて探してください。":
+    "Photograph one item, large and in good light. For food containers and similar items, search by name on the \"Items\" tab.",
+  "AIの見立て（それらしい順）": "AI guesses (most likely first)",
+  "素材（プラスチック・金属・紙など）や汚れ、マークは写真では分かりません。下の品目から当てはまるものを選んでください。":
+    "A photo can't show the material (plastic, metal, paper…), dirt or recycling marks. Pick the matching item below.",
+  "{0}の品目を見る": "See {0} items", "「{0}」で品目検索する →": "Search items for \"{0}\" →",
+  "{0}の品目一覧に「{1}」はありませんでした。<b>同じような品目</b>を出します（出し方は、それぞれの品目で確かめてください）。":
+    "\"{1}\" is not in the {0} item list. Here are <b>similar items</b> (check how to put out each one).",
+  "{0}の品目一覧には見つかりませんでした。「分別区分」タブで材質から確かめてください。": "Not found in the {0} item list. Check by material on the \"Categories\" tab.",
+  // はじめ・広告
+  "読み込んでいます…": "Loading…",
+  "データを読み込めませんでした。電波のよい所で、開き直してください。": "Could not load the data. Please reopen the app where the signal is good.",
+  "開き直す": "Reopen", "広告": "Ad"
+};
+function tr(s, ...a){
+  const r = LANG === "en" && EN[s] != null ? EN[s] : s;
+  return a.length ? r.replace(/\{(\d+)\}/g, (m, i) => a[i] == null ? "" : String(a[i])) : r;
+}
+const WDE = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// 収集の決まり（「毎週月・木曜日」「第1・3水曜日」など）を英語にする。訳しきれないもの（日本語が残るもの）は日本語のまま
+function ruleText(s){
+  if (LANG !== "en" || !s) return s;
+  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  let r = s.normalize("NFKC")
+    .replace(/毎月(?=第)/g, "").replace(/毎週/g, "Every ").replace(/隔週/g, "Every other ")
+    .replace(/第(\d+(?:[・、]\d+)*)/g, (m, a) => a.split(/[・、]/).map(x => ord(+x)).join(" & ") + " ")
+    .replace(/([月火水木金土日](?:[・、][月火水木金土日])*)曜日?/g, m => m.replace(/曜日?$/, "").split(/[・、]/).map(c => WDE["日月火水木金土".indexOf(c)]).join(" & "));
+  r = r.replace(/\s+/g, " ").trim();
+  return /[ぁ-んァ-ヶ一-龠々]/.test(r) ? s : r;
+}
+// 英語のときだけ、区分・品目は市の資料の日本語のままと書く
+const langNote = () => LANG === "en" ? `<p class="small lang-note">${tr("（区分・品目・出し方は市の資料の日本語のままです）")}</p>` : "";
+// 都道府県・市町村の名前（英語のときはローマ字も付ける。例：Shunan（周南市））
+const roman = slug => String(slug || "").split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("-");
+const prefName = p => LANG === "en" && p.slug ? `${roman(p.slug)} (${p.name})` : p.name;
+const muniName = m => LANG === "en" && m.slug ? `${roman(m.slug)} (${m.name})` : m.name;
+// 画面にはじめからある文字と、ことばを切り替えるボタン
+(function applyLang(){
+  const el = id => document.getElementById(id);
+  document.documentElement.lang = LANG;
+  const lb = el("langBtn");
+  lb.textContent = LANG === "en" ? "日本語" : "EN";
+  const lbl = LANG === "en" ? "日本語に切り替える" : "Switch to English"; lb.title = lbl; lb.setAttribute("aria-label", lbl);
+  lb.lang = LANG === "en" ? "ja" : "en";
+  lb.addEventListener("click", () => {
+    try { localStorage.setItem(LANG_KEY, LANG === "en" ? "ja" : "en"); } catch(e){}
+    location.reload();
+  });
+  if (LANG === "ja") return;
+  document.title = tr("ごみ出しカレンダー");
+  const h1 = document.querySelector(".brand h1");
+  if (h1 && h1.firstChild) h1.firstChild.textContent = tr("ごみ出しカレンダー");
+  const lab = (x, s) => x.setAttribute("aria-label", s);
+  const tb = el("themeBtn"); tb.title = tr("表示テーマ切替"); lab(tb, tb.title);
+  const TABS_EN = {cal: "Calendar", search: "Items", guide: "Categories", rules: "Rules"};   // タブは短く
+  document.querySelectorAll(".tabs [data-tab]").forEach(b => { b.textContent = TABS_EN[b.dataset.tab] || b.textContent; });
+  const q = el("q"); q.placeholder = tr("品目名（例：かさ、電池）"); lab(q, tr("品目名で検索"));
+  lab(el("clear"), tr("入力を消す"));
+  const co = el("camOpen"); co.title = tr("カメラで調べる"); lab(co, co.title);
+  lab(el("chipPrev"), tr("区分を左へスクロール")); lab(el("chipNext"), tr("区分を右へスクロール"));
+  ["footCam", "footGeo", "footPriv"].forEach(id => { const x = el(id); x.textContent = tr(x.textContent); });
+  el("footLang").innerHTML = tr("（区分・品目・出し方は市の資料の日本語のままです）") + "<br>";
+})();
 /* ===== 動いている場所 =====
    NATIVE：ストアのアプリ（Capacitor で包んだもの）。それ以外はブラウザ版（PWA）。 */
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -514,7 +737,7 @@ const cssVar = c => `var(${(CATS[c]||CATS["―"]).color})`;
 // 明るい色の区分は黒い文字にする
 const ink = c => (DARK_INK.has(c) ? " ink-d" : "") + (OUTLINE.has(c) ? " ink-o" : "");
 function badge(c){
-  const label = {"×":"市で収集しない","―":"参照"}[c] || CATS[c].name.replace(/（.*?）/,"");
+  const label = {"×":tr("市で収集しない"),"―":tr("参照")}[c] || CATS[c].name.replace(/（.*?）/,"");
   return `<span class="badge${ink(c)}" style="--cc:${cssVar(c)}">${esc(label)}</span>`;
 }
 function highlight(it, qn){
@@ -525,7 +748,7 @@ function highlight(it, qn){
   return esc(it.n.slice(0,a)) + "<mark>" + esc(it.n.slice(a,b)) + "</mark>" + esc(it.n.slice(b));
 }
 function itemRow(it, qn){
-  const flags = (it.new ? `<span class="flag new">新規掲載</span>` : "") + (it.chg ? `<span class="flag chg">区分変更</span>` : "");
+  const flags = (it.new ? `<span class="flag new">${tr("新規掲載")}</span>` : "") + (it.chg ? `<span class="flag chg">${tr("区分変更")}</span>` : "");
   return `<li><button class="item" data-id="${it.id}">
     <span class="txt"><span class="nm">${highlight(it, qn)}${flags}</span>${it.d ? `<span class="nt" style="display:block">${esc(it.d)}</span>` : ""}</span>
     <span class="bcol">${badge(it.c)}${nextLabel(it)}</span></button></li>`;
@@ -536,7 +759,7 @@ function nextLabel(it){
   const key = it.c + (it.rd ? "|" + JSON.stringify(it.rd) : "");
   if (!(key in nextMemo)){
     const d = typeof nextFor === "function" ? nextFor(it.c, it.rd) : null;
-    nextMemo[key] = d ? `<span class="nx">次 ${md(d)}</span>` : "";
+    nextMemo[key] = d ? `<span class="nx">${tr("次 {0}", md(d))}</span>` : "";
   }
   return nextMemo[key];
 }
@@ -567,30 +790,30 @@ function render(){
   const {qn, list} = search();
   const res = $("#results"), st = $("#status"), kb = $("#kanaBar");
   $("#clear").classList.toggle("show", !!state.q);
-  const catLabel = state.cat ? `「${CATS[state.cat].name}」の` : "";
+  const catName = state.cat ? CATS[state.cat].name : "";
   if (qn){
     kb.hidden = true;
-    st.textContent = `${catLabel}「${state.q}」の検索結果：${list.length}件`;
+    st.textContent = catName ? tr("「{0}」の「{1}」の検索結果：{2}件", catName, state.q, list.length) : tr("「{0}」の検索結果：{1}件", state.q, list.length);
     if (!list.length && state.cat){
-      res.innerHTML = `<div class="empty"><b>「${esc(CATS[state.cat].name)}」の中には見つかりませんでした</b><br>
-        <button class="more" data-allcats style="border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer;padding:8px 0 0">すべての区分で「${esc(state.q)}」を探す →</button></div>`;
+      res.innerHTML = `<div class="empty"><b>${tr("「{0}」の中には見つかりませんでした", esc(CATS[state.cat].name))}</b><br>
+        <button class="more" data-allcats style="border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer;padding:8px 0 0">${tr("すべての区分で「{0}」を探す →", esc(state.q))}</button></div>`;
       return;
     }
     if (!list.length){
-      res.innerHTML = `<div class="empty"><b>見つかりませんでした</b><br>ひらがな・カタカナ・別の呼び方（例：「傘」→「かさ」）でも試してみてください。<br>迷ったときは「分別区分」タブの説明や、${esc(CITY.contact)}へ。</div>`;
+      res.innerHTML = `<div class="empty"><b>${tr("見つかりませんでした")}</b><br>${tr("ひらがな・カタカナ・別の呼び方（例：「傘」→「かさ」）でも試してみてください。")}<br>${tr("迷ったときは「分別区分」タブの説明や、{0}へ。", esc(CITY.contact))}</div>`;
       return;
     }
     let html = "";
     const named = list.filter(it => it._n.s.includes(qn) || it._y.includes(qn) || it._parts.some(p=>p.startsWith(qn)));
     const noted = list.filter(it => !named.includes(it));
     if (named.length) html += `<ul class="items">${named.map(it => itemRow(it, qn)).join("")}</ul>`;
-    if (noted.length) html += `<p class="group-h" style="position:static">備考に「${esc(state.q)}」を含む品目</p><ul class="items">${noted.map(it => itemRow(it, "")).join("")}</ul>`;
+    if (noted.length) html += `<p class="group-h" style="position:static">${tr("備考に「{0}」を含む品目", esc(state.q))}</p><ul class="items">${noted.map(it => itemRow(it, "")).join("")}</ul>`;
     res.innerHTML = html;
     return;
   }
   // 一覧（五十音）
   kb.hidden = false;
-  st.textContent = `${catLabel}品目一覧：${list.length}件（五十音順）`;
+  st.textContent = catName ? tr("「{0}」の品目一覧：{1}件（五十音順）", catName, list.length) : tr("品目一覧：{0}件（五十音順）", list.length);
   const groups = KANA_ROWS.map(([h, ks]) => [h, list.filter(it => ks.includes(it.k))]).filter(g => g[1].length);
   kb.innerHTML = KANA_ROWS.map(([h]) => {
     const has = groups.some(g => g[0] === h);
@@ -598,8 +821,8 @@ function render(){
   }).join("");
   res.innerHTML = groups.map(([h, its]) => {
     its = its.slice().sort((a,b) => kanaIdx(a.k) - kanaIdx(b.k) || 0);
-    return `<h2 class="group-h" id="g-${h}">${h}行</h2><ul class="items">${its.map(it => itemRow(it, "")).join("")}</ul>`;
-  }).join("") || `<div class="empty">該当する品目がありません</div>`;
+    return `<h2 class="group-h" id="g-${h}">${tr("{0}行", h)}</h2><ul class="items">${its.map(it => itemRow(it, "")).join("")}</ul>`;
+  }).join("") || `<div class="empty">${tr("該当する品目がありません")}</div>`;
 }
 const KANA_SEQ = KANA_ROWS.map(r => r[1]).join("");
 const kanaIdx = k => KANA_SEQ.indexOf(k);
@@ -608,7 +831,7 @@ const kanaIdx = k => KANA_SEQ.indexOf(k);
 function renderChips(){
   const counts = {};
   ITEMS.forEach(it => counts[it.c] = (counts[it.c]||0) + 1);
-  $("#chips").innerHTML = `<button class="chip" data-cat="" aria-pressed="${!state.cat}" style="--cc:var(--accent)"><span class="dot"></span>すべて</button>` +
+  $("#chips").innerHTML = `<button class="chip" data-cat="" aria-pressed="${!state.cat}" style="--cc:var(--accent)"><span class="dot"></span>${tr("すべて")}</button>` +
     ORDER.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${state.cat===c}" style="--cc:${cssVar(c)}"><span class="dot"></span>${esc(CATS[c].name.replace(/（.*?）/,""))}</button>`).join("");
   const sel = $("#chips .chip[aria-pressed='true']");
   if (sel){
@@ -665,17 +888,17 @@ function openItem(id){
   const c = CATS[it.c] || CATS["―"];
   const sh = $("#sheet");
   sh.innerHTML = `<div class="grab"></div>
-    <div class="sh-top"><h2 id="shTitle">${esc(it.n)}</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+    <div class="sh-top"><h2 id="shTitle">${esc(it.n)}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
     <div class="verdict" style="--cc:${cssVar(it.c)}">
-      <div class="lbl">分別区分</div>
+      <div class="lbl">${tr("分別区分")}</div>
       <div class="cat">${esc(c.name)}</div>
-      ${c.bag ? `<div class="bag">出し方：${esc(c.bag)}</div>` : ""}
+      ${c.bag ? `<div class="bag">${tr("出し方：")}${esc(c.bag)}</div>` : ""}
     </div>
     ${nextBox(it.c, it.rd)}
-    ${it.d ? `<div class="sec"><h3>この品目の注意</h3><div class="note-box">${esc(it.d)}</div></div>` : ""}
-    ${c.how.length ? `<div class="sec"><h3>${esc(c.name.replace(/（.*?）/,""))}の出し方</h3>${list(c.how)}</div>` : ""}
+    ${it.d ? `<div class="sec"><h3>${tr("この品目の注意")}</h3><div class="note-box">${esc(it.d)}</div></div>` : ""}
+    ${c.how.length ? `<div class="sec"><h3>${tr("{0}の出し方", esc(c.name.replace(/（.*?）/,"")))}</h3>${list(c.how)}</div>` : ""}
     ${c.tip ? `<div class="sec"><p class="small">${esc(c.tip)}</p></div>` : ""}
-    ${ORDER.includes(it.c) ? `<button class="btn" data-guide="${esc(it.c)}">区分の説明をもっと見る</button>` : ""}`;
+    ${ORDER.includes(it.c) ? `<button class="btn" data-guide="${esc(it.c)}">${tr("区分の説明をもっと見る")}</button>` : ""}`;
   $("#scrim").classList.add("open"); sh.classList.add("open");
   sh.scrollTop = 0;
   sh.querySelector(".x").focus({preventScroll:true});
@@ -686,41 +909,41 @@ function nextBox(c, rd){
   if (!CAL || !cs.length) return "";
   c = cs[0];
   if (CAL.choice && c === CAL.choice.cat && calState.area && calState.area.c === CITY_ID && !calState.area.u)
-    return `<div class="next-box"><span class="small">「収集日」タブで「${esc(CAL.choice.label)}」をえらぶと、次に出せる日が表示されます。</span> <button class="more" data-gocal>えらぶ →</button></div>`;
-  if (!calState.area) return `<div class="next-box"><span class="small">「収集日」タブで地区をえらぶと、この品目を次に出せる日が表示されます。</span> <button class="more" data-gocal>地区をえらぶ →</button></div>`;
+    return `<div class="next-box"><span class="small">${tr("「収集日」タブで「{0}」をえらぶと、次に出せる日が表示されます。", esc(CAL.choice.label))}</span> <button class="more" data-gocal>${tr("えらぶ →")}</button></div>`;
+  if (!calState.area) return `<div class="next-box"><span class="small">${tr("「収集日」タブで地区をえらぶと、この品目を次に出せる日が表示されます。")}</span> <button class="more" data-gocal>${tr("地区をえらぶ →")}</button></div>`;
   if (cs.length > 1) return `<div class="next-box">
-    <div class="lbl">次に出せる日（${esc(calState.area.n)}）</div>
-    ${cs.filter(k => sched().rules[k]).map(k => { const d = nextOn(k); return `<div class="small" style="margin-top:4px"><b>${esc((LONG[k] || k).replace(/（[^（）]*地域）$/, ""))}</b>：${d ? `<b>${md(d)}</b>（${untilText(d)}）` : "今年度はもうありません"}</div>`; }).join("")}
-    <div class="small">${cutsText(cs.filter(k => sched().rules[k]))}まで</div>
-    <button class="more" data-gocal>カレンダーで見る →</button></div>`;
+    <div class="lbl">${tr("次に出せる日（{0}）", esc(calState.area.n))}</div>
+    ${cs.filter(k => sched().rules[k]).map(k => { const d = nextOn(k); return `<div class="small" style="margin-top:4px"><b>${esc((LONG[k] || k).replace(/（[^（）]*地域）$/, ""))}</b>：${d ? `<b>${md(d)}</b>（${untilText(d)}）` : tr("今年度はもうありません")}</div>`; }).join("")}
+    <div class="small">${tr("{0}まで", cutsText(cs.filter(k => sched().rules[k])))}</div>
+    <button class="more" data-gocal>${tr("カレンダーで見る →")}</button></div>`;
   const d = nextOn(c);
   return `<div class="next-box">
-    <div class="lbl">次に出せる日（${esc(calState.area.n)}）</div>
-    ${d ? `<div class="dt">${md(d)}<span class="in">${untilText(d)}</span></div><div class="small">${esc(sched().rules[c] || "")}・${cutText(c)}まで</div>`
-        : `<div class="small">今年度のカレンダーにはもう収集日がありません。</div>`}
-    <button class="more" data-gocal>カレンダーで見る →</button></div>`;
+    <div class="lbl">${tr("次に出せる日（{0}）", esc(calState.area.n))}</div>
+    ${d ? `<div class="dt">${md(d)}<span class="in">${untilText(d)}</span></div><div class="small">${esc(ruleText(sched().rules[c] || ""))}・${tr("{0}まで", cutText(c))}</div>`
+        : `<div class="small">${tr("今年度のカレンダーにはもう収集日がありません。")}</div>`}
+    <button class="more" data-gocal>${tr("カレンダーで見る →")}</button></div>`;
 }
 function closeSheet(){ $("#scrim").classList.remove("open"); $("#sheet").classList.remove("open"); }
 
 /* ===== 区分ガイド・ルール ===== */
 function renderGuide(){
-  $("#view-guide").innerHTML = ORDER.map(k => {
+  $("#view-guide").innerHTML = langNote() + ORDER.map(k => {
     const c = CATS[k];
     const n = ITEMS.filter(it => it.c === k).length;
     return `<article class="cat-card" id="cat-${esc(k)}" style="--cc:${cssVar(k)}">
       <div class="hd"><h2>${esc(c.name)}</h2>${c.bag ? `<span class="bag">${esc(c.bag.replace(/（(白|緑|黄|青|赤)[）・].*/, "（$1）"))}</span>` : ""}</div>
       <div class="bd">
-        ${c.bag ? `<p class="small">${esc(c.bag)}${c.page ? `　／　冊子 ${esc(c.page)}ページ` : ""}</p>` : ""}
-        <h3>出し方</h3>${list(c.how)}
-        <h3>主なもの</h3>${list(c.ex)}
-        ${c.ng ? `<h3>この区分に出せないもの</h3>${list(c.ng)}` : ""}
+        ${c.bag ? `<p class="small">${esc(c.bag)}${c.page ? tr("　／　冊子 {0}ページ", esc(c.page)) : ""}</p>` : ""}
+        <h3>${tr("出し方")}</h3>${list(c.how)}
+        <h3>${tr("主なもの")}</h3>${list(c.ex)}
+        ${c.ng ? `<h3>${tr("この区分に出せないもの")}</h3>${list(c.ng)}` : ""}
         ${c.tip ? `<div class="note-box">${esc(c.tip)}</div>` : ""}
         ${c.link ? `<p><a href="${c.link.href}" target="_blank" rel="noopener">${esc(c.link.text)} ↗</a></p>` : ""}
-        <button class="more" data-filter="${esc(k)}">この区分の品目を見る（${n}件） →</button>
+        <button class="more" data-filter="${esc(k)}">${tr("この区分の品目を見る（{0}件） →", n)}</button>
       </div></article>`;
   }).join("");
 }
-function renderRules(){ $("#view-rules").innerHTML = CITY.rules; }
+function renderRules(){ $("#view-rules").innerHTML = langNote() + CITY.rules; }
 
 /* ===== 収集日カレンダー ===== */
 const WDJ = "日月火水木金土";
@@ -728,7 +951,7 @@ const WDJ = "日月火水木金土";
 const HOLIDAYS = new Set((window.GOMI_HOLIDAYS || {}).holidays || []);
 const YEAR_END = new Set((window.GOMI_HOLIDAYS || {}).yearEnd || []);
 // 年度の呼び方（例：2026 → 令和8年度）。収集日データ（data/<県>/<自治体>/calendar.js）の年度から作る
-const nendo = cal => cal ? `令和${cal.year - 2018}年度` : "";
+const nendo = cal => cal ? (LANG === "en" ? `FY${cal.year}` : `令和${cal.year - 2018}年度`) : "";
 /* ===== 自治体（市町村）ごとのデータ =====
    data/municipalities.js に使える自治体の一覧がある。自治体ごとの設定・品目・収集日は
    data/<県コード>_<県>/<自治体コード>_<名前>/ の city.js・items.js・calendar.js にあり、
@@ -800,8 +1023,8 @@ function useCity(id){
   ITEMS = preparedItems[id] || (preparedItems[id] = prepItems(CITY.items));
   CAL = CITY.cal; CAL_ORDER = CITY.calOrder; SHORT = CITY.short; LONG = CITY.long; BAG = CITY.bag;
   state.cat = null;
-  document.title = `ごみ出しカレンダー ${CITY.name}`;
-  $("#brandSub").textContent = `${CITY.name}・分別検索つき`;
+  document.title = `${tr("ごみ出しカレンダー")} ${CITY.name}`;
+  $("#brandSub").textContent = tr("{0}・分別検索つき", CITY.name);
   $("#cityFoot").innerHTML = CITY.footer + "<br>";
   renderChips(); renderGuide(); renderRules(); render();
   updateAds();
@@ -821,7 +1044,7 @@ function cutsGroup(cs, minOf, nameOf){
   const g = new Map();
   cs.forEach(c => { const m = minOf(c); g.set(m, (g.get(m) || []).concat(c)); });
   if (g.size <= 1) return clock(cs.length ? minOf(cs[0]) : minOf());
-  return [...g].sort((a, b) => a[0] - b[0]).map(([m, xs]) => `${xs.map(nameOf).join("・")}は${clock(m)}`).join("、");
+  return [...g].sort((a, b) => a[0] - b[0]).map(([m, xs]) => tr("{0}は{1}", xs.map(nameOf).join("・"), clock(m))).join(LANG === "en" ? "; " : "、");
 }
 const cutsText = cs => cutsGroup(cs, cutMin, c => LONG[c] || c);
 // 通知・カレンダーに入れる用（表示中でない地区 a）
@@ -837,7 +1060,7 @@ const MAX_AREAS = 6;
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const md = d => `${d.getMonth()+1}/${d.getDate()}（${WDJ[d.getDay()]}）`;
+const md = d => LANG === "en" ? `${d.getMonth()+1}/${d.getDate()} (${WDE[d.getDay()]})` : `${d.getMonth()+1}/${d.getDate()}（${WDJ[d.getDay()]}）`;
 function now(){
   // 動作確認用：URL に ?date=2026-12-28 のように付けるとその日として表示
   const m = location.search.match(/date=(\d{4})-(\d{2})-(\d{2})/);
@@ -908,7 +1131,7 @@ function nextOn(c){
 }
 function untilText(d){
   const diff = Math.round((d - today0()) / 864e5);
-  return diff === 0 ? "きょう" : diff === 1 ? "あした" : `あと${diff}日`;
+  return diff === 0 ? tr("きょう") : diff === 1 ? tr("あした") : tr("あと{0}日", diff);
 }
 // 祝日・年末年始で、いつもなら収集がある曜日なのに休みになる日／振替日（これから2週間）
 const usualWd = {};
@@ -940,7 +1163,7 @@ function notices(){
   const out = [];
   // 続いている休みはまとめる（土日をはさむ場合もまとめる）
   let run = [];
-  const flush = () => { if (run.length) out.push(`<b>${run.length > 1 ? `${md(run[0])}〜${md(run[run.length-1])}` : md(run[0])}</b> は収集がありません`); run = []; };
+  const flush = () => { if (run.length) out.push(tr("<b>{0}</b> は収集がありません", run.length > 1 ? `${md(run[0])}〜${md(run[run.length-1])}` : md(run[0]))); run = []; };
   off.forEach(d => {
     const prev = run[run.length - 1];
     if (prev){
@@ -951,8 +1174,11 @@ function notices(){
     run.push(d);
   });
   flush();
-  moved.forEach(d => out.push(`<b>${md(d)}</b> は ${movedOn(d).map(c => esc(LONG[c])).join("・")} の振替日です`));
-  if (und.length) out.push(`<b>${und.length > 1 ? `${md(und[0])}〜${md(und[und.length-1])}` : md(und[0])}</b> の年末年始の収集日は${yearEndOf().note ? `未定です（${esc(yearEndOf().note)}）` : "、まだ市から発表されていません（市の広報・ホームページで確かめてください）"}`);
+  moved.forEach(d => out.push(tr("<b>{0}</b> は {1} の振替日です", md(d), movedOn(d).map(c => esc(LONG[c])).join("・"))));
+  if (und.length){
+    const r = und.length > 1 ? `${md(und[0])}〜${md(und[und.length-1])}` : md(und[0]);
+    out.push(yearEndOf().note ? tr("<b>{0}</b> の年末年始の収集日は未定です（{1}）", r, esc(yearEndOf().note)) : tr("<b>{0}</b> の年末年始の収集日は、まだ市から発表されていません（市の広報・ホームページで確かめてください）", r));
+  }
   return out;
 }
 const catsOn = d => (sched().days[ymd(d)] || []).slice().sort((a,b) => CAL_ORDER.indexOf(a) - CAL_ORDER.indexOf(b));
@@ -995,13 +1221,13 @@ function choiceHtml(a){
   const ch = CAL.choice;
   const opts = Object.keys(ch.options).map(o => `<option value="${esc(o)}"${o === a.u ? " selected" : ""}>${esc(o)}</option>`).join("");
   return `<div class="choice${a.u ? "" : " ask"}"><label><span>${a.u ? esc(ch.label) : esc(ch.ask)}</span>
-    <select data-choice aria-label="${esc(ch.label)}">${a.u ? "" : `<option value="">えらぶ</option>`}${opts}<option value="-">わからない（カレンダーに出さない）</option></select></label>
+    <select data-choice aria-label="${esc(ch.label)}">${a.u ? "" : `<option value="">${tr("えらぶ")}</option>`}${opts}<option value="-">${tr("わからない（カレンダーに出さない）")}</option></select></label>
     ${a.u ? "" : `<p class="small">${esc(ch.help)}</p>`}</div>`;
 }
 function renderCal(){
   const v = $("#view-cal");
   syncCity();
-  if (!CAL){ v.innerHTML = `<div class="empty">収集日データが読み込めませんでした。</div>`; return; }
+  if (!CAL){ v.innerHTML = `<div class="empty">${tr("収集日データが読み込めませんでした。")}</div>`; return; }
   // 登録したほかの市のデータがまだ読み込み中なら待つ（ちがう市の地区を2つ以上登録していると、開いたときに先に読めた市から描こうとして、
   // まだない市の名前を読んでエラーになっていた）。読み込みが終われば start() か useCity() がもう一度描く
   if (calState.areas.some(a => !CITIES[a.c])) return;
@@ -1013,15 +1239,15 @@ function renderCal(){
   let html = `<div class="area-bar">
       <svg class="pin" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
       <div class="nm">${esc(a.n)}<small>${esc(areaSub(a))}</small></div>
-      <button class="btn-sub" data-pick>地区の追加・変更</button></div>`;
+      <button class="btn-sub" data-pick>${tr("地区の追加・変更")}</button></div>`;
   if (calState.areas.length > 1){
-    html += `<div class="seg area-switch" role="group" aria-label="表示する地区">${calState.areas.map((x, i) =>
+    html += `<div class="seg area-switch" role="group" aria-label="${tr("表示する地区")}">${calState.areas.map((x, i) =>
       `<button data-switch="${i}" aria-pressed="${i === calState.cur}">${esc(x.n.replace(/（.*?）/g, ""))}<small>${esc(CITIES[x.c].name)}${(CITIES[x.c].schedLabel(x.s) || x.n) !== x.n ? "・" + esc(CITIES[x.c].schedLabel(x.s)) : ""}</small></button>`).join("")}</div>`;
   }
   if (CAL.choice) html += choiceHtml(a);
   html += remindHtml();
   const ns = inRange(today) ? notices() : [];
-  if (ns.length) html += `<div class="notice" role="note"><span class="ic" aria-hidden="true">!</span><div><b class="ttl">お知らせ（これから2週間）</b>${ns.map(n => `<p>${n}</p>`).join("")}</div></div>`;
+  if (ns.length) html += `<div class="notice" role="note"><span class="ic" aria-hidden="true">!</span><div><b class="ttl">${tr("お知らせ（これから2週間）")}</b>${ns.map(n => `<p>${n}</p>`).join("")}</div></div>`;
 
   // 今日・明日
   if (inRange(today) || inRange(addDays(today, 1))){
@@ -1031,11 +1257,11 @@ function renderCal(){
       const mv = inRange(d) ? movedOn(d) : [];
       // きょうは、出す時刻がまだ来ていない区分だけ（全部すぎたら「受付は終了」）
       const open = i === 0 ? cats.filter(c => !isLate(t, c)) : cats;
-      const em = i === 0 && cats.length ? (!open.length ? `<b class="late">受付は終了</b>` : `${cutsText(open)}までに出す`) : (i === 1 && cats.length ? `あすの${cutsText(cats)}まで` : "");
+      const em = i === 0 && cats.length ? (!open.length ? `<b class="late">${tr("受付は終了")}</b>` : tr("{0}までに出す", cutsText(open))) : (i === 1 && cats.length ? tr("あすの{0}まで", cutsText(cats)) : "");
       return `<button class="day-card${i === 0 ? " today" : ""}" data-day="${ymd(d)}">
-        <div class="when"><b>${i === 0 ? "きょう" : "あした"}</b><span>${md(d)}</span>${em ? `<em>${em}</em>` : ""}</div>
-        ${cats.length ? `<div class="big">${cats.map(c => `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}"><span class="tn">${esc(LONG[c])}</span>${mv.includes(c) ? `<span class="moved">振替</span>` : ""}<small>${esc(BAG[c])}</small></span>`).join("")}</div>`
-          : undecided(d) ? `<div class="none">年末年始の収集日は未定です（${esc(yearEndOf().note || "市の発表待ち")}）</div>` : `<div class="none">収集はありません</div>`}
+        <div class="when"><b>${i === 0 ? tr("きょう") : tr("あした")}</b><span>${md(d)}</span>${em ? `<em>${em}</em>` : ""}</div>
+        ${cats.length ? `<div class="big">${cats.map(c => `<span class="tag${ink(c)}" style="--cc:${cssVar(c)}"><span class="tn">${esc(LONG[c])}</span>${mv.includes(c) ? `<span class="moved">${tr("振替")}</span>` : ""}<small>${esc(BAG[c])}</small></span>`).join("")}</div>`
+          : undecided(d) ? `<div class="none">${tr("年末年始の収集日は未定です（{0}）", esc(yearEndOf().note || tr("市の発表待ち")))}</div>` : `<div class="none">${tr("収集はありません")}</div>`}
       </button>`;
     }).join("") + `</div>`;
   }
@@ -1043,33 +1269,33 @@ function renderCal(){
   // 次の収集日（近い順）
   const nexts = CAL_ORDER.filter(c => sched().rules[c]).map(c => [c, nextOn(c)])
     .sort((a, b) => (a[1] || Infinity) - (b[1] || Infinity));
-  html += `<div class="card"><h2>つぎの収集日</h2><ul class="next-list">` + nexts.map(([c, d]) => {
+  html += `<div class="card"><h2>${tr("つぎの収集日")}</h2><ul class="next-list">` + nexts.map(([c, d]) => {
     const when = d ? untilText(d) : "";
     // 年末年始が未定で、その日をまたいでいるとき（12/28〜が未定なのに 1/4 と出る、など）は、そう書く
     const ye = yearEndOf(), skip = d && ye && ye.tentative && ymd(today) <= ye.off[1] && ymd(d) > ye.off[0];
-    return `<li>${listTag(c)}<span class="dt">${d ? md(d) : "―"}<span class="rule">${esc(sched().rules[c])}${skip ? "（年末年始は未定のため、その前の日は出ていません）" : ""}</span></span><span class="in${when === "きょう" || when === "あした" ? " soon" : ""}">${when}</span></li>`;
+    return `<li>${listTag(c)}<span class="dt">${d ? md(d) : "―"}<span class="rule">${esc(ruleText(sched().rules[c]))}${skip ? tr("（年末年始は未定のため、その前の日は出ていません）") : ""}</span></span><span class="in${when === tr("きょう") || when === tr("あした") ? " soon" : ""}">${when}</span></li>`;
   }).join("") + `</ul></div>`;
 
   // 通知の設定（3.1）
-  html += `<div class="card"><button class="notify-open" data-notify><span class="ic" aria-hidden="true">🔔</span><span><b>通知の設定</b><small>${esc(notifyStatus())}</small></span><span class="go" aria-hidden="true">›</span></button></div>`;
+  html += `<div class="card"><button class="notify-open" data-notify><span class="ic" aria-hidden="true">🔔</span><span><b>${tr("通知の設定")}</b><small>${esc(notifyStatus())}</small></span><span class="go" aria-hidden="true">›</span></button></div>`;
 
   // 月カレンダー
   const m = calState.month, y = m.getFullYear(), mo = m.getMonth();
   const first = new Date(y, mo, 1), ndays = new Date(y, mo + 1, 0).getDate();
   const canPrev = inRange(addDays(first, -1)), canNext = inRange(new Date(y, mo + 1, 1));
   html += `<div class="card"><div class="month-hd">
-      <button data-mon="-1" ${canPrev ? "" : "disabled"} aria-label="前の月">‹</button>
-      <h2>${y}年${mo+1}月</h2>
-      ${inRange(today) && (y !== today.getFullYear() || mo !== today.getMonth()) ? `<button class="to-today" data-mon="0">今月</button>` : ""}
-      <button data-mon="1" ${canNext ? "" : "disabled"} aria-label="次の月">›</button></div>
-    <div class="cal">` + [...WDJ].map((w, i) => `<div class="wd${i === 0 ? " sun" : i === 6 ? " sat" : ""}">${w}</div>`).join("");
+      <button data-mon="-1" ${canPrev ? "" : "disabled"} aria-label="${tr("前の月")}">‹</button>
+      <h2>${LANG === "en" ? `${MONTHS_EN[mo]} ${y}` : `${y}年${mo+1}月`}</h2>
+      ${inRange(today) && (y !== today.getFullYear() || mo !== today.getMonth()) ? `<button class="to-today" data-mon="0">${tr("今月")}</button>` : ""}
+      <button data-mon="1" ${canNext ? "" : "disabled"} aria-label="${tr("次の月")}">›</button></div>
+    <div class="cal">` + (LANG === "en" ? ["Su","Mo","Tu","We","Th","Fr","Sa"] : [...WDJ]).map((w, i) => `<div class="wd${i === 0 ? " sun" : i === 6 ? " sat" : ""}">${w}</div>`).join("");
   for (let i = 0; i < first.getDay(); i++) html += `<div class="d blank"></div>`;
   for (let day = 1; day <= ndays; day++){
     const d = new Date(y, mo, day), k = ymd(d);
     const cats = catsOn(d), mv = movedOn(d);
     const cls = ["d", d.getDay() === 0 ? "sun" : d.getDay() === 6 ? "sat" : "", HOLIDAYS.has(k) ? "hol" : "", d < today ? "past" : "", +d === +today ? "is-today" : ""].filter(Boolean).join(" ");
-    const label = `${mo+1}月${day}日 ${cats.length ? cats.map(c => LONG[c]).join("、") : "収集なし"}`;
-    html += `<button class="${cls}" data-day="${k}" aria-label="${esc(label)}"><span class="n">${day}</span>${cats.map(c => calTag(c)).join("")}${mv.length ? `<span class="mv">振替</span>` : ""}${undecided(d) ? `<span class="mv und">未定</span>` : ""}${NATIVE && hasDay(k) ? `<span class="bell" aria-label="通知あり">🔔</span>` : ""}</button>`;
+    const label = `${mo+1}月${day}日 ${cats.length ? cats.map(c => LONG[c]).join("、") : tr("収集なし")}`;
+    html += `<button class="${cls}" data-day="${k}" aria-label="${esc(label)}"><span class="n">${day}</span>${cats.map(c => calTag(c)).join("")}${mv.length ? `<span class="mv">${tr("振替")}</span>` : ""}${undecided(d) ? `<span class="mv und">${tr("未定")}</span>` : ""}${NATIVE && hasDay(k) ? `<span class="bell" aria-label="${tr("通知あり")}">🔔</span>` : ""}</button>`;
   }
   // 最後の週のあいたマスに、次の月のはじめの日をうすく出す（年度の中だけ。タップすると、その日の出し方が見られる）
   const rest = (7 - (first.getDay() + ndays) % 7) % 7;
@@ -1077,11 +1303,11 @@ function renderCal(){
     const d = new Date(y, mo + 1, i), k = ymd(d);
     if (!inRange(d)){ html += `<div class="d blank"></div>`; continue; }
     const cats = catsOn(d);
-    html += `<button class="d next" data-day="${k}" aria-label="${esc(`${d.getMonth()+1}月${i}日 ${cats.length ? cats.map(c => LONG[c]).join("、") : "収集なし"}`)}"><span class="n">${d.getMonth()+1}/${i}</span>${cats.map(c => calTag(c)).join("")}${undecided(d) ? `<span class="mv und">未定</span>` : ""}</button>`;
+    html += `<button class="d next" data-day="${k}" aria-label="${esc(`${d.getMonth()+1}月${i}日 ${cats.length ? cats.map(c => LONG[c]).join("、") : tr("収集なし")}`)}"><span class="n">${d.getMonth()+1}/${i}</span>${cats.map(c => calTag(c)).join("")}${undecided(d) ? `<span class="mv und">${tr("未定")}</span>` : ""}</button>`;
   }
   html += `</div><div class="legend">` + CAL_ORDER.filter(c => sched().rules[c]).map(c => `<span><i style="--cc:${cssVar(c)}"></i>${esc(SHORT[c])}＝${esc(LONG[c])}</span>`).join("") + `</div>
-    <p class="small" style="margin:10px 0 0">日付をタップすると、出せるごみの詳しい出し方が見られます。${Object.keys(sched().moved).length ? "祝日などで収集日が移った日には「振替」と表示しています。" : ""}${yearEndOf() && yearEndOf().tentative ? `年末年始（${md(new Date(yearEndOf().off[0] + "T00:00"))}〜${md(new Date(yearEndOf().off[1] + "T00:00"))}）の収集日は、${esc(yearEndOf().note ? yearEndOf().note + "。そのため" : "市の発表を待っているので")}「未定」と表示しています。` : ""}</p></div>`;
-  if (!inRange(today)) html += `<div class="empty">このアプリには${nendo(CAL)}（${CAL.year}年4月〜${CAL.year + 1}年3月）の収集日が入っています。新しい年度のカレンダーが出たら更新してください。</div>`;
+    <p class="small" style="margin:10px 0 0">${tr("日付をタップすると、出せるごみの詳しい出し方が見られます。")}${Object.keys(sched().moved).length ? tr("祝日などで収集日が移った日には「振替」と表示しています。") : ""}${yearEndOf() && yearEndOf().tentative ? tr("年末年始（{0}〜{1}）の収集日は、{2}「未定」と表示しています。", md(new Date(yearEndOf().off[0] + "T00:00")), md(new Date(yearEndOf().off[1] + "T00:00")), esc(yearEndOf().note ? yearEndOf().note + tr("。そのため") : tr("市の発表を待っているので"))) : ""}</p></div>`;
+  if (!inRange(today)) html += `<div class="empty">${tr("このアプリには{0}（{1}年4月〜{2}年3月）の収集日が入っています。新しい年度のカレンダーが出たら更新してください。", nendo(CAL), CAL.year, CAL.year + 1)}</div>`;
   v.innerHTML = html;
   updateBadge();
 }
@@ -1091,21 +1317,21 @@ function renderPicker(){
   const cy = CITIES[calState.city];
   const has = calState.areas.length > 0;
   v.innerHTML = `<div class="picker">
-    ${has ? `<h2>登録している地区</h2>
-    <p>タップすると表示を切り替えます。自宅と実家など、${MAX_AREAS}か所まで登録できます。</p>
-    <ul class="area-list mine">${calState.areas.map((a, i) => `<li><button data-switch="${i}">${i === calState.cur ? `<span class="cur" aria-label="表示中">✓</span>` : `<span class="cur"></span>`}<span class="nm2"><span class="city-badge">${esc(CITIES[a.c].name)}</span>${esc(a.n)}</span>${(CITIES[a.c].schedLabel(a.s) || a.n) !== a.n ? `<span class="s">${esc(CITIES[a.c].schedLabel(a.s))}</span>` : ""}</button><button class="del" data-remove="${i}" aria-label="${esc(a.n)}を削除">✕</button></li>`).join("")}</ul>
-    <p style="margin-top:12px"><button class="btn-sub" data-pick-cancel>もどる</button></p>
-    <h2 style="margin-top:22px">地区を追加する</h2>` : `<h2>お住まいの地区をえらんでください</h2>`}
-    <p>市や町名によって、ごみの収集日がちがいます。えらんだ地区はこのスマホに記憶されます。</p>
-    <button class="btn-sub geo-btn" data-geo>📍 今いる場所から探す</button>
-    <p class="small geo-note">位置情報はこのスマホの中だけで使い、外には送りません。</p>
+    ${has ? `<h2>${tr("登録している地区")}</h2>
+    <p>${tr("タップすると表示を切り替えます。自宅と実家など、{0}か所まで登録できます。", MAX_AREAS)}</p>
+    <ul class="area-list mine">${calState.areas.map((a, i) => `<li><button data-switch="${i}">${i === calState.cur ? `<span class="cur" aria-label="${tr("表示中")}">✓</span>` : `<span class="cur"></span>`}<span class="nm2"><span class="city-badge">${esc(CITIES[a.c].name)}</span>${esc(a.n)}</span>${(CITIES[a.c].schedLabel(a.s) || a.n) !== a.n ? `<span class="s">${esc(CITIES[a.c].schedLabel(a.s))}</span>` : ""}</button><button class="del" data-remove="${i}" aria-label="${esc(tr("{0}を削除", a.n))}">✕</button></li>`).join("")}</ul>
+    <p style="margin-top:12px"><button class="btn-sub" data-pick-cancel>${tr("もどる")}</button></p>
+    <h2 style="margin-top:22px">${tr("地区を追加する")}</h2>` : `<h2>${tr("お住まいの地区をえらんでください")}</h2>`}
+    <p>${tr("市や町名によって、ごみの収集日がちがいます。えらんだ地区はこのスマホに記憶されます。")}</p>
+    <button class="btn-sub geo-btn" data-geo>${tr("📍 今いる場所から探す")}</button>
+    <p class="small geo-note">${tr("位置情報はこのスマホの中だけで使い、外には送りません。")}</p>
     <div id="geoBox">${geoBoxHtml()}</div>
     ${prefPickerHtml()}
-    <span class="step">市町村</span>
+    <span class="step">${tr("市町村")}</span>
     ${cityPickerHtml()}
-    ${cy.regions.length ? `<span class="step">地域</span>
+    ${cy.regions.length ? `<span class="step">${tr("地域")}</span>
     <div class="seg${cy.regions.length > 5 ? " many" : ""}">${cy.regions.map(r => `<button data-region="${esc(r)}" aria-pressed="${calState.region === r}">${esc(r)}</button>`).join("")}</div>`
-    : `<span class="step">地区</span>`}
+    : `<span class="step">${tr("地区")}</span>`}
     ${areaSearchable(cy) ? `<input id="areaQ" type="search" placeholder="${esc(areaHint(cy))}" value="${esc(calState.q)}" autocomplete="off">` : ""}
     <ul class="area-list" id="areaList"></ul>
     ${cy.schedPick ? `<details class="alt"><summary>${esc(cy.schedPick)}</summary>
@@ -1127,24 +1353,24 @@ function prefPickerHtml(){
   const prefs = MUNI_REG.prefs, cur = MUNI[calState.city].pref;
   if (prefs.length <= 1) return "";
   if (prefs.length < PREF_SELECT_MIN)
-    return `<span class="step">都道府県</span><div class="seg">${prefs.map(p => `<button data-pref="${p.code}" aria-pressed="${cur === p.code}">${esc(p.name)}</button>`).join("")}</div>`;
-  return `<span class="step">都道府県</span><select id="prefSel" class="pick-sel" aria-label="都道府県">${prefs.map(p => `<option value="${p.code}"${cur === p.code ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`;
+    return `<span class="step">${tr("都道府県")}</span><div class="seg">${prefs.map(p => `<button data-pref="${p.code}" aria-pressed="${cur === p.code}">${esc(prefName(p))}</button>`).join("")}</div>`;
+  return `<span class="step">${tr("都道府県")}</span><select id="prefSel" class="pick-sel" aria-label="${tr("都道府県")}">${prefs.map(p => `<option value="${p.code}"${cur === p.code ? " selected" : ""}>${esc(prefName(p))}</option>`).join("")}</select>`;
 }
 function cityButtons(){
   const all = sortedMunis(MUNI[calState.city].pref), qn = normChar(calState.cq || "");
   const list = qn ? all.filter(m => normChar(m.name).includes(qn) || normChar(m.yomi || "").includes(qn)) : all;
-  return list.length ? list.map(m => `<button data-city="${m.code}" aria-pressed="${calState.city === m.code}">${esc(m.name)}</button>`).join("")
-    : `<span class="small" style="padding:6px 8px">見つかりませんでした</span>`;
+  return list.length ? list.map(m => `<button data-city="${m.code}" aria-pressed="${calState.city === m.code}">${esc(muniName(m))}</button>`).join("")
+    : `<span class="small" style="padding:6px 8px">${tr("見つかりませんでした")}</span>`;
 }
 function cityPickerHtml(){
   const n = sortedMunis(MUNI[calState.city].pref).length;
   if (n < CITY_SEARCH_MIN) return `<div class="seg${n > 4 ? " many" : ""}" id="cityList">${cityButtons()}</div>`;
-  return `<input id="cityQ" type="search" placeholder="市町村名で絞り込む（例：${esc(MUNI[calState.city].name)}）" value="${esc(calState.cq || "")}" autocomplete="off">
+  return `<input id="cityQ" type="search" placeholder="${esc(tr("市町村名で絞り込む（例：{0}）", MUNI[calState.city].name))}" value="${esc(calState.cq || "")}" autocomplete="off">
     <div class="seg many" id="cityList">${cityButtons()}</div>`;
 }
 // 地区が多い市は、検索欄を出す（地区名・よみ・説明と、towns.js の町名で探す）
 const areaSearchable = cy => cy.regions.length > 0 || cy.cal.areas.length >= AREA_SEARCH_MIN;
-const areaHint = cy => cy.hint || (cy.towns.length ? "地区名・町名で探す（例：" + cy.towns[0][0] + "）" : "地区名で探す");
+const areaHint = cy => (LANG === "ja" && cy.hint) || (cy.towns.length ? tr("地区名・町名で探す（例：{0}）", cy.towns[0][0]) : tr("地区名で探す"));
 function renderAreaList(){
   const cy = CITIES[calState.city], qn = normChar(calState.q);
   const sched = a => (cy.schedLabel(a.s) || a.n) !== a.n ? `<span class="s">${esc(cy.schedLabel(a.s))}</span>` : "";
@@ -1167,17 +1393,17 @@ function renderAreaList(){
       }
     }
     const rows = [...by].slice(0, 40).map(([i, g]) => {
-      const a = cy.cal.areas[i], nm = g.names.slice(0, 4).join("・") + (g.names.length > 4 ? ` ほか${g.names.length - 4}` : "");
-      return `<li><button data-area="${i}"><span class="nm2">${esc(a.n)}<span class="desc">${esc(nm)}${g.multi ? "（いくつかの地区にまたがる町です。お住まいの地区をえらんでください）" : ""}</span></span>${reg(a)}${sched(a)}</button></li>`;
+      const a = cy.cal.areas[i], nm = g.names.slice(0, 4).join("・") + (g.names.length > 4 ? tr(" ほか{0}", g.names.length - 4) : "");
+      return `<li><button data-area="${i}"><span class="nm2">${esc(a.n)}<span class="desc">${esc(nm)}${g.multi ? tr("（いくつかの地区にまたがる町です。お住まいの地区をえらんでください）") : ""}</span></span>${reg(a)}${sched(a)}</button></li>`;
     });
-    if (rows.length) html += `<li class="area-sub">町名から（${esc(calState.q.trim())}）</li>` + rows.join("");
+    if (rows.length) html += `<li class="area-sub">${tr("町名から（{0}）", esc(calState.q.trim()))}</li>` + rows.join("");
   }
-  $("#areaList").innerHTML = html || `<li style="padding:14px;color:var(--muted)">見つかりませんでした。漢字で入力するか、${cy.regions.length ? "上の地域から" : "検索欄を空にして一覧から"}探してください。</li>`;
+  $("#areaList").innerHTML = html || `<li style="padding:14px;color:var(--muted)">${tr("見つかりませんでした。漢字で入力するか、{0}探してください。", tr(cy.regions.length ? "上の地域から" : "検索欄を空にして一覧から"))}</li>`;
 }
 // 市をえらび直したとき（地区がまだ1つもなければ、品目検索などもその市にする）
 function pickCity(id){
   if (!CITIES[id]){
-    loadCity(id).then(() => pickCity(id), () => alert("データを読み込めませんでした。電波のよい所で、もう一度お試しください。"));
+    loadCity(id).then(() => pickCity(id), () => alert(tr("データを読み込めませんでした。電波のよい所で、もう一度お試しください。")));
     return;
   }
   calState.city = id; calState.region = CITIES[id].regions[0] || ""; calState.q = "";
@@ -1291,36 +1517,36 @@ async function findByGps(){
   } catch(e){
     const code = e && e.code;
     calState.geo = {st:"err", msg:
-      code === 1 ? "位置情報の利用が許可されていません。スマホの設定で、ブラウザ（Safari や Chrome）に位置情報の利用を許可してから、もう一度お試しください。"
-      : code === "none" ? "このブラウザでは現在地を使えません。下の一覧からえらんでください。"
-      : code === "data" ? "地図のデータを読み込めませんでした。電波のよい所で、もう一度お試しください。"
-      : "現在地が分かりませんでした。屋外や窓の近くで、もう一度お試しください。"};
+      code === 1 ? tr("位置情報の利用が許可されていません。スマホの設定で、ブラウザ（Safari や Chrome）に位置情報の利用を許可してから、もう一度お試しください。")
+      : code === "none" ? tr("このブラウザでは現在地を使えません。下の一覧からえらんでください。")
+      : code === "data" ? tr("地図のデータを読み込めませんでした。電波のよい所で、もう一度お試しください。")
+      : tr("現在地が分かりませんでした。屋外や窓の近くで、もう一度お試しください。")};
   }
   renderPicker();
 }
 function geoBoxHtml(){
   const g = calState.geo;
   if (!g) return "";
-  if (g.st === "wait") return `<p class="geo-wait"><span class="spin"></span>現在地を調べています…</p>`;
+  if (g.st === "wait") return `<p class="geo-wait"><span class="spin"></span>${tr("現在地を調べています…")}</p>`;
   if (g.st === "err") return `<div class="note-box geo-res">${esc(g.msg)}</div>`;
   if (g.st === "out"){
     const names = MUNIS.length <= 6 ? MUNIS.map(m => m.name).join("・") : "";
-    return `<div class="note-box geo-res">${names ? `${esc(names)}の外にいるようです。このアプリで使えるのは${esc(names)}だけです。` : "このアプリで使える市町村の外にいるようです。"}下の一覧からえらんでください。</div>`;
+    return `<div class="note-box geo-res">${names ? tr("{0}の外にいるようです。このアプリで使えるのは{0}だけです。", esc(names)) : tr("このアプリで使える市町村の外にいるようです。")}${tr("下の一覧からえらんでください。")}</div>`;
   }
   const cy = CITIES[g.city], areas = cy.cal.areas;
-  const head = `<p class="geo-hd">📍 <b>${esc(cy.name)} ${esc(g.name)}</b> ${g.near ? "の近く" : "のあたり"}にいるようです</p>
-    ${g.rough ? `<p class="small">現在地の誤差が大きいので、ずれているかもしれません。</p>` : ""}`;
+  const head = `<p class="geo-hd">${tr(g.near ? "📍 <b>{0}</b> の近くにいるようです" : "📍 <b>{0}</b> のあたりにいるようです", esc(cy.name) + " " + esc(g.name))}</p>
+    ${g.rough ? `<p class="small">${tr("現在地の誤差が大きいので、ずれているかもしれません。")}</p>` : ""}`;
   const row = (i, mark) => `<li><button data-area="${i}"><span class="nm2">${mark ? `<span class="city-badge geo-mark">${mark}</span>` : ""}${esc(areas[i].n)}${areas[i].d ? `<span class="desc">${esc(areas[i].d)}</span>` : ""}</span>${(cy.schedLabel(areas[i].s) || areas[i].n) !== areas[i].n ? `<span class="s">${esc(cy.schedLabel(areas[i].s))}</span>` : ""}</button></li>`;
   if (g.sides){
     const order = areas.map((a, i) => i).sort((a, b) => (areas[b].s === g.side) - (areas[a].s === g.side));
     return `<div class="geo-res">${head}
-      <p>${g.border ? `${esc(g.sides[0])}と${esc(g.sides[1])}の<b>境目の近く</b>です。市のごみカレンダーの地図で確かめてからえらんでください。` : `現在地は <b>${esc(g.side)}</b> のようです。合っていればタップしてください。`}</p>
-      <ul class="area-list">${order.map(i => row(i, !g.border && areas[i].s === g.side ? "現在地" : "")).join("")}</ul></div>`;
+      <p>${g.border ? tr("{0}と{1}の<b>境目の近く</b>です。市のごみカレンダーの地図で確かめてからえらんでください。", esc(g.sides[0]), esc(g.sides[1])) : tr("現在地は <b>{0}</b> のようです。合っていればタップしてください。", esc(g.side))}</p>
+      <ul class="area-list">${order.map(i => row(i, !g.border && areas[i].s === g.side ? tr("現在地") : "")).join("")}</ul></div>`;
   }
   return `<div class="geo-res">${head}
-    ${g.cands.length ? `<p>当てはまる地区をタップしてください。</p><ul class="area-list">${g.cands.map(i => row(i, "")).join("")}</ul>
-      <p class="small">見つからないときは、下の一覧${cy.regionName(g.region) ? `（${esc(cy.regionName(g.region))}）` : ""}から探してください。</p>`
-    : `<p>この辺りの地区は、下の一覧${cy.regionName(g.region) ? `（${esc(cy.regionName(g.region))}）` : ""}から探してください。</p>`}</div>`;
+    ${g.cands.length ? `<p>${tr("当てはまる地区をタップしてください。")}</p><ul class="area-list">${g.cands.map(i => row(i, "")).join("")}</ul>
+      <p class="small">${tr("見つからないときは、下の一覧{0}から探してください。", cy.regionName(g.region) ? `（${esc(cy.regionName(g.region))}）` : "")}</p>`
+    : `<p>${tr("この辺りの地区は、下の一覧{0}から探してください。", cy.regionName(g.region) ? `（${esc(cy.regionName(g.region))}）` : "")}</p>`}</div>`;
 }
 function renderGeoBox(){ const b = $("#geoBox"); if (b) b.innerHTML = geoBoxHtml(); }
 
@@ -1329,7 +1555,7 @@ function setArea(a){
   const item = {c:calState.city, r:a.r || "", n:a.n, s:a.s};
   let i = calState.areas.findIndex(x => x.c === item.c && x.n === item.n && x.s === item.s);
   if (i < 0){
-    if (calState.areas.length >= MAX_AREAS){ alert(`登録できるのは${MAX_AREAS}か所までです。使わない地区を ✕ で削除してください。`); return; }
+    if (calState.areas.length >= MAX_AREAS){ alert(tr("登録できるのは{0}か所までです。使わない地区を ✕ で削除してください。", MAX_AREAS)); return; }
     calState.areas.push(item); i = calState.areas.length - 1;
   }
   switchArea(i);
@@ -1341,7 +1567,7 @@ function switchArea(i){
 }
 function removeArea(i){
   const a = calState.areas[i];
-  if (!confirm(`「${a.n}」を登録から外しますか？`)) return;
+  if (!confirm(tr("「{0}」を登録から外しますか？", a.n))) return;
   calState.areas.splice(i, 1);
   if (calState.cur >= i && calState.cur > 0) calState.cur--;
   saveAreas();
@@ -1356,15 +1582,15 @@ function openDay(k, focus){
   const cats = catsOn(d), mv = movedOn(d);
   const sh = $("#sheet");
   sh.innerHTML = `<div class="grab"></div>
-    <div class="sh-top"><h2 id="shTitle">${d.getFullYear()}年${md(d)}${HOLIDAYS.has(k) ? `<span class="small">　祝日・休日</span>` : ""}</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
-    ${cats.length ? `<div class="sec"><p class="small" style="margin:6px 0 0">${esc(calState.area.n)}（${esc(areaSub(calState.area))}）／${cutsText(cats)}までに決められた場所へ</p></div>`
+    <div class="sh-top"><h2 id="shTitle">${LANG === "en" ? md(d) + " " + d.getFullYear() : d.getFullYear() + "年" + md(d)}${HOLIDAYS.has(k) ? `<span class="small">${tr("　祝日・休日")}</span>` : ""}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
+    ${cats.length ? `<div class="sec"><p class="small" style="margin:6px 0 0">${esc(calState.area.n)}（${esc(areaSub(calState.area))}）／${tr("{0}までに決められた場所へ", cutsText(cats))}</p></div>`
       + cats.map(c => {
         const cc = CATS[c];
-        return `<div class="verdict" style="--cc:${cssVar(c)}"><div class="cat">${esc(cc.name)}${mv.includes(c) ? `<span class="moved">振替</span>` : ""}</div>
-          <div class="bag">出し方：${esc(cc.bag)}</div></div>
-          <div class="sec">${list(cc.how)}<button class="more" data-filter="${esc(c)}" style="border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer;padding:4px 0">この区分の品目を見る →</button></div>`;
+        return `<div class="verdict" style="--cc:${cssVar(c)}"><div class="cat">${esc(cc.name)}${mv.includes(c) ? `<span class="moved">${tr("振替")}</span>` : ""}</div>
+          <div class="bag">${tr("出し方：")}${esc(cc.bag)}</div></div>
+          <div class="sec">${list(cc.how)}<button class="more" data-filter="${esc(c)}" style="border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer;padding:4px 0">${tr("この区分の品目を見る →")}</button></div>`;
       }).join("")
-      : `<div class="sec"><div class="note-box" style="margin-top:12px">この日は収集がありません。</div></div>`}
+      : `<div class="sec"><div class="note-box" style="margin-top:12px">${tr("この日は収集がありません。")}</div></div>`}
     ${quickHtml(k)}`;
   $("#scrim").classList.add("open"); sh.classList.add("open");
   sh.scrollTop = 0;
@@ -1446,10 +1672,11 @@ const cutOfArea = a => { const cy = CITIES[a.c]; return (cy.cal.schedules[a.s] &
 // 例：19:00 → 夜7時、6:30 → 朝6時半
 function clock(min){
   const h = Math.floor(min / 60), m = min % 60;
+  if (LANG === "en") return `${(h + 11) % 12 + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
   const word = h < 11 ? "朝" : h < 16 ? "昼" : h < 18 ? "夕方" : "夜";
   return `${word}${h > 12 ? h - 12 : h}時${m === 30 ? "半" : m ? m + "分" : ""}`;
 }
-const timeLabel = m => m < 0 ? "前の日の" + clock(m + 1440) : "当日の" + clock(m);
+const timeLabel = m => m < 0 ? tr("前の日の{0}", clock(m + 1440)) : tr("当日の{0}", clock(m));
 // スライドバーの目盛り（30分きざみ）：前の日の夕方4時〜夜11時半、当日の朝5時〜出す時刻の30分前
 function timeSteps(a){
   const c = a && CITIES[a.c] ? cutOfArea(a) : [8, 0], last = c[0] * 60 + c[1] - 30, out = [];
@@ -1479,8 +1706,8 @@ function remindHtml(){
   const s = notify.remind && soonCats();
   if (!s) return "";
   return `<div class="remind" role="status"><span class="ic" aria-hidden="true">🔔</span><div>
-    <p><b>${s.when}は ${s.cs.map(c => esc(LONG[c])).join("・")} の日です</b></p>
-    <small>${s.when === "きょう" ? "" : "あすの"}${cutsText(s.cs)}までに出してください。</small></div></div>`;
+    <p><b>${tr("{0}は {1} の日です", tr(s.when), s.cs.map(c => esc(LONG[c])).join("・"))}</b></p>
+    <small>${tr(s.when === "きょう" ? "{0}までに出してください。" : "あすの{0}までに出してください。", cutsText(s.cs))}</small></div></div>`;
 }
 function updateBadge(){
   if (!canBadge) return;
@@ -1515,8 +1742,8 @@ async function scheduleNative(){
       const cs = (schedOfArea(x.area).days[x.k] || []).slice().sort((p, q) => cy.calOrder.indexOf(p) - cy.calOrder.indexOf(q));
       const names = cs.map(n => cy.long[n]).join("・");
       const eve = notify.time < 0;
-      return {id: i + 1, title: `${eve ? "あした" : "きょう"}は ${names} の日`,
-        body: `${eve ? "あすの" : ""}${cutsTextArea(x.area, cs)}までに出してください（${x.area.n}）`,
+      return {id: i + 1, title: tr("{0}は {1} の日", tr(eve ? "あした" : "きょう"), names),
+        body: tr(eve ? "あすの{0}までに出してください（{1}）" : "{0}までに出してください（{1}）", cutsTextArea(x.area, cs), x.area.n),
         // Android：ぴったりの時刻の「アラーム」の許可（ストアの審査で使い道を聞かれる）は使わない。数分ずれることがある
         schedule: {at, allowWhileIdle: true}, isExactNotification: false};
     })});
@@ -1564,10 +1791,10 @@ function icsText(a, k){
     "BEGIN:VEVENT", `UID:${a.c}-${a.s}-${k.replace(/-/g, "")}@gomi-navi`, "DTSTAMP:" + stamp,
     "DTSTART;VALUE=DATE:" + k.replace(/-/g, ""), "DTEND;VALUE=DATE:" + ymd(addDays(d, 1)).replace(/-/g, ""),
     "SUMMARY:" + icsEsc(`🗑 ${names}`),
-    "DESCRIPTION:" + icsEsc(`${cut}までに決められた場所へ出してください。\n` + cs.map(x => `・${cy.long[x]}：${cy.bag[x]}`).join("\n")
-      + `\n\n${a.n}（${areaSub(a)}）\nごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。`),
+    "DESCRIPTION:" + icsEsc(tr("{0}までに決められた場所へ出してください。", cut) + "\n" + cs.map(x => `・${cy.long[x]}：${cy.bag[x]}`).join("\n")
+      + `\n\n${a.n}（${areaSub(a)}）\n` + tr("ごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。")),
     "TRANSP:TRANSPARENT",
-    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(`${trig < 0 ? "あした" : "きょう"}は${names}の日`), "TRIGGER:" + icsDur(trig), "END:VALARM",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(tr("{0}は {1} の日", tr(trig < 0 ? "あした" : "きょう"), names)), "TRIGGER:" + icsDur(trig), "END:VALARM",
     "END:VEVENT", "END:VCALENDAR"];
   return L.map(icsFold).join("\r\n") + "\r\n";
 }
@@ -1575,7 +1802,7 @@ function saveIcs(k){
   const a = calState.area;
   const url = URL.createObjectURL(new Blob([icsText(a, k)], {type:"text/calendar;charset=utf-8"}));
   const link = document.createElement("a");
-  link.href = url; link.download = `ごみ出し_${k}.ics`;
+  link.href = url; link.download = `${LANG === "en" ? "garbage" : "ごみ出し"}_${k}.ics`;
   document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
@@ -1586,20 +1813,20 @@ function quickHtml(k){
   if (!a || !(sched().days[k] || []).length) return "";
   const at = notifyAt(a, k), past = at <= new Date();
   let body;
-  if (NATIVE && hasDay(k)) body = `<p class="nf-state">🔔 ${esc(atLabel(at))}に知らせます</p><button class="btn sub" data-nfoff="${k}">知らせるのをやめる</button>`;
-  else if (past) body = `<p class="small">知らせる時刻（${esc(atLabel(at))}）を過ぎています。</p>`;
-  else body = `<button class="btn" data-quick="${k}">🔔 この日を知らせる<small>${esc(atLabel(at))}に、1回だけ${NATIVE ? "" : "（スマホのカレンダーに入れます）"}</small></button>
+  if (NATIVE && hasDay(k)) body = `<p class="nf-state">${tr("🔔 {0}に知らせます", esc(atLabel(at)))}</p><button class="btn sub" data-nfoff="${k}">${tr("知らせるのをやめる")}</button>`;
+  else if (past) body = `<p class="small">${tr("知らせる時刻（{0}）を過ぎています。", esc(atLabel(at)))}</p>`;
+  else body = `<button class="btn" data-quick="${k}">${tr("🔔 この日を知らせる")}<small>${tr("{0}に、1回だけ", esc(atLabel(at)))}${NATIVE ? "" : tr("（スマホのカレンダーに入れます）")}</small></button>
     <p class="small" id="nfQuickMsg"></p>`;
-  return `<div class="sec nf-quick" id="nfQuick">${body}<button class="more" data-notify-open>時刻を変える →</button></div>`;
+  return `<div class="sec nf-quick" id="nfQuick">${body}<button class="more" data-notify-open>${tr("時刻を変える →")}</button></div>`;
 }
 async function quickNotify(k){
   const msg = () => $("#nfQuickMsg");
   if (NATIVE){
     if (await addDay(k)){ renderCal(); openDay(k); }
-    else if (msg()) msg().textContent = "通知が許可されていません。スマホの「設定」で、このアプリの通知を許可してください。";
+    else if (msg()) msg().textContent = tr("通知が許可されていません。スマホの「設定」で、このアプリの通知を許可してください。");
   } else {
     saveIcs(k);
-    if (msg()) msg().innerHTML = "<b>ファイルを作りました。</b>出てきた画面で「追加」を押すと完了です（iPhone は「カレンダーに追加」、Android はカレンダーのアプリで開く）。";
+    if (msg()) msg().innerHTML = tr("<b>ファイルを作りました。</b>出てきた画面で「追加」を押すと完了です（iPhone は「カレンダーに追加」、Android はカレンダーのアプリで開く）。");
   }
 }
 
@@ -1608,17 +1835,17 @@ function notifyStatus(){
     const u = upcoming();
     if (u.length){
       const x = u[0], cy = CITIES[x.area.c];
-      return `つぎ：${atLabel(notifyAt(x.area, x.k))}（${(schedOfArea(x.area).days[x.k] || []).map(c => cy.long[c]).join("・")}）${u.length > 1 ? `ほか${u.length - 1}件` : ""}`;
+      return tr("つぎ：{0}（{1}）", atLabel(notifyAt(x.area, x.k)), (schedOfArea(x.area).days[x.k] || []).map(c => cy.long[c]).join("・")) + (u.length > 1 ? tr("ほか{0}件", u.length - 1) : "");
     }
   }
-  return `日にちを長押しすると、その日を${timeLabel(notify.time)}に知らせます`;
+  return tr("日にちを長押しすると、その日を{0}に知らせます", timeLabel(notify.time));
 }
 function nfListHtml(){
   const u = upcoming();
   return u.length ? `<ul class="nf-list">${u.map(x => {
     const cy = CITIES[x.area.c], names = (schedOfArea(x.area).days[x.k] || []).map(c => cy.long[c]).join("・");
-    return `<li><span><b>${esc(atLabel(notifyAt(x.area, x.k)))}</b><small>${esc(names)}${calState.areas.length > 1 ? `（${esc(x.area.n)}）` : ""}</small></span><button class="del" data-nfdel="${esc(x.a)}|${x.k}" aria-label="やめる">✕</button></li>`;
-  }).join("")}</ul>` : `<p class="small">まだありません。カレンダーの日にちを長押しして「🔔 この日を知らせる」を押してください。</p>`;
+    return `<li><span><b>${esc(atLabel(notifyAt(x.area, x.k)))}</b><small>${esc(names)}${calState.areas.length > 1 ? `（${esc(x.area.n)}）` : ""}</small></span><button class="del" data-nfdel="${esc(x.a)}|${x.k}" aria-label="${tr("やめる")}">✕</button></li>`;
+  }).join("")}</ul>` : `<p class="small">${tr("まだありません。カレンダーの日にちを長押しして「🔔 この日を知らせる」を押してください。")}</p>`;
 }
 function openNotify(){
   const a = calState.area;
@@ -1628,18 +1855,18 @@ function openNotify(){
   if (i < 0) i = steps.reduce((b, m, j) => Math.abs(m - notify.time) < Math.abs(steps[b] - notify.time) ? j : b, 0);
   const sh = $("#sheet");
   sh.innerHTML = `<div class="grab"></div>
-    <div class="sh-top"><h2 id="shTitle">通知の設定</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+    <div class="sh-top"><h2 id="shTitle">${tr("通知の設定")}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
     <div class="sec nf">
-      <p>カレンダーの日にちを長押し（タップでも）して「🔔 この日を知らせる」を押すと、その日だけ1回知らせます。${NATIVE ? "" : "スマホのカレンダーに、通知つきで入れます。"}</p>
-      <h3>知らせる時刻</h3>
+      <p>${tr("カレンダーの日にちを長押し（タップでも）して「🔔 この日を知らせる」を押すと、その日だけ1回知らせます。")}${NATIVE ? "" : tr("スマホのカレンダーに、通知つきで入れます。")}</p>
+      <h3>${tr("知らせる時刻")}</h3>
       <p class="nf-time" id="nfTime">${esc(timeLabel(steps[i]))}</p>
-      <input type="range" class="nf-range" data-nf="time" min="0" max="${steps.length - 1}" step="1" value="${i}" aria-label="知らせる時刻">
-      <div class="nf-scale"><span>前の日の夕方</span><span>夜</span><span>当日の朝</span></div>
-      ${NATIVE ? `<h3>知らせる日</h3><div id="nfList">${nfListHtml()}</div>` : ""}
-      <h3>アプリを開いたとき</h3>
-      <label class="row"><input type="checkbox" data-nf="remind"${notify.remind ? " checked" : ""}><span>「あしたは○○の日です」をいちばん上に出す</span></label>
-      ${canBadge ? `<label class="row"><input type="checkbox" data-nf="badge"${notify.badge ? " checked" : ""}><span>ホーム画面のアイコンに数字の印を付ける
-        <small>きょう（出す時刻の前）か、あしたに出すごみの数を出します。印はアプリを開いたときに変わります。${isIOS ? "iPhone は、ホーム画面に追加したアプリで「通知を許可」すると使えます。" : ""}</small></span></label>
+      <input type="range" class="nf-range" data-nf="time" min="0" max="${steps.length - 1}" step="1" value="${i}" aria-label="${tr("知らせる時刻")}">
+      <div class="nf-scale"><span>${tr("前の日の夕方")}</span><span>${tr("夜")}</span><span>${tr("当日の朝")}</span></div>
+      ${NATIVE ? `<h3>${tr("知らせる日")}</h3><div id="nfList">${nfListHtml()}</div>` : ""}
+      <h3>${tr("アプリを開いたとき")}</h3>
+      <label class="row"><input type="checkbox" data-nf="remind"${notify.remind ? " checked" : ""}><span>${tr("「あしたは○○の日です」をいちばん上に出す")}</span></label>
+      ${canBadge ? `<label class="row"><input type="checkbox" data-nf="badge"${notify.badge ? " checked" : ""}><span>${tr("ホーム画面のアイコンに数字の印を付ける")}
+        <small>${tr("きょう（出す時刻の前）か、あしたに出すごみの数を出します。印はアプリを開いたときに変わります。")}${isIOS ? tr("iPhone は、ホーム画面に追加したアプリで「通知を許可」すると使えます。") : ""}</small></span></label>
       <p class="small" id="nfBadgeMsg" style="margin:0"></p>` : ""}
     </div>`;
   $("#scrim").classList.add("open"); sh.classList.add("open");
@@ -1664,7 +1891,7 @@ async function onNfChange(el, live){
     // iPhone は、通知を許可しないとアイコンの印が出ない
     if (Notification.permission === "default"){ try { await Notification.requestPermission(); } catch(e){} }
     const msg = $("#nfBadgeMsg");
-    if (msg) msg.textContent = Notification.permission === "denied" ? "通知が許可されていないので、印が出ません。iPhone の「設定」→「通知」で、このアプリの通知を許可してください。" : "";
+    if (msg) msg.textContent = Notification.permission === "denied" ? tr("通知が許可されていないので、印が出ません。iPhone の「設定」→「通知」で、このアプリの通知を許可してください。") : "";
     updateBadge();
   }
 }
@@ -1912,22 +2139,22 @@ function findItems(q){
   [state.q, state.cat] = keep;
   return r;
 }
-function sureText(p){ return p >= .5 ? "可能性が高い" : p >= .2 ? "かもしれません" : "もしかすると"; }
+function sureText(p){ return tr(p >= .5 ? "可能性が高い" : p >= .2 ? "かもしれません" : "もしかすると"); }
 
 function openCamera(){
   const sh = $("#sheet");
   sh.innerHTML = `<div class="grab"></div>
-    <div class="sh-top"><h2 id="shTitle">カメラで調べる</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+    <div class="sh-top"><h2 id="shTitle">${tr("カメラで調べる")}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
     <div class="sec">
-      <p>ごみを1つだけ写すと、何のごみかをAIが見分けて、近い品目を出します。</p>
-      <ul class="small cam-tips"><li>明るい所で、全体が写るように撮ってください</li><li>うしろは机や床など、ほかの物が写らない所がおすすめです</li>
-      <li>写真はスマホの中だけで調べ、外には送りません</li></ul>
+      <p>${tr("ごみを1つだけ写すと、何のごみかをAIが見分けて、近い品目を出します。")}</p>
+      <ul class="small cam-tips"><li>${tr("明るい所で、全体が写るように撮ってください")}</li><li>${tr("うしろは机や床など、ほかの物が写らない所がおすすめです")}</li>
+      <li>${tr("写真はスマホの中だけで調べ、外には送りません")}</li></ul>
     </div>
     <div class="cam-btns">
-      <label class="btn cam-btn">📷 撮影する<input type="file" accept="image/*" capture="environment" data-camfile hidden></label>
-      <label class="btn cam-btn sub">🖼 写真から選ぶ<input type="file" accept="image/*" data-camfile hidden></label>
+      <label class="btn cam-btn">${tr("📷 撮影する")}<input type="file" accept="image/*" capture="environment" data-camfile hidden></label>
+      <label class="btn cam-btn sub">${tr("🖼 写真から選ぶ")}<input type="file" accept="image/*" data-camfile hidden></label>
     </div>
-    <p class="small cam-foot">はじめて使うときは、見分けるためのデータ（約15MB）を読み込みます。Wi-Fiでの利用がおすすめです。</p>`;
+    <p class="small cam-foot">${tr("はじめて使うときは、見分けるためのデータ（約15MB）を読み込みます。Wi-Fiでの利用がおすすめです。")}</p>`;
   $("#scrim").classList.add("open"); sh.classList.add("open"); sh.scrollTop = 0;
   sh.querySelector(".x").focus({preventScroll:true});
   loadModel().catch(() => {});   // 先に読み込みを始めておく
@@ -1939,9 +2166,9 @@ async function runCamera(file){
   cam.url = URL.createObjectURL(file);
   const sh = $("#sheet");
   sh.innerHTML = `<div class="grab"></div>
-    <div class="sh-top"><h2 id="shTitle">カメラで調べる</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
-    <div class="cam-photo"><img id="camImg" alt="撮った写真"></div>
-    <div id="camOut"><p class="cam-wait"><span class="spin"></span><span id="camMsg">見分けています…</span></p></div>`;
+    <div class="sh-top"><h2 id="shTitle">${tr("カメラで調べる")}</h2><button class="x" data-close aria-label="${tr("閉じる")}">✕</button></div>
+    <div class="cam-photo"><img id="camImg" alt="${tr("撮った写真")}"></div>
+    <div id="camOut"><p class="cam-wait"><span class="spin"></span><span id="camMsg">${tr("見分けています…")}</span></p></div>`;
   sh.scrollTop = 0;
   const out = $("#camOut");
   let step = "写真";   // どこで失敗したかを出す（原因を調べるため）
@@ -1949,16 +2176,16 @@ async function runCamera(file){
     const img = $("#camImg");
     await new Promise((ok, ng) => { img.onload = ok; img.onerror = () => ng(new Error("写真を開けません")); img.src = cam.url; });
     step = "見分けるためのデータ";
-    if (!cam.model) $("#camMsg").textContent = "見分けるためのデータを読み込んでいます…（はじめてのときは少し時間がかかります）";
+    if (!cam.model) $("#camMsg").textContent = tr("見分けるためのデータを読み込んでいます…（はじめてのときは少し時間がかかります）");
     const model = await loadModel();
     step = "見分ける";
-    $("#camMsg").textContent = "見分けています…";
+    $("#camMsg").textContent = tr("見分けています…");
     const preds = await model.classify(squareCanvas(img), 10);
     renderGuesses(out, preds);
   } catch(e){
-    out.innerHTML = `<div class="sec"><div class="note-box">うまく読み込めませんでした。電波のよい所で、もう一度お試しください。
-      <p class="small" style="margin:6px 0 0">（${esc(step)}でうまくいきませんでした：${esc(String(e && e.message || e).slice(0, 120))}${window.tf && tf.getBackend ? "・" + esc(String(tf.getBackend())) : ""}）</p></div></div>
-      <button class="btn" data-camagain>もう一度撮る</button>`;
+    out.innerHTML = `<div class="sec"><div class="note-box">${tr("うまく読み込めませんでした。電波のよい所で、もう一度お試しください。")}
+      <p class="small" style="margin:6px 0 0">（${esc(step)}${tr("でうまくいきませんでした：")}${esc(String(e && e.message || e).slice(0, 120))}${window.tf && tf.getBackend ? "・" + esc(String(tf.getBackend())) : ""}）</p></div></div>
+      <button class="btn" data-camagain>${tr("もう一度撮る")}</button>`;
   }
 }
 
@@ -1971,44 +2198,44 @@ function renderGuesses(out, preds){
     const [label, qs] = m.split("|");
     if (seen.has(label)) { guesses.find(g => g.label === label).p += p.probability; continue; }
     seen.add(label);
-    guesses.push({label, qs: qs.split(","), p: p.probability});
+    guesses.push({label, en: key, qs: qs.split(","), p: p.probability});
   }
   // 自信が低すぎる見立て（10%未満）は出さない。多くても3つまで
   guesses.sort((a, b) => b.p - a.p);
   guesses.splice(0, guesses.length, ...guesses.filter(g => g.p >= 0.1).slice(0, 3));
-  const again = `<button class="btn" data-camagain>もう一度撮る</button>
-    <button class="btn sub" data-camtext>文字で検索する</button>`;
+  const again = `<button class="btn" data-camagain>${tr("もう一度撮る")}</button>
+    <button class="btn sub" data-camtext>${tr("文字で検索する")}</button>`;
   if (!guesses.length){
-    out.innerHTML = `<div class="sec"><div class="note-box"><b>うまく見分けられませんでした。</b><br>
-      ごみを1つだけ、明るい所で大きめに撮ると見分けやすくなります。食品の容器などは「品目検索」で名前を入れて探してください。</div></div>${again}`;
+    out.innerHTML = `<div class="sec"><div class="note-box"><b>${tr("うまく見分けられませんでした。")}</b><br>
+      ${tr("ごみを1つだけ、明るい所で大きめに撮ると見分けやすくなります。食品の容器などは「品目検索」で名前を入れて探してください。")}</div></div>${again}`;
     return;
   }
-  let html = `<div class="sec"><h3>AIの見立て（それらしい順）</h3>
-    <p class="small">素材（プラスチック・金属・紙など）や汚れ、マークは写真では分かりません。下の品目から当てはまるものを選んでください。</p></div>`;
+  let html = `<div class="sec"><h3>${tr("AIの見立て（それらしい順）")}</h3>
+    <p class="small">${tr("素材（プラスチック・金属・紙など）や汚れ、マークは写真では分かりません。下の品目から当てはまるものを選んでください。")}</p></div>`;
   guesses.forEach((g, i) => {
-    html += `<div class="cam-guess${i ? "" : " top"}"><b>${esc(g.label)}</b><span class="sure">${sureText(g.p)}（${Math.round(g.p * 100)}%）</span></div>`;
+    html += `<div class="cam-guess${i ? "" : " top"}"><b>${esc(LANG === "en" ? g.en : g.label)}</b><span class="sure">${sureText(g.p)}（${Math.round(g.p * 100)}%）</span></div>`;
     const cats = g.qs.filter(q => q[0] === "@").map(q => CITY.aiCat[q.slice(1)] || q.slice(1)).filter(c => CATS[c]);
     const items = [], ids = new Set();
     for (const q of g.qs.filter(q => q[0] !== "@")){
       for (const it of camFind(q)){ if (!ids.has(it.id)){ ids.add(it.id); items.push(it); } }
     }
     if (cats.length) html += `<ul class="items cam-items">${cats.map(c => `<li><button class="item" data-filter="${esc(c)}">
-      <span class="txt"><span class="nm">${esc(CATS[c].name)}の品目を見る</span></span><span class="bcol">${badge(c)}</span></button></li>`).join("")}</ul>`;
+      <span class="txt"><span class="nm">${tr("{0}の品目を見る", esc(CATS[c].name))}</span></span><span class="bcol">${badge(c)}</span></button></li>`).join("")}</ul>`;
     if (items.length){
       const shown = items.slice(0, 5);
       html += `<ul class="items cam-items">${shown.map(it => itemRow(it, "")).join("")}</ul>`;
-      if (items.length > shown.length) html += `<button class="more cam-more" data-camq="${esc(g.qs[0])}">「${esc(g.qs[0])}」で品目検索する →</button>`;
+      if (items.length > shown.length) html += `<button class="more cam-more" data-camq="${esc(g.qs[0])}">${tr("「{0}」で品目検索する →", esc(g.qs[0]))}</button>`;
     }
     if (!cats.length && !items.length){
       // 一覧にないときは、似た物（同じ仲間）の品目を候補に出す
       const sim = camSimilar(g.qs.filter(q => q[0] !== "@"));
       if (sim.items.length || sim.cats.length){
-        html += `<p class="small cam-sim">${esc(CITY.name)}の品目一覧に「${esc(g.label)}」はありませんでした。<b>同じような品目</b>を出します（出し方は、それぞれの品目で確かめてください）。</p>`;
+        html += `<p class="small cam-sim">${tr("{0}の品目一覧に「{1}」はありませんでした。<b>同じような品目</b>を出します（出し方は、それぞれの品目で確かめてください）。", esc(CITY.name), esc(LANG === "en" ? g.en : g.label))}</p>`;
         if (sim.cats.length) html += `<ul class="items cam-items">${sim.cats.map(c => `<li><button class="item" data-filter="${esc(c)}">
-          <span class="txt"><span class="nm">${esc(CATS[c].name)}の品目を見る</span></span><span class="bcol">${badge(c)}</span></button></li>`).join("")}</ul>`;
+          <span class="txt"><span class="nm">${tr("{0}の品目を見る", esc(CATS[c].name))}</span></span><span class="bcol">${badge(c)}</span></button></li>`).join("")}</ul>`;
         if (sim.items.length) html += `<ul class="items cam-items">${sim.items.map(it => itemRow(it, "")).join("")}</ul>`;
       } else {
-        html += `<p class="small cam-foot" style="padding-top:0">${esc(CITY.name)}の品目一覧には見つかりませんでした。「分別区分」タブで材質から確かめてください。</p>`;
+        html += `<p class="small cam-foot" style="padding-top:0">${tr("{0}の品目一覧には見つかりませんでした。「分別区分」タブで材質から確かめてください。", esc(CITY.name))}</p>`;
       }
     }
   });
@@ -2090,11 +2317,11 @@ let started = false;   // start() で、登録した市のデータを読み終�
 async function start(){
   const need = [...new Set([calState.city, ...calState.areas.map(a => a.c)])].filter(c => MUNI[c]);
   if (!need.length) need.push(DEFAULT_CITY);
-  $("#view-cal").innerHTML = `<p class="geo-wait" style="padding:20px 0"><span class="spin"></span>読み込んでいます…</p>`;
+  $("#view-cal").innerHTML = `<p class="geo-wait" style="padding:20px 0"><span class="spin"></span>${tr("読み込んでいます…")}</p>`;
   setTab("cal");
   await Promise.allSettled(need.map(loadCity));
   if (need.some(c => !CITIES[c])){
-    $("#view-cal").innerHTML = `<div class="empty">データを読み込めませんでした。電波のよい所で、開き直してください。<br><button class="btn-sub" onclick="location.reload()" style="margin-top:10px">開き直す</button></div>`;
+    $("#view-cal").innerHTML = `<div class="empty">${tr("データを読み込めませんでした。電波のよい所で、開き直してください。")}<br><button class="btn-sub" onclick="location.reload()" style="margin-top:10px">${tr("開き直す")}</button></div>`;
     return;
   }
   // 収集日データにない地区（日程の名前が変わったなど）は外す
@@ -2134,14 +2361,14 @@ function updateAds(){
   if (!want){ box.hidden = true; return; }
   box.hidden = false;
   if (test){
-    if (adShown !== "test") box.innerHTML = `<p class="ad-label">広告</p><div class="ad-test">ここに広告が出ます（ためしの表示）<br>はば いっぱい × 高さ 約100</div>`;
+    if (adShown !== "test") box.innerHTML = `<p class="ad-label">${tr("広告")}</p><div class="ad-test">ここに広告が出ます（ためしの表示）<br>はば いっぱい × 高さ 約100</div>`;
     adShown = "test"; return;
   }
   const g = a.adsense || {};
   if (!g.client || !g.slot){ box.hidden = true; return; }
   if (adShown === "web") return;     // AdSense の枠は1回だけ作る（自治体を変えても同じ枠のまま）
   adShown = "web";
-  box.innerHTML = `<p class="ad-label">広告</p><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(g.client)}" data-ad-slot="${esc(g.slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+  box.innerHTML = `<p class="ad-label">${tr("広告")}</p><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(g.client)}" data-ad-slot="${esc(g.slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
   const sc = document.createElement("script");
   sc.async = true; sc.crossOrigin = "anonymous";
   sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(g.client);
