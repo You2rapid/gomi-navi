@@ -36,6 +36,26 @@ POP = json.loads(_POPF.read_text(encoding="utf-8"))["pop"] if _POPF.exists() els
 
 
 # 1つの市を地域で2つに分けたときの、それぞれの人口（市の資料にないので、e-Stat の町丁の人口（令和2年）を地域ごとに足したもの）
+_APPF = Path(__file__).resolve().parent / "munis" / "公式アプリ.json"
+APPS = json.loads(_APPF.read_text(encoding="utf-8")).get("自治体", {}) if _APPF.exists() else {}
+
+
+def app_badge(code):
+    """市が案内している会社のアプリ（tools/munis/公式アプリ.json）の印"""
+    return "".join(f'<em class="app" title="{h(a.get("メモ", ""))}">{h(a["アプリ"])}</em>' for a in APPS.get(code.rstrip("s"), []))
+
+
+def app_html(code):
+    xs = APPS.get(code.rstrip("s"), [])
+    if not xs:
+        return ""
+    li = "".join(f'<li><b>{h(a["アプリ"])}</b>（{h(a.get("確かめた日", ""))}）'
+                 + (f'　<a href="{h(a["ウェブ版"])}" target="_blank" rel="noopener">ウェブ版</a>' if a.get("ウェブ版") else "")
+                 + (f'　<a href="{h(a["出どころ"])}" target="_blank" rel="noopener">出どころ</a>' if a.get("出どころ") else "")
+                 + (f'<br><small>{h(a["メモ"])}</small>' if a.get("メモ") else "") + "</li>" for a in xs)
+    return f'<h4>市が案内しているアプリ（tools/munis/公式アプリ.json）</h4><ul class="chk">{li}</ul>'
+
+
 SPLIT_POP = {"12217": 373951, "12217s": 52517}   # 柏市：柏地域・沼南地域
 
 
@@ -727,6 +747,7 @@ ul.prefs summary{cursor:pointer} ul.prefs .cnt{color:var(--muted);font-size:13px
 ul.munis{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:8px 0 4px;padding:0}
 ul.munis li{font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 ul.munis li small{margin-left:3px;font-size:10.5px}
+em.app{font-style:normal;font-size:10px;margin-left:4px;padding:0 5px;border-radius:999px;background:#e8e0f7;color:#5b3fa0}
 ul.munis li.done{background:var(--ok-bg);color:var(--ok);border-color:transparent} ul.munis li.fix{background:var(--bad-bg);color:var(--bad);border-color:transparent}
 ul.munis li.wip{background:var(--warn-bg);color:var(--warn);border-color:transparent} ul.munis a{color:inherit}
 :target{scroll-margin-top:12px}
@@ -984,7 +1005,7 @@ def progress_html(prefs, prog):
         started = len(ms) - c["todo"]
         items = "".join(
             f'<li class="{st}">' + (f'<a href="#m-{g["code"]}">' if st in ("done", "fix") else "")
-            + f'{h(g["name"])}' + ("</a>" if st in ("done", "fix") else "") + f'<small>{h(KIND.get(g["kind"], ""))}{"・" + pop_txt(POP.get(g["code"])) if POP.get(g["code"]) else ""}</small></li>'
+            + f'{h(g["name"])}' + ("</a>" if st in ("done", "fix") else "") + app_badge(g["code"]) + f'<small>{h(KIND.get(g["kind"], ""))}{"・" + pop_txt(POP.get(g["code"])) if POP.get(g["code"]) else ""}</small></li>'
             for g, st in sorted(ms, key=lambda x: (["done", "fix", "wip", "todo"].index(x[1]), -(POP.get(x[0]["code"]) or 0), x[0]["code"])))
         html_.append(f'<li id="pref-{p["code"]}"><details{" open" if started else ""}><summary><b>{h(p["name"])}</b>'
                      f'<span class="cnt">{pop_txt(pop_of(p["code"])) + "・" if pop_of(p["code"]) else ""}{c["done"] + c["fix"]}/{len(ms)}{f"（作業中 {c[chr(119) + chr(105) + chr(112)]}）" if c["wip"] else ""}</span>'
@@ -1013,6 +1034,7 @@ def detail_html(m, row, notes, checks, cols):
             f'<h4>自動チェック（check_muni.py）：直す {bad}</h4><ul class="chk">{chk}</ul>'
             f'<h4>人がやること（README.md）</h4><ul class="chk">{td}</ul>'
             f'<h4>直すこと・気をつけること</h4><ul class="chk">{ns}</ul>'
+            f'{app_html(m.code)}'
             f'<p class="muted">道具：<code>gomiappV3.1/tools/munis/{h(m.path)}/</code>　データ：<code>gomiappV3.1/data/{h(m.path)}/</code>　'
             f'元データ：<code>元データ/{h(m.src_dir.relative_to(M.SOURCES).as_posix())}/</code></p>'
             '</div></details></li>')

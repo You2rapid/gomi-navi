@@ -1,0 +1,14 @@
+{
+  "説明": "市町村が住民に案内している、ごみの分別・収集日のアプリ（会社のアプリ）。管理アプリ（status.py・admin.py）の「全国の進み具合」と自治体ごとの「くわしく」に印が出る。見つけたら、確かめた日と出どころ（市のページなど）を書いて足す。アプリのデータは、ここから作らない（作るときは市に許可と読み方を確かめてから。人が決める）",
+  "アプリ": {
+    "さんあ～る": {
+      "ウェブ版": "https://manage.delight-system.com/threeR/web/",
+      "メモ": "分別検索・収集日カレンダー・通知・多言語。ウェブ版の地域選択は「町名 → 曜日のパターン」で、町のどこがどのパターンかは書かれていないことがある（野田市）"
+    }
+  },
+  "自治体": {
+    "12208": [{"アプリ": "さんあ～る", "名前": "野田市", "ウェブ版": "https://manage.delight-system.com/threeR/web/calendar?menu=calendar&jichitaiId=nodashi", "確かめた日": "2026-12-17", "出どころ": "https://www.city.noda.chiba.jp/_res/projects/default_project/_page_/001/024/209/dounyuutirasi.pdf", "メモ": "市のサイト・パンフレットに地域ごとの収集曜日がなく、さんあ～るにだけある。地域と収集パターンの一覧は 元データ/12_千葉県/12208_野田市/"}],
+    "12403": [{"アプリ": "さんあ～る", "名前": "九十九里町", "確かめた日": "2026-12-17", "出どころ": "https://www.chisou.go.jp/sousei/about/mirai/policy/r5hoseigaiyou/pdf/02_type1_zyuminsabisu02.pdf", "メモ": "内閣府のデジタル田園都市国家構想交付金（令和5年度補正）の資料"}],
+    "27140": [{"アプリ": "さんあ～る", "名前": "堺市", "確かめた日": "2026-12-17", "出どころ": "https://www.city.sakai.lg.jp/kurashi/gomi/gomi_recy/bunbetsu/news/df_filename_750693.html", "メモ": "このアプリでは市の町名別収集曜日一覧から作った（できた）"}]
+  }
+}
