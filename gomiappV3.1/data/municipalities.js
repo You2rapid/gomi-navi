@@ -215,6 +215,13 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "ながおかきょうし"
   },
   {
+   "code": "26214",
+   "pref": "26",
+   "name": "木津川市",
+   "slug": "kizugawa",
+   "yomi": "きづがわし"
+  },
+  {
    "code": "39201",
    "pref": "39",
    "name": "高知市",
