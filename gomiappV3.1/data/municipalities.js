@@ -180,6 +180,20 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "きょうとし"
   },
   {
+   "code": "26201",
+   "pref": "26",
+   "name": "福知山市",
+   "slug": "fukuchiyama",
+   "yomi": "ふくちやまし"
+  },
+  {
+   "code": "26202",
+   "pref": "26",
+   "name": "舞鶴市",
+   "slug": "maizuru",
+   "yomi": "まいづるし"
+  },
+  {
    "code": "26204",
    "pref": "26",
    "name": "宇治市",
@@ -332,6 +346,27 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "墨田区",
    "slug": "sumida",
    "yomi": "すみだく"
+  },
+  {
+   "code": "13206",
+   "pref": "13",
+   "name": "府中市",
+   "slug": "fuchu",
+   "yomi": "ふちゅうし"
+  },
+  {
+   "code": "13103",
+   "pref": "13",
+   "name": "港区",
+   "slug": "minato",
+   "yomi": "みなとく"
+  },
+  {
+   "code": "13113",
+   "pref": "13",
+   "name": "渋谷区",
+   "slug": "shibuya",
+   "yomi": "しぶやく"
   },
   {
    "code": "14100",
@@ -488,6 +523,27 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "はやままち"
   },
   {
+   "code": "14341",
+   "pref": "14",
+   "name": "大磯町",
+   "slug": "oiso",
+   "yomi": "おおいそまち"
+  },
+  {
+   "code": "14342",
+   "pref": "14",
+   "name": "二宮町",
+   "slug": "ninomiya",
+   "yomi": "にのみやまち"
+  },
+  {
+   "code": "14384",
+   "pref": "14",
+   "name": "湯河原町",
+   "slug": "yugawara",
+   "yomi": "ゆがわらまち"
+  },
+  {
    "code": "12100",
    "pref": "12",
    "name": "千葉市",
@@ -565,11 +621,39 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "yomi": "うらやすし"
   },
   {
+   "code": "12212",
+   "pref": "12",
+   "name": "佐倉市",
+   "slug": "sakura",
+   "yomi": "さくらし"
+  },
+  {
+   "code": "12206",
+   "pref": "12",
+   "name": "木更津市",
+   "slug": "kisarazu",
+   "yomi": "きさらづし"
+  },
+  {
    "code": "27100",
    "pref": "27",
    "name": "大阪市",
    "slug": "osaka",
    "yomi": "おおさかし"
+  },
+  {
+   "code": "27140",
+   "pref": "27",
+   "name": "堺市",
+   "slug": "sakai",
+   "yomi": "さかいし"
+  },
+  {
+   "code": "27227",
+   "pref": "27",
+   "name": "東大阪市",
+   "slug": "higashiosaka",
+   "yomi": "ひがしおおさかし"
   }
  ]
 }/*MUNIS-END*/;
