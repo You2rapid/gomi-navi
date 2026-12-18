@@ -59,6 +59,55 @@ def app_html(code):
 SPLIT_POP = {"12217": 373951, "12217s": 52517}   # 柏市：柏地域・沼南地域
 
 
+# 外国語（3.2）：用意している言語と、アプリに出す言語（gomiappV3.2/i18n/langs.js）。訳の進み具合は tools/check_tr.js から
+V32 = Path(__file__).resolve().parents[2] / "gomiappV3.2"
+
+
+def lang_rows():
+    import subprocess, os
+    try:
+        out = subprocess.run(["node", str(V32 / "tools" / "check_tr.js")], cwd=V32, capture_output=True, text=True, encoding="utf-8",
+                             env={**os.environ, "GOMI_LANG": "all", "GOMI_JSON": "1"}, timeout=120)
+        rows = json.loads(out.stdout)
+    except Exception:
+        return None
+    src = (V32 / "i18n" / "langs.js").read_text(encoding="utf-8")
+    jp = dict(re.findall(r'code: "(\w+)".*?jp: "([^"]+)"', src))
+    names = dict(re.findall(r'code: "(\w+)", name: "([^"]+)"', src))
+    for r in rows:
+        r["jp"], r["name"] = jp.get(r["code"], r["code"]), names.get(r["code"], "")
+    return rows
+
+
+def lang_html():
+    rows = lang_rows()
+    if rows is None:
+        return ('<details class="sec" id="s-lang"><summary><h2>外国語（3.2）</h2></summary>'
+                '<p class="howto">言語の表を作れませんでした（node が動くか見てください）。</p></details>')
+    n_on = sum(1 for r in rows if r["on"])
+    tr_ = []
+    for r in rows:
+        ok = r["file"]
+        if r["catAll"]:
+            cat = f'{r["catAll"] - r["catMiss"]}/{r["catAll"]}'
+            cls = OK if r["catMiss"] == 0 else WARN if r["catMiss"] * 10 < r["catAll"] else BAD
+        else:
+            cat, cls = "（訳さない）", OK
+        ui = "—" if r["uiMiss"] is None else f'{r["uiAll"] - r["uiMiss"]}/{r["uiAll"]}'
+        ucls = BAD if r["uiMiss"] is None else OK if r["uiMiss"] == 0 else WARN
+        tr_.append(f'<tr><td class="name"><label class="pub"><input type="checkbox" data-lang="{h(r["code"])}"{" checked" if r["on"] else ""}{"" if ok else " disabled"}> 出す</label>'
+                   f' <b>{h(r["jp"])}</b> <small>{h(r["name"])}（{h(r["code"])}）</small></td>'
+                   f'<td class="c {OK if ok else BAD}"><b>{"あり" if ok else "まだない"}</b></td>'
+                   f'<td class="c {ucls}"><b>{ui}</b></td><td class="c {cls}"><b>{cat}</b></td>'
+                   f'<td class="c"><b>{len(r["trCities"])}</b><small>{h("・".join(r["trCities"]))}</small></td></tr>')
+    return (f'<details class="sec" id="s-lang"><summary><h2>外国語（3.2）<span class="cnt">出している {n_on + 1}/{len(rows) + 1}（日本語をふくむ）</span></h2></summary>'
+            '<p class="howto">「出す」にチェックした言語が、アプリ（gomiappV3.2）の言語の一覧に出ます（日本語はいつも出ます）。'
+            'チェックを変えると <code>gomiappV3.2/i18n/langs.js</code> が書きかわります。アプリに届くのは GitHub Desktop で push したあとです。'
+            '言語のファイルがまだない言語はえらべません。</p>'
+            '<div class="wrap"><table class="pt lang"><thead><tr><th>言語</th><th>言語のファイル</th><th>画面の文字</th><th>区分の名前の訳</th><th>出し方・品目まで訳した市</th></tr></thead><tbody>'
+            + "".join(tr_) + '</tbody></table></div><pre class="log" id="log-lang" hidden></pre></details>')
+
+
 def pop_of(code):
     if code in SPLIT_POP:
         return SPLIT_POP[code]
@@ -841,6 +890,22 @@ document.addEventListener("change", async e => {
   } catch(err){ cb.checked = !cb.checked; log.textContent = "変えられませんでした：" + err + "（admin.py が止まっていないか見てください）"; }
   cb.disabled = false;
 });
+// 外国語（3.2）：出す言語のチェック（gomiappV3.2/i18n/langs.js の GOMI_LANG_ON）。admin.py で開いたときだけ変えられる
+document.addEventListener("change", async e => {
+  const cb = e.target.closest("input[data-lang]"); if (!cb) return;
+  const log = document.getElementById("log-lang"); log.hidden = false;
+  if (!SERVED){ cb.checked = !cb.checked; log.textContent = "言語を変えるには、python gomiappV3.1/tools/admin.py で開いてください。"; return; }
+  const all = [...document.querySelectorAll("input[data-lang]")];
+  all.forEach(x => x.disabled = true);
+  try {
+    const on = all.filter(x => x.checked).map(x => x.dataset.lang);
+    const r = await fetch("/api/run", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tool:"langs", on})});
+    log.textContent = await r.text();
+    if (!r.ok) cb.checked = !cb.checked;
+  } catch(err){ cb.checked = !cb.checked; log.textContent = "変えられませんでした：" + err + "（admin.py が止まっていないか見てください）"; }
+  location.hash = "s-lang";
+  setTimeout(() => location.reload(), 1200);
+});
 // 商用利用：データごとに「公開データ」か「許可をもらった」なら入れられる。全部そうなら、その自治体をアプリに入れられる
 function permitJudge(box){
   const rows = [...box.querySelectorAll("table.lic:not(.rec) tbody tr")], miss = [];
@@ -1136,6 +1201,7 @@ def main():
                         f'<tr class="logrow" hidden><td colspan="{len(cols) + 1}"><pre class="log"></pre></td></tr>')
         body.append("</tbody></table></div></details>")
     body.append("</details>")
+    body.append(lang_html())
     body.append('<details class="sec" id="s-detail"><summary><h2>自治体ごとのくわしく</h2></summary><p class="howto">自治体の名前をクリックすると、表の中身・自動チェックの結果・人がやること（README.md）が出ます。</p><ul class="notes">'
                 + "".join(detail_html(m, row, notes, checks, cols) for m, row, notes in rows) + "</ul></details>")
     if prog:

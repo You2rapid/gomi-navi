@@ -15,6 +15,7 @@
   いちばん上「状況一覧を作り直す」 … status.py
 商用利用の「くわしく」の表の「許可をもらった」のチェック … license.json のその情報に「許可をもらった日」を入れる・消す
 商用利用の「くわしく」の「許可の記録」の「記録する」「消す」 … license.json の「許可の記録」に足す・消す
+外国語（3.2）の表の「出す」のチェック … gomiappV3.2/i18n/langs.js の GOMI_LANG_ON（アプリに出す言語）を書きかえる
 アプリには1年度分の収集日しか入らないので、切り替えは年度の始まり（4月）の少し前にする。
 
 このパソコンの中だけで動く（127.0.0.1）。動かせるのは上の道具だけで、ほかのサイトからは動かせない。
@@ -161,6 +162,28 @@ def del_record(code, i, day, who):
     return f"{m.name}の許可の記録（{day} {who}）を消しました（{rel}）。「許可をもらった」の ✓ はそのままです。"
 
 
+LANGS_JS = ROOT / "gomiappV3.2" / "i18n" / "langs.js"
+
+
+def set_langs(on):
+    """アプリ（3.2）に出す言語を書きかえる。用意している言語で、言語のファイルがあるものだけ。日本語はいつも出す"""
+    src = LANGS_JS.read_text(encoding="utf-8")
+    codes = re.findall(r'\{code: "(\w+)"', src)
+    if not isinstance(on, list) or any(c not in codes for c in on):
+        raise ValueError("知らない言語があります")
+    nofile = [c for c in on if c != "ja" and not (LANGS_JS.parent / "lang" / f"{c}.js").exists()]
+    if nofile:
+        raise ValueError("言語のファイルがまだない言語があります：" + "・".join(nofile))
+    keep = ["ja"] + [c for c in codes if c in on and c != "ja"]
+    new, n = re.subn(r"^window\.GOMI_LANG_ON = \[[^\]]*\];", "window.GOMI_LANG_ON = [" + ", ".join(f'"{c}"' for c in keep) + "];", src, flags=re.M)
+    if n != 1:
+        raise ValueError("langs.js の GOMI_LANG_ON の行が見つかりません")
+    LANGS_JS.write_text(new, encoding="utf-8", newline="\n")
+    jp = dict(re.findall(r'code: "(\w+)".*?jp: "([^"]+)"', src))
+    return ("アプリ（3.2）に出す言語を変えました：" + "・".join(jp.get(c, c) for c in keep)
+            + "\nブラウザでアプリを開いてたしかめてから、GitHub Desktop で Commit → Push origin してください。")
+
+
 def steps(tool, code):
     """ボタン → 順に動かすコマンド（決まったものだけ）。(説明, コマンド, 失敗しても続けるか)"""
     py = [sys.executable, "-X", "utf8"]
@@ -234,6 +257,9 @@ class Handler(BaseHTTPRequestHandler):
             if req.get("tool") == "permit":
                 with LOCK:
                     return self.send(200, set_permit(str(req.get("code")), str(req.get("data")), bool(req.get("on"))))
+            if req.get("tool") == "langs":
+                with LOCK:
+                    return self.send(200, set_langs(req.get("on")))
             if req.get("tool") == "publish":
                 with LOCK:
                     return self.send(200, set_published(str(req.get("code")), bool(req.get("on")),

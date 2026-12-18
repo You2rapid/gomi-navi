@@ -4,6 +4,7 @@
 //   node tools/check_tr.js 35215      … その市の、訳のない文を全部出す（訳を足すときに使う）
 //   GOMI_LANG=zh node tools/check_tr.js … 中国語で数える（はじめは en。言語のコードは i18n/langs.js）
 //   GOMI_LANG=all node tools/check_tr.js … 用意している言語を全部、まとめの1行ずつ
+//   GOMI_JSON=1 を付けると、まとめを JSON で出す（管理アプリの「外国語」の表に使う）
 // 画面の文字の辞書（i18n/lang/<言語>.js の dict。英語の辞書にある文が全部あるか）の抜けと、
 // TR_FILES（訳のファイルの一覧）が本当のファイルと合っているかも見る
 // 訳のファイルのある市は、品目の名前・注意、主なもの・出せないもの、問い合わせ先、ルール（__rules）・フッター（__footer）の訳も数える
@@ -21,10 +22,16 @@ for (const f of fs.readdirSync(LDIR)) if (f.endsWith(".js")) eval(fs.readFileSyn
 const INFO = window.GOMI_LANG_LIST.find(x => x.code === LANG);
 if (LANG === "all"){
   const { execFileSync } = require("child_process");
+  const J = [];
   for (const x of window.GOMI_LANG_LIST.filter(x => x.code !== "ja")){
+    if (process.env.GOMI_JSON){
+      J.push(JSON.parse(execFileSync(process.execPath, [__filename], {env: {...process.env, GOMI_LANG: x.code}, encoding: "utf8"})));
+      continue;
+    }
     const out = execFileSync(process.execPath, [__filename], {env: {...process.env, GOMI_LANG: x.code}, encoding: "utf8"}).trim().split("\n");
     console.log(`${x.code} ${x.jp}${window.GOMI_LANG_ON.includes(x.code) ? "（出している）" : ""}\n  ${out.slice(-2).join("\n  ")}`);
   }
+  if (process.env.GOMI_JSON) console.log(JSON.stringify(J));
   process.exit(0);
 }
 if (!INFO){ console.log("知らない言語です：" + LANG); process.exit(1); }
@@ -49,13 +56,13 @@ const cities = [];
 })(DATA);
 
 const only = process.argv[2];
-let catMiss = 0, lines = 0, done = 0, withTr = 0;
+let catAll = 0, catMiss = 0, lines = 0, done = 0, withTr = 0;
 const rows = [];
 let itemAll = 0, itemDone = 0;
 for (const {code, x, items} of cities.sort((a, b) => a.code.localeCompare(b.code))){
   const names = new Set(Object.values(x.long || {}).concat(Object.values(x.cats).map(c => c.name)));
   const nm = INFO.ja ? [] : [...names].filter(n => !catTr(n, LANG));   // やさしい日本語は区分の名前を訳さない
-  catMiss += nm.length;
+  catMiss += nm.length; catAll += names.size;
   const texts = new Set();
   for (const c of Object.values(x.cats)){ if (c.bag) texts.add(c.bag); (c.how || []).forEach(h => texts.add(h)); }
   for (const v of Object.values(x.bag || {})) texts.add(v);
@@ -91,7 +98,9 @@ const dir = path.join(ROOT, "i18n", LANG);
 const real = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f)).map(f => f.slice(0, -3)).sort() : [];
 const listed = (TRF[LANG] || []).slice().sort();
 const trfOk = real.join() === listed.join();
-if (!only){
+if (process.env.GOMI_JSON){
+  console.log(JSON.stringify({code: LANG, file: !!(DEFS[LANG]), on: window.GOMI_LANG_ON.includes(LANG), catMiss, catAll: INFO.ja ? 0 : catAll, uiMiss: uiMiss ? uiMiss.length : null, uiAll: Object.keys(EN).length, trCities: listed, rules: !!(DEFS[LANG] && DEFS[LANG].rule)}));
+} else if (!only){
   console.log(rows.join("\n"));
   console.log(`\n市町村 ${cities.length}／区分の名前の抜け ${catMiss}／出し方の訳がある市 ${withTr}／出し方の文 ${done}/${lines}／訳のある市の品目・ルールなど ${itemDone}/${itemAll}`);
   console.log(`言語 ${LANG}／画面の文字の辞書の抜け ${uiMiss ? uiMiss.length : "辞書がありません"}${uiMiss && uiMiss.length ? "（" + uiMiss.slice(0, 5).join("・") + "…）" : ""}／TR_FILES ${trfOk ? "ファイルと合っています" : "ファイルと合いません（ファイル " + real.join(",") + "、一覧 " + listed.join(",") + "）"}`);
