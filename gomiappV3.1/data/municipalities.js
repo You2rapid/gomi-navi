@@ -36,6 +36,11 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "code": "27",
    "name": "大阪府",
    "slug": "osaka"
+  },
+  {
+   "code": "23",
+   "name": "愛知県",
+   "slug": "aichi"
   }
  ],
  "munis": [
@@ -661,6 +666,13 @@ window.GOMI_MUNIS = /*MUNIS-START*/{
    "name": "東大阪市",
    "slug": "higashiosaka",
    "yomi": "ひがしおおさかし"
+  },
+  {
+   "code": "23100",
+   "pref": "23",
+   "name": "名古屋市",
+   "slug": "nagoya",
+   "yomi": "なごやし"
   }
  ]
 }/*MUNIS-END*/;
