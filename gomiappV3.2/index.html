@@ -520,7 +520,7 @@ const HL = LANG_INFO.hl || LANG;
 // 地区・市の名前にローマ字を付ける言語（中国語は漢字のままで読めるので付けない）
 const LATIN = !!LANG_INFO.roma;
 // 市ごとの訳のファイルがある言語と市（ないファイルは読みに行かない）。i18n/<言語>/<自治体コード>.js を足したら、ここにも足す
-const TR_FILES = {en: ["35215", "35207", "35210", "26206"], zh: ["35215", "35207", "35210"], vi: ["35215"]};
+const TR_FILES = {en: ["35215", "35207", "35210", "26206"], zh: ["35215", "35207", "35210"], vi: ["35215"], ko: ["35215"]};
 function tr(s, ...a){
   const D = L.dict, r = D && D[s] != null ? D[s] : s;
   return a.length ? r.replace(/\{(\d+)\}/g, (m, i) => a[i] == null ? "" : String(a[i])) : r;
