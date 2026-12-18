@@ -349,6 +349,36 @@ def check_muni(m, now_fy, holidays_year, geo_cities, web=None, today=None, zips=
         note(WARN, "商用利用：license.json がありません（使っている資料の利用条件を調べて書く）",
              "<p>ほかの自治体の <code>license.json</code> をまねて、使っている資料ごとに、利用条件・判定・問い合わせ先を書きます（書き方は <code>gomiappV3.1/tools/README.md</code> の「商用利用」）。</p>")
 
+    # ---- 公式の外国語版（license.json の「外国語版」）。外国語の画面（3.2）では、公式の訳を先に使い、足りないところをアプリの訳で補う ----
+    try:
+        fl = json.loads(lic_file.read_text(encoding="utf-8")).get("外国語版") if lic_file.exists() else None
+    except Exception:
+        fl = None
+    if fl is None:
+        row["fl"] = ("", "未調査", "license.json の「外国語版」なし")
+    elif not fl.get("資料"):
+        row["fl"] = ("", "なし", f"確認 {fl.get('確認した日', '')}")
+    else:
+        docs = fl["資料"]
+        used = [d for d in docs if d.get("言語") and (V32 / "i18n" / d["言語"] / f"{m.code}.js").exists()]
+        app = [d for d in docs if d.get("言語")]
+        row["fl"] = (OK, f"{len(docs)}言語", ("アプリで使用：" + "・".join(d["名前"] for d in used) if used else "アプリではまだ使っていない")
+                     + f"（アプリの言語 {len(app)}）")
+        lis = []
+        for d in docs:
+            lang = f"（アプリの言語 {h(d['言語'])}{'・使っている' if d in used else ''}）" if d.get("言語") else "（アプリにない言語）"
+            extra = "".join(f"　{h(d[k])}" for k in ("年", "形") if d.get(k))
+            link = f' <a href="{h(d["URL"])}" target="_blank" rel="noopener">開く</a>' if d.get("URL") else ""
+            lis.append(f"<li><b>{h(d['名前'])}</b>{lang}{extra}{link}</li>")
+        items = "".join(lis)
+        page = fl.get("ページ")
+        note(INFO, f"外国語：市の公式の外国語版が {len(docs)} の言語であります（{'・'.join(d['名前'] for d in docs)}）",
+             (f'<p>市のページ：<a href="{h(page)}" target="_blank" rel="noopener">{h(page)}</a>（確認 {h(fl.get("確認した日", ""))}）</p>' if page else "")
+             + f"<ul>{items}</ul>"
+             + (f"<p>{h(fl['メモ'])}</p>" if fl.get("メモ") else "")
+             + "<p>外国語の画面（3.2）では、公式の訳を先に使い、足りないところをアプリの訳で補います。"
+               f"訳のファイルは <code>gomiappV3.2/i18n/&lt;言語&gt;/{h(m.code)}.js</code>。</p>", key=f"fl-{m.code}")
+
     # ---- 次の年度（アプリに入っている年度の次）のカレンダーが市のサイトに出ているか ----
     if web and getattr(mod, "PERENNIAL", False):
         # 町ごとの曜日で決まる市（京都市など）は毎年のカレンダーがない。年末年始は「収集日」の列で見る
@@ -1011,7 +1041,7 @@ document.addEventListener("click", async e => {
 });
 """
 
-COLS = [("cal", "収集日"), ("items", "品目"), ("city", "設定"), ("geo", "今いる場所"), ("addr", "住所"), ("src", "元データ"), ("tools", "道具"), ("lic", "商用利用"), ("next", "次のカレンダー（市のサイト）")]
+COLS = [("cal", "収集日"), ("items", "品目"), ("city", "設定"), ("geo", "今いる場所"), ("addr", "住所"), ("src", "元データ"), ("tools", "道具"), ("lic", "商用利用"), ("fl", "外国語（公式）"), ("next", "次のカレンダー（市のサイト）")]
 
 
 # ---------------- 全国の進み具合 ----------------
@@ -1167,7 +1197,7 @@ def main():
 <details class="sec" id="s-table" open><summary><h2>自治体ごと</h2></summary>
 <p class="howto">都道府県をクリックすると、その県の自治体の表が出ます。</p>"""]
     # 県ごとに表が分かれても列がそろうように、列の幅を決めておく（割合。画面の幅に合わせて、横にはみ出さない）
-    width = {"name": 12, "cal": 10, "items": 9, "city": 8, "geo": 10, "addr": 14, "src": 11, "tools": 10, "lic": 16, "next": 12}
+    width = {"name": 12, "cal": 10, "items": 9, "city": 8, "geo": 10, "addr": 14, "src": 11, "tools": 10, "lic": 16, "fl": 10, "next": 12}
     ws = [width["name"]] + [width.get(k, 10) for k, _ in cols]
     head = (f'<colgroup>{"".join(f"<col style={chr(34)}width:{w / sum(ws) * 100:.2f}%{chr(34)}>" for w in ws)}</colgroup>'
             f"<thead><tr><th>自治体</th>{''.join(f'<th>{h(t)}</th>' for _, t in cols)}</tr></thead>")

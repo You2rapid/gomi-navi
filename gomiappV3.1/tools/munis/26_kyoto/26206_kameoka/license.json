@@ -89,8 +89,112 @@
   "許可の記録": [],
   "やること": [
     "収集日・地区の町名・品目・区分の説明と出し方をストア版で使ってよいか、資源循環推進課に許可をもらう（問い合わせ文：元データ/26_京都府/26206_亀岡市/問い合わせ文.md）",
-    "分別辞典（ごみサク）の品目のデータを、アプリで使える形でもらえるか聞く",
-    "多言語版（英語など）をアプリの外国語の画面で使ってよいか、資源循環推進課に許可をもらう（問い合わせ文の5）"
+    "多言語版（英語など）をアプリの外国語の画面で使ってよいか、資源循環推進課に許可をもらう（問い合わせ文の4）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.kameoka.kyoto.jp/soshiki/22/2821.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/31086.pdf",
+        "年": "2023年4月",
+        "形": "PDF（絵だけ・文字なし）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/31087.pdf",
+        "年": "2023年4月",
+        "形": "PDF（絵だけ・文字なし）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/31088.pdf",
+        "年": "2023年4月",
+        "形": "PDF（絵だけ・文字なし）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/31089.pdf",
+        "年": "2023年4月",
+        "形": "PDF（絵だけ・文字なし）"
+      },
+      {
+        "言語": "",
+        "名前": "クメール語（カンボジア語）",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/31090.pdf",
+        "年": "2023年4月",
+        "形": "PDF"
+      },
+      {
+        "言語": "id",
+        "名前": "インドネシア語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/34236.pdf",
+        "年": "2023年7月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/34237.pdf",
+        "年": "2023年7月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "タイ語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/34238.pdf",
+        "年": "2023年7月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/34239.pdf",
+        "年": "2023年7月",
+        "形": "PDF（文字あり・字がくずれて読めない）"
+      },
+      {
+        "言語": "",
+        "名前": "ヒンディー語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/34240.pdf",
+        "年": "2023年7月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "フランス語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/34241.pdf",
+        "年": "2023年7月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/34242.pdf",
+        "年": "2023年7月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "ミャンマー語",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/34244.pdf",
+        "年": "2023年7月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ej",
+        "名前": "やさしいにほんご",
+        "URL": "https://www.city.kameoka.kyoto.jp/uploaded/attachment/31091.pdf",
+        "年": "2023年4月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「ごみの分け方・出し方（概要版）」の外国語版。8ページ。令和5年の分別の変更のあとに作られたもの（いまの日本語のパンフレットは令和8年10月改訂版）。PDF は 元データ/26_京都府/26206_亀岡市/外国語/ に保存。市の英語のごみのページ（site/english/2305.html）は消えていた。利用条件は市のサイトと同じ（データごとの「外国語の訳」）"
+  }
 }
