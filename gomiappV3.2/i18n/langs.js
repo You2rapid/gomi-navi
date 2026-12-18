@@ -30,7 +30,7 @@ function gomiLang(d){
 // 収集の決まり（毎週月・木曜日、第1・3水曜日、月1回 など）を訳す共通のしくみ。言語ごとの書き方は P でわたす
 //   P.days([1, 4]) → "Mon, Thu" のような曜日の書き方（0 が日曜日）
 //   P.weekly(曜日) P.biweekly(曜日) P.nth([1, 3], 曜日) P.month(n) P.monthRange(a, b) P.year(n) P.seeCal P.seeDates P.sep
-// 訳しきれないもの（日本語が残るもの）は日本語のまま
+// 訳しきれないもの（日本語が残るもの）は日本語のまま。漢字を使う言語は P.left に「日本語が残った」とみなす字を入れる（例 /[ぁ-んァ-ヶ曜毎]/）
 function gomiRuleText(s, P){
   if (!s) return s;
   const days = m => P.days(m.replace(/曜日?$/, "").split(/[・、]/).map(c => "日月火水木金土".indexOf(c)));
@@ -42,5 +42,5 @@ function gomiRuleText(s, P){
     .replace(new RegExp("毎週" + D, "g"), (m, d) => P.weekly(days(d))).replace(new RegExp("隔週" + D, "g"), (m, d) => P.biweekly(days(d)))
     .replace(new RegExp(D, "g"), (m, d) => days(d));
   r = r.replace(/\u0001/g, P.sep == null ? ", " : P.sep).trim();
-  return /[ぁ-んァ-ヶ一-龠々]/.test(r) ? s : r;
+  return (P.left || /[ぁ-んァ-ヶ一-龠々]/).test(r) ? s : r;
 }
