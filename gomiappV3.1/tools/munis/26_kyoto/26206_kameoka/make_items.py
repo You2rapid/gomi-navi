@@ -10,6 +10,7 @@
 使い方（gomi フォルダで）: python gomiappV3.1/tools/munis/26_kyoto/26206_kameoka/make_items.py
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,7 +24,7 @@ BOOKLET_PDF = "分別の冊子/ごみの分け方出し方パンフレット.pdf
 BOOKLET_TITLE = "亀岡市ごみの分け方・出し方パンフレット保存版（令和8年10月改訂版）"
 BOOKLET_DATE = "2026-10"
 
-# (品名, 区分, 注意)。注意の最後の「（○㌻）」はパンフレットのページ
+# (品名, 区分, 注意)。注意の最後の「（○㌻）」はパンフレットのページ（たしかめ用。アプリには出さない：build で消す）
 ITEMS = [
     # 3㌻ 燃やすしかないごみ
     ("食べ残し", "燃やす", "十分に水を切る（3㌻）"), ("野菜くず", "燃やす", "十分に水を切る（3㌻）"), ("果物の皮", "燃やす", "十分に水を切る（3㌻）"),
@@ -136,6 +137,8 @@ def build():
         if n in seen:
             raise SystemExit(f"同じ品名が2つあります：{n}")
         seen.add(n)
+        # パンフレットのページ（「（3㌻）」「（3㌻・14㌻）」）はアプリに出さない（2026-12-18 人が決めた：アプリの画面にはページがないので）
+        d = re.sub(r"（[0-9・㌻]+）$", "", d).strip()
         out.append({"n": n, "c": c, "y": kana.yomi(n), **({"d": d} if d else {})})
     return out
 
