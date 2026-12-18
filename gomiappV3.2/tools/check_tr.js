@@ -2,8 +2,10 @@
 // 使い方（gomiappV3.2 のフォルダで）：
 //   node tools/check_tr.js            … 全部の市町村のまとめ
 //   node tools/check_tr.js 35215      … その市の、訳のない文を全部出す（訳を足すときに使う）
-//   GOMI_LANG=zh node tools/check_tr.js … 中国語で数える（はじめは en）
-// 画面の文字の辞書（index.html の EN・ZH）の抜けと、TR_FILES（訳のファイルの一覧）が本当のファイルと合っているかも見る
+//   GOMI_LANG=zh node tools/check_tr.js … 中国語で数える（はじめは en。言語のコードは i18n/langs.js）
+//   GOMI_LANG=all node tools/check_tr.js … 用意している言語を全部、まとめの1行ずつ
+// 画面の文字の辞書（i18n/lang/<言語>.js の dict。英語の辞書にある文が全部あるか）の抜けと、
+// TR_FILES（訳のファイルの一覧）が本当のファイルと合っているかも見る
 // 訳のファイルのある市は、品目の名前・注意、主なもの・出せないもの、問い合わせ先、ルール（__rules）・フッター（__footer）の訳も数える
 // 訳のファイルの左側（日本語）は、city.js の bag・how・long・cats の bag とまったく同じ文にする。
 // 市の資料が直されて日本語が変わると「ずれ」に出るので、そのときは訳も直す。
@@ -13,7 +15,19 @@ const DATA = path.join(ROOT, "..", "gomiappV3.1", "data");
 const LANG = process.env.GOMI_LANG || "en";
 
 global.window = {};
-eval(fs.readFileSync(path.join(ROOT, "i18n", "terms.js"), "utf8"));
+eval(fs.readFileSync(path.join(ROOT, "i18n", "langs.js"), "utf8") + "\nglobal.gomiLang = gomiLang;");
+const LDIR = path.join(ROOT, "i18n", "lang");
+for (const f of fs.readdirSync(LDIR)) if (f.endsWith(".js")) eval(fs.readFileSync(path.join(LDIR, f), "utf8"));
+const INFO = window.GOMI_LANG_LIST.find(x => x.code === LANG);
+if (LANG === "all"){
+  const { execFileSync } = require("child_process");
+  for (const x of window.GOMI_LANG_LIST.filter(x => x.code !== "ja")){
+    const out = execFileSync(process.execPath, [__filename], {env: {...process.env, GOMI_LANG: x.code}, encoding: "utf8"}).trim().split("\n");
+    console.log(`${x.code} ${x.jp}${window.GOMI_LANG_ON.includes(x.code) ? "（出している）" : ""}\n  ${out.slice(-2).join("\n  ")}`);
+  }
+  process.exit(0);
+}
+if (!INFO){ console.log("知らない言語です：" + LANG); process.exit(1); }
 const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 eval(html.match(/\/\/ 区分の名前の訳（i18n[\s\S]*?\n}\n/)[0]);
 const TR = {};
@@ -40,7 +54,7 @@ const rows = [];
 let itemAll = 0, itemDone = 0;
 for (const {code, x, items} of cities.sort((a, b) => a.code.localeCompare(b.code))){
   const names = new Set(Object.values(x.long || {}).concat(Object.values(x.cats).map(c => c.name)));
-  const nm = [...names].filter(n => !catTr(n, LANG));
+  const nm = INFO.ja ? [] : [...names].filter(n => !catTr(n, LANG));   // やさしい日本語は区分の名前を訳さない
   catMiss += nm.length;
   const texts = new Set();
   for (const c of Object.values(x.cats)){ if (c.bag) texts.add(c.bag); (c.how || []).forEach(h => texts.add(h)); }
@@ -69,8 +83,7 @@ for (const {code, x, items} of cities.sort((a, b) => a.code.localeCompare(b.code
   rows.push(`${code}\t区分の名前の抜け ${nm.length}\t出し方 ${texts.size - miss.length}/${texts.size}${has ? `\t品目など ${more.size - moreMiss.length}/${more.size}` : ""}${extra.length ? `\tずれ ${extra.length}` : ""}`);
 }
 // 画面の文字の辞書：EN にある文が、えらんだ言語の辞書にもあるか
-const dictOf = name => { const m = html.match(new RegExp("const " + name + " = (\\{[\\s\\S]*?\\n\\});")); return m ? eval("(" + m[1] + ")") : null; };
-const EN = dictOf("EN"), D = dictOf(LANG.toUpperCase());
+const DEFS = window.GOMI_LANG_DEFS, EN = DEFS.en.dict, D = DEFS[LANG] && DEFS[LANG].dict;
 const uiMiss = D ? Object.keys(EN).filter(k => D[k] == null) : null;
 // TR_FILES と、i18n/<言語>/ にあるファイルが合っているか
 const TRF = eval("(" + html.match(/const TR_FILES = (\{[^\n]*\});/)[1] + ")");

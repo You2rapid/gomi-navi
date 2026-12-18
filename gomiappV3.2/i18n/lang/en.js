@@ -1,0 +1,328 @@
+// 英語の訳（このアプリが作った訳。市の公式の訳ではない）
+// ・dict：画面の文字。左は index.html の日本語の文と同じにする（tools/check_tr.js で抜けを数える）
+// ・terms：区分の名前を切り分けて訳すためのことば（1か所でも辞書にないことばがあれば、訳は出さない）
+// ・そのほか：日付・曜日・時刻・収集の決まり（毎週月・木曜日 など）の書き方
+gomiLang({
+  code: "en",
+  tabs: {cal: "Calendar", search: "Items", guide: "Categories", rules: "Rules"},
+  wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  calWd: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+  md: (m, d, w) => `${m}/${d} (${w})`,
+  ym: (y, m) => `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${y}`,
+  dayTitle: (y, m, d, w, md) => `${md} ${y}`,
+  time: (h, mi) => `${(h + 11) % 12 + 1}:${String(mi).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`,
+  nendo: y => `FY${y}`,
+  region: t => t + " area",
+  schedule: "Schedule {s}",
+  list: ", ", list2: "; ", paren: [" (", ")"],
+  qLatin: true,
+  rule(s){
+    if (!s) return s;
+    const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+    let r = s.normalize("NFKC")
+      .replace(/（日はカレンダーで確認）|\(日はカレンダーで確認\)/g, " (see the calendar for dates)").replace(/（カレンダーで確認）|\(カレンダーで確認\)/g, " (see the calendar)")
+      .replace(/月(\d+)[〜~](\d+)回/g, (m, a, b) => ` ${a}–${b} times a month `).replace(/月1回/g, " Once a month ").replace(/月(\d+)回/g, " $1 times a month ").replace(/年(\d+)回/g, " $1 times a year ")
+      .replace(/毎月(?=第)/g, "").replace(/毎週/g, "Every ").replace(/隔週/g, "Every other ")
+      .replace(/第(\d+(?:[・、]\d+)*)/g, (m, a) => a.split(/[・、]/).map(x => ord(+x)).join(" & ") + " ")
+      .replace(/([月火水木金土日](?:[・、][月火水木金土日])*)曜日?/g, m => m.replace(/曜日?$/, "").split(/[・、]/).map(c => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]["日月火水木金土".indexOf(c)]).join(" & "));
+    r = r.replace(/\s+/g, " ").trim();
+    return /[ぁ-んァ-ヶ一-龠々]/.test(r) ? s : r;
+  },
+  dict: {
+    "ごみ出しカレンダー": "Garbage Calendar",
+    "{0}・分別検索つき": "{0} · with sorting search",
+    "品目検索": "Item search", "分別区分": "Category", "出し方": "How to put out",
+    "表示テーマ切替": "Change theme",
+    "品目名（例：かさ、電池）": "Item name in Japanese (e.g. かさ, 電池)", "品目名で検索": "Search by item name", "入力を消す": "Clear",
+    "カメラで調べる": "Search by camera", "区分を左へスクロール": "Scroll categories left", "区分を右へスクロール": "Scroll categories right",
+    "カメラでの判定は Google の MobileNet と TensorFlow.js（Apache License 2.0）をスマホの中で動かしています。写真は外に送りません。":
+      "Camera recognition runs Google's MobileNet with TensorFlow.js (Apache License 2.0) on your phone. Photos are never sent anywhere.",
+    "「今いる場所から探す」は、政府統計の総合窓口（e-Stat）の国勢調査（令和2年）町丁・字等別境界データを加工して使っています。位置情報は外に送りません。":
+      "\"Find from my location\" uses processed 2020 Census boundary data from e-Stat (Portal Site of Official Statistics of Japan). Your location is never sent anywhere.",
+    "プライバシーポリシー": "Privacy policy (Japanese)",
+    "（区分・品目・出し方は市の資料の日本語のままです）":
+      "Category names, item names and rules are shown in Japanese, as published by each city. English will be added where the city provides an official translation.",
+    // 品目検索
+    "市で収集しない": "Not collected", "参照": "See", "新規掲載": "New", "区分変更": "Changed", "次 {0}": "Next {0}",
+    "「{0}」の「{1}」の検索結果：{2}件": "Results for \"{1}\" in \"{0}\": {2}",
+    "「{0}」の検索結果：{1}件": "Results for \"{0}\": {1}",
+    "「{0}」の中には見つかりませんでした": "Nothing found in \"{0}\"",
+    "すべての区分で「{0}」を探す →": "Search \"{0}\" in all categories →",
+    "見つかりませんでした": "Not found",
+    "ひらがな・カタカナ・別の呼び方（例：「傘」→「かさ」）でも試してみてください。": "Item names are in Japanese. Try hiragana, katakana or another name (e.g. 傘 → かさ).",
+    "迷ったときは「分別区分」タブの説明や、{0}へ。": "If unsure, see the \"Categories\" tab or contact {0}.",
+    "備考に「{0}」を含む品目": "Items with \"{0}\" in the notes",
+    "「{0}」の品目一覧：{1}件（五十音順）": "Items in \"{0}\": {1} (Japanese order)",
+    "品目一覧：{0}件（五十音順）": "All items: {0} (Japanese order)",
+    "{0}行": "{0}", "該当する品目がありません": "No items", "すべて": "All",
+    // 品目の画面
+    "閉じる": "Close", "出し方：": "How to put out: ", "この品目の注意": "Notes for this item", "{0}の出し方": "How to put out: {0}",
+    "区分の説明をもっと見る": "More about this category",
+    "「収集日」タブで「{0}」をえらぶと、次に出せる日が表示されます。": "Choose \"{0}\" on the \"Calendar\" tab to see the next day you can put this out.",
+    "えらぶ →": "Choose →",
+    "「収集日」タブで地区をえらぶと、この品目を次に出せる日が表示されます。": "Choose your area on the \"Calendar\" tab to see the next day you can put this out.",
+    "地区をえらぶ →": "Choose area →",
+    "次に出せる日（{0}）": "Next collection ({0})", "今年度はもうありません": "No more this year", "{0}まで": "by {0}",
+    "カレンダーで見る →": "See calendar →", "今年度のカレンダーにはもう収集日がありません。": "No more collection days in this year's calendar.",
+    // 分別区分
+    "　／　冊子 {0}ページ": " / booklet p.{0}", "主なもの": "Examples", "この区分に出せないもの": "Not accepted in this category",
+    "この区分の品目を見る（{0}件） →": "See items in this category ({0}) →",
+    // 収集日
+    "{0}は{1}": "{0}: {1}", "きょう": "Today", "あした": "Tomorrow", "あと{0}日": "in {0} days",
+    "<b>{0}</b> は収集がありません": "No collection on <b>{0}</b>",
+    "<b>{0}</b> は {1} の振替日です": "<b>{0}</b> is a substitute day for {1}",
+    "<b>{0}</b> の年末年始の収集日は未定です（{1}）": "Collection on <b>{0}</b> (New Year holidays) is not decided yet ({1})",
+    "<b>{0}</b> の年末年始の収集日は、まだ市から発表されていません（市の広報・ホームページで確かめてください）":
+      "The city has not announced collection for <b>{0}</b> (New Year holidays) yet. Check the city's newsletter or website.",
+    "えらぶ": "Choose", "わからない（カレンダーに出さない）": "Not sure (don't show on calendar)",
+    "収集日データが読み込めませんでした。": "Could not load the collection data.",
+    "地区の追加・変更": "Add / change area", "表示する地区": "Area to show", "お知らせ（これから2週間）": "Notices (next 2 weeks)",
+    "受付は終了": "Too late for today", "{0}までに出す": "Put out by {0}", "あすの{0}まで": "by {0} tomorrow",
+    "振替": "Moved", "年末年始の収集日は未定です（{0}）": "New Year collection not decided yet ({0})", "市の発表待ち": "waiting for the city",
+    "収集はありません": "No collection", "つぎの収集日": "Next collection days",
+    "（年末年始は未定のため、その前の日は出ていません）": " (New Year days are not decided yet, so later days are not shown)",
+    "通知の設定": "Notification settings", "前の月": "Previous month", "次の月": "Next month", "今月": "This month",
+    "収集なし": "No collection", "未定": "TBD", "通知あり": "Reminder set",
+    "日付をタップすると、出せるごみの詳しい出し方が見られます。": "Tap a date to see how to put out each type of garbage. ",
+    "祝日などで収集日が移った日には「振替」と表示しています。": "Days moved because of holidays are marked \"Moved\". ",
+    "年末年始（{0}〜{1}）の収集日は、{2}「未定」と表示しています。": "Collection days for the New Year holidays ({0}–{1}) are shown as \"TBD\" ({2}).",
+    "。そのため": "", "市の発表を待っているので": "waiting for the city's announcement",
+    "このアプリには{0}（{1}年4月〜{2}年3月）の収集日が入っています。新しい年度のカレンダーが出たら更新してください。":
+      "This app has collection days for {0} (April {1} – March {2}). Please update when the new year's calendar is out.",
+    // 地区をえらぶ
+    "登録している地区": "Your areas",
+    "タップすると表示を切り替えます。自宅と実家など、{0}か所まで登録できます。": "Tap to switch. You can save up to {0} areas (for example, home and family).",
+    "表示中": "Showing", "{0}を削除": "Delete {0}", "もどる": "Back", "地区を追加する": "Add an area",
+    "お住まいの地区をえらんでください": "Choose your area",
+    "市や町名によって、ごみの収集日がちがいます。えらんだ地区はこのスマホに記憶されます。": "Collection days differ by city and town. Your choice is saved on this phone.",
+    "📍 今いる場所から探す": "📍 Find from my location",
+    "位置情報はこのスマホの中だけで使い、外には送りません。": "Your location is used only on this phone and never sent anywhere.",
+    "市町村": "City / town", "地域": "District", "地区": "Area", "都道府県": "Prefecture",
+    "市町村名で絞り込む（例：{0}）": "Filter by city name (e.g. {0})",
+    "地区名・町名で探す（例：{0}）": "Search area or town name in Japanese (e.g. {0})", "地区名で探す": "Search area name (in Japanese)",
+    " ほか{0}": " +{0} more", "（いくつかの地区にまたがる町です。お住まいの地区をえらんでください）": " (this town spans several areas — choose yours)",
+    "町名から（{0}）": "From town names ({0})",
+    "見つかりませんでした。漢字で入力するか、{0}探してください。": "Not found. Try typing in kanji, or pick {0}.",
+    "上の地域から": "from the districts above", "検索欄を空にして一覧から": "from the list (clear the search box)",
+    "データを読み込めませんでした。電波のよい所で、もう一度お試しください。": "Could not load the data. Please try again where the signal is good.",
+    // 今いる場所
+    "位置情報の利用が許可されていません。スマホの設定で、ブラウザ（Safari や Chrome）に位置情報の利用を許可してから、もう一度お試しください。":
+      "Location access is not allowed. Allow location for this app or your browser (Safari or Chrome) in your phone's settings, then try again.",
+    "このブラウザでは現在地を使えません。下の一覧からえらんでください。": "This browser can't use your location. Please choose from the list below.",
+    "地図のデータを読み込めませんでした。電波のよい所で、もう一度お試しください。": "Could not load the map data. Please try again where the signal is good.",
+    "現在地が分かりませんでした。屋外や窓の近くで、もう一度お試しください。": "Could not find your location. Try again outdoors or near a window.",
+    "現在地を調べています…": "Finding your location…",
+    "{0}の外にいるようです。このアプリで使えるのは{0}だけです。": "You seem to be outside {0}. This app only covers {0}. ",
+    "このアプリで使える市町村の外にいるようです。": "You seem to be outside the cities this app covers. ",
+    "下の一覧からえらんでください。": "Please choose from the list below.",
+    "📍 <b>{0}</b> の近くにいるようです": "📍 You seem to be near <b>{0}</b>",
+    "📍 <b>{0}</b> のあたりにいるようです": "📍 You seem to be around <b>{0}</b>",
+    "現在地の誤差が大きいので、ずれているかもしれません。": "Your location is not very accurate, so this may be off.",
+    "{0}と{1}の<b>境目の近く</b>です。市のごみカレンダーの地図で確かめてからえらんでください。":
+      "You are <b>near the border</b> of {0} and {1}. Check the map in the city's garbage calendar before choosing.",
+    "現在地は <b>{0}</b> のようです。合っていればタップしてください。": "You seem to be in <b>{0}</b>. Tap it if correct.",
+    "現在地": "Here", "当てはまる地区をタップしてください。": "Tap your area.",
+    "見つからないときは、下の一覧{0}から探してください。": "If it's not here, look in the list below{0}.",
+    "この辺りの地区は、下の一覧{0}から探してください。": "Look for areas around here in the list below{0}.",
+    "登録できるのは{0}か所までです。使わない地区を ✕ で削除してください。": "You can save up to {0} areas. Delete one you don't use with ✕.",
+    "「{0}」を登録から外しますか？": "Remove \"{0}\"?",
+    // 日にちの画面
+    "　祝日・休日": "  Holiday", "{0}までに決められた場所へ": "put out at your collection point by {0}",
+    "この区分の品目を見る →": "See items in this category →", "この日は収集がありません。": "No collection on this day.",
+    // 通知
+    "前の日の{0}": "{0} the day before", "当日の{0}": "{0} on the day",
+    "{0}は {1} の日です": "{0} is {1} day", "{0}までに出してください。": "Please put it out by {0}.", "あすの{0}までに出してください。": "Please put it out by {0} tomorrow.",
+    "{0}は {1} の日": "{0}: {1} day", "{0}は ごみの収集日": "{0}: garbage collection day", "{0}は ごみの収集日です": "{0} is garbage collection day", "ごみの収集日": "Garbage collection day", "あすの{0}までに出してください（{1}）": "Put it out by {0} tomorrow ({1})", "{0}までに出してください（{1}）": "Put it out by {0} ({1})",
+    "{0}までに決められた場所へ出してください。": "Put it out at your collection point by {0}.",
+    "ごみ出しカレンダー（非公式）で作りました。最新の情報は市のカレンダーやホームページで確かめてください。": "Made with Garbage Calendar (unofficial). Check the city's calendar or website for the latest information.",
+    "🔔 {0}に知らせます": "🔔 Reminder at {0}", "知らせるのをやめる": "Cancel reminder",
+    "知らせる時刻（{0}）を過ぎています。": "The reminder time ({0}) has passed.",
+    "🔔 この日を知らせる": "🔔 Remind me of this day", "{0}に、1回だけ": "Once, at {0}", "（スマホのカレンダーに入れます）": " (adds it to your phone's calendar)",
+    "時刻を変える →": "Change time →",
+    "通知が許可されていません。スマホの「設定」で、このアプリの通知を許可してください。": "Notifications are not allowed. Allow notifications for this app in your phone's Settings.",
+    "<b>ファイルを作りました。</b>出てきた画面で「追加」を押すと完了です（iPhone は「カレンダーに追加」、Android はカレンダーのアプリで開く）。":
+      "<b>File created.</b> Tap \"Add\" on the screen that appears (iPhone: \"Add to Calendar\"; Android: open it with your calendar app).",
+    "つぎ：{0}（{1}）": "Next: {0} ({1})", "ほか{0}件": " +{0} more",
+    "日にちを長押しすると、その日を{0}に知らせます": "Press and hold a date to get a reminder at {0}",
+    "やめる": "Cancel",
+    "まだありません。カレンダーの日にちを長押しして「🔔 この日を知らせる」を押してください。": "None yet. Press and hold a date on the calendar and tap \"🔔 Remind me of this day\".",
+    "カレンダーの日にちを長押し（タップでも）して「🔔 この日を知らせる」を押すと、その日だけ1回知らせます。":
+      "Press and hold (or tap) a date on the calendar and tap \"🔔 Remind me of this day\" to get one reminder for that day.",
+    "スマホのカレンダーに、通知つきで入れます。": " It is added to your phone's calendar with an alert.",
+    "知らせる時刻": "Reminder time", "前の日の夕方": "Evening before", "夜": "Night", "当日の朝": "Morning of",
+    "知らせる日": "Reminders", "アプリを開いたとき": "When you open the app",
+    "「あしたは○○の日です」をいちばん上に出す": "Show \"Tomorrow is … day\" at the top",
+    "ホーム画面のアイコンに数字の印を付ける": "Show a number badge on the home screen icon",
+    "きょう（出す時刻の前）か、あしたに出すごみの数を出します。印はアプリを開いたときに変わります。":
+      "Shows how many kinds of garbage go out today (before the deadline) or tomorrow. The badge updates when you open the app.",
+    "iPhone は、ホーム画面に追加したアプリで「通知を許可」すると使えます。": " On iPhone, it works after you allow notifications in the app added to your home screen.",
+    "通知が許可されていないので、印が出ません。iPhone の「設定」→「通知」で、このアプリの通知を許可してください。":
+      "Notifications are not allowed, so no badge is shown. Allow notifications for this app in iPhone Settings → Notifications.",
+    // カメラ
+    "可能性が高い": "Likely", "かもしれません": "Maybe", "もしかすると": "Possibly",
+    "ごみを1つだけ写すと、何のごみかをAIが見分けて、近い品目を出します。": "Take a photo of one item. AI guesses what it is and shows matching items.",
+    "明るい所で、全体が写るように撮ってください": "Take it in a bright place, showing the whole item",
+    "うしろは机や床など、ほかの物が写らない所がおすすめです": "A plain background such as a table or floor works best",
+    "写真はスマホの中だけで調べ、外には送りません": "Photos are checked only on this phone and never sent anywhere",
+    "📷 撮影する": "📷 Take photo", "🖼 写真から選ぶ": "🖼 Choose photo",
+    "はじめて使うときは、見分けるためのデータ（約15MB）を読み込みます。Wi-Fiでの利用がおすすめです。": "The first time, about 15 MB of recognition data is downloaded. Wi-Fi is recommended.",
+    "撮った写真": "Your photo", "見分けています…": "Recognizing…",
+    "見分けるためのデータを読み込んでいます…（はじめてのときは少し時間がかかります）": "Loading recognition data… (this takes a while the first time)",
+    "うまく読み込めませんでした。電波のよい所で、もう一度お試しください。": "Could not load. Please try again where the signal is good.",
+    "でうまくいきませんでした：": " failed: ",
+    "もう一度撮る": "Take again", "文字で検索する": "Search by text",
+    "うまく見分けられませんでした。": "Could not recognize it.",
+    "ごみを1つだけ、明るい所で大きめに撮ると見分けやすくなります。食品の容器などは「品目検索」で名前を入れて探してください。":
+      "Photograph one item, large and in good light. For food containers and similar items, search by name on the \"Items\" tab.",
+    "AIの見立て（それらしい順）": "AI guesses (most likely first)",
+    "素材（プラスチック・金属・紙など）や汚れ、マークは写真では分かりません。下の品目から当てはまるものを選んでください。":
+      "A photo can't show the material (plastic, metal, paper…), dirt or recycling marks. Pick the matching item below.",
+    "{0}の品目を見る": "See {0} items", "「{0}」で品目検索する →": "Search items for \"{0}\" →",
+    "{0}の品目一覧に「{1}」はありませんでした。<b>同じような品目</b>を出します（出し方は、それぞれの品目で確かめてください）。":
+      "\"{1}\" is not in the {0} item list. Here are <b>similar items</b> (check how to put out each one).",
+    "{0}の品目一覧には見つかりませんでした。「分別区分」タブで材質から確かめてください。": "Not found in the {0} item list. Check by material on the \"Categories\" tab.",
+    // はじめ・広告
+    "読み込んでいます…": "Loading…",
+    "データを読み込めませんでした。電波のよい所で、開き直してください。": "Could not load the data. Please reopen the app where the signal is good.",
+    "開き直す": "Reopen", "広告": "Ad",
+    "（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）":
+      "(Category and bag names are shown in Japanese, as on garbage bags and signs, with a translation by this app below. Instructions, item names and rules are translated by this app where available. None of these are official city translations.)",
+    "市の資料の日本語": "Original Japanese (city materials)"
+  },
+  terms: {
+    sep: {"・": ", ", "、": ", ", "，": ", ", "／": " / ", "/": " / ", "及び": " and ", " ": " ", "　": " "},
+    ng: [
+      [/^(?:大阪)?市(?:では|で|が|に)?.*(?:ない|ません|禁止)(?:もの|ごみ)?$/, "Not accepted by the city"],
+      [/^区(?:では|で|が)?.*(?:ない|ません)(?:もの|ごみ)?$/, "Not accepted by the ward"],
+      [/^町(?:では|で|が)?.*(?:ない|ません)(?:もの|ごみ)?$/, "Not accepted by the town"],
+      [/^(?:収集|集積所|ごみ収集所|ごみ収集場所|ステーション).*(?:ない|ません)(?:もの|ごみ)$/, "Not collected"]
+    ],
+    words: {
+      // 燃やすごみ
+      "燃やせるごみ": "Burnable waste", "燃えるごみ": "Burnable waste", "燃やすごみ": "Burnable waste", "可燃ごみ": "Burnable waste",
+      "もえるごみ": "Burnable waste", "もやすごみ": "Burnable waste", "燃せるごみ": "Burnable waste", "燃やす袋ごみ": "Burnable waste",
+      "家庭ごみ": "Household waste", "普通ごみ": "Regular waste", "焼却ごみ": "Burnable waste", "可燃": "burnable",
+      "燃やす": "Burnable", "燃やせる": "Burnable",
+      // 燃やさないごみ
+      "燃やせないごみ": "Non-burnable waste", "燃えないごみ": "Non-burnable waste", "燃やさないごみ": "Non-burnable waste",
+      "不燃ごみ": "Non-burnable waste", "もえないごみ": "Non-burnable waste", "燃せないごみ": "Non-burnable waste",
+      "不燃": "non-burnable", "燃やせない": "Non-burnable", "埋立ごみ": "Landfill waste", "生ごみ": "Food waste",
+      // 粗大ごみ
+      "粗大ごみ": "Oversized waste", "大型ごみ": "Oversized waste", "特別大型ごみ": "Extra-large waste",
+      "可燃粗大ごみ": "Burnable oversized waste", "可燃性粗大ごみ": "Burnable oversized waste", "不燃性粗大ごみ": "Non-burnable oversized waste",
+      "大型可燃ごみ": "Burnable oversized waste", "大型不燃ごみ": "Non-burnable oversized waste",
+      // 有害・危険
+      "有害ごみ": "Hazardous waste", "危険ごみ": "Dangerous waste", "危険・有害ごみ": "Dangerous and hazardous waste",
+      "危険有害ごみ": "Dangerous and hazardous waste", "有害危険ごみ": "Dangerous and hazardous waste", "危険・有害物": "Dangerous and hazardous items",
+      "水銀を含む製品": "Products containing mercury",
+      // 資源
+      "資源物": "Recyclables", "資源ごみ": "Recyclables", "資源": "Recyclables", "資源品": "Recyclables", "資源物各種": "Recyclables",
+      "有価物": "Recyclables",
+      // プラスチック
+      "プラスチック": "Plastics", "プラスチック類": "Plastics", "プラスチック資源": "Recyclable plastics", "資源プラスチック": "Recyclable plastics",
+      "プラスチック製容器包装": "Plastic containers and packaging", "プラスチック製容器包装類": "Plastic containers and packaging",
+      "容器包装プラスチック": "Plastic containers and packaging", "容器包装プラスチック類": "Plastic containers and packaging",
+      "プラ製容器包装": "Plastic containers and packaging", "プラマーク容器包装": "Plastic containers and packaging",
+      "容器・包装用プラスチック類": "Plastic containers and packaging",
+      "製品プラスチック": "Plastic products", "商品プラスチック": "Plastic products", "その他プラスチック": "Other plastics",
+      "その他プラスチック類": "Other plastics", "硬質プラスチック類": "Hard plastics", "リサイクルするプラスチック": "Recyclable plastics",
+      // びん・缶・ペットボトル
+      "ペットボトル": "PET bottles", "びん": "Glass bottles", "ビン": "Glass bottles", "びん類": "Glass bottles", "ビン類": "Glass bottles",
+      "あきびん": "Empty glass bottles", "空きびん": "Empty glass bottles", "空きビン": "Empty glass bottles", "ガラスびん": "glass bottles",
+      "缶": "Cans", "かん": "Cans", "カン": "Cans", "缶類": "Cans", "かん類": "Cans", "空き缶": "Empty cans", "空きカン": "Empty cans",
+      "びん缶": "Glass bottles, Cans", "びん・缶類": "Glass bottles, Cans", "びん・かん類": "Glass bottles, Cans",
+      "飲食用びん": "Food and drink glass bottles", "飲食用カン": "Food and drink cans",
+      "スプレー缶": "Spray cans", "スプレーかん": "Spray cans", "カセットボンベ": "Gas cartridges", "ガスボンベ": "Gas canisters",
+      "白色トレイ": "White food trays", "発泡トレイ": "Foam trays", "食品トレイ": "Food trays",
+      // 金属・ガラス・陶器
+      "金属": "Metal", "金属類": "Metals", "金物類": "Metal items", "小物金属": "Small metal items", "小さな金属類": "Small metal items",
+      "小型金属": "Small metal items", "小型金属類": "Small metal items", "なべ類": "Pots and pans",
+      "ガラス": "Glass", "ガラス類": "Glass", "陶器": "Ceramics", "陶磁器": "Ceramics", "ゴム類": "Rubber",
+      // 紙・布
+      "古紙": "Waste paper", "古紙類": "Waste paper", "紙類": "Paper", "紙": "Paper", "雑がみ": "Mixed paper", "雑紙": "Mixed paper",
+      "ミックスペーパー": "Mixed paper", "新聞": "Newspapers", "新聞紙": "Newspapers", "雑誌": "Magazines", "雑誌類": "Magazines",
+      "段ボール": "Cardboard", "ダンボール": "Cardboard", "紙パック": "Paper cartons", "飲料用紙パック": "Drink cartons", "本": "Books",
+      "チラシ": "Flyers", "折込広告": "Flyers", "紙製容器包装": "Paper containers and packaging", "紙製容器包装類": "Paper containers and packaging",
+      "古着": "Used clothes", "古布": "Used cloth", "古布類": "Used cloth", "衣類": "Clothes", "布類": "Cloth", "布": "Cloth", "服": "Clothes",
+      "衣服類": "Clothes", "古着古布": "Used clothes and cloth", "衣類布類": "Clothes and cloth", "古着類": "Used clothes",
+      // 家電・電池
+      "家電リサイクル": "Home appliance recycling", "家電リサイクル品": "Home appliance recycling items", "家電リサイクル対象品": "Home appliance recycling items",
+      "処理困難物": "Hard-to-process items", "処理困難ごみ": "Hard-to-process items",
+      "家電4品目": "4 major home appliances", "家電リサイクル法対象品": "Items under the Home Appliance Recycling Law",
+      "家電リサイクル法": "Home Appliance Recycling Law", "パソコン": "Computers", "パソコンリサイクル": "PC recycling",
+      "小型家電": "Small electronics", "使用済小型家電": "Used small electronics", "使用済み小型家電": "Used small electronics",
+      "小型家電製品": "Small electronics", "小型家電品": "Small electronics", "小型電気製品": "Small electronics",
+      "電池類": "Batteries", "乾電池": "Dry batteries", "使用済み乾電池": "Used dry batteries", "小型充電式電池類": "Small rechargeable batteries",
+      "小型充電式電池": "Small rechargeable batteries", "蛍光灯": "Fluorescent lamps", "蛍光管": "Fluorescent lamps", "蛍光灯など": "Fluorescent lamps, etc.",
+      "水銀体温計": "Mercury thermometers", "ライター": "Lighters",
+      // 草木・油
+      "剪定枝": "Pruned branches", "せん定枝": "Pruned branches", "植木剪定材": "Pruned branches", "草木類": "Grass and branches",
+      "枝木草葉類": "Grass, leaves and branches", "草・木類": "Grass and branches", "落ち葉": "Fallen leaves", "雑草": "Weeds",
+      "刈り草": "Cut grass", "木の枝": "Branches", "葉": "Leaves", "草": "Grass",
+      "廃食用油": "Used cooking oil", "使用済み食用油": "Used cooking oil", "使用済食用油": "Used cooking oil", "廃食油": "Used cooking oil",
+      // 出し方・場所（かっこの中によく出ることば）
+      "拠点回収": "Drop-off collection", "店頭回収": "In-store collection", "回収ボックス": "Collection box", "小型家電回収ボックス": "Small electronics collection box",
+      "集団回収": "Community collection", "資源集団回収": "Community collection", "集団資源回収": "Community collection",
+      "有料": "Fee required", "無料": "Free", "申込制": "Application required", "申し込み制": "Application required", "申し込み": "Application required",
+      "申込": "Application required", "予約": "Reservation required", "予約制": "Reservation required", "戸別収集": "Door-to-door collection",
+      "戸別有料収集": "Paid door-to-door collection", "持ち込み": "Bring it yourself", "自己搬入": "Bring it yourself",
+      "資源の日": "Recycling day", "一部の地域": "Some areas", "資源ステーション": "Recycling station", "リサイクルステーション": "Recycling station",
+      "A類": "Type A", "B類": "Type B", "AB共通": "Types A and B", "一般ごみ": "General waste",
+      "燃やせる（可燃）ごみ": "Burnable waste", "燃やせない（不燃）ごみ": "Non-burnable waste",
+      "金属・陶器・ガラスごみ": "Metal, ceramic and glass waste", "陶器・ガラス・金属ごみ": "Ceramic, glass and metal waste",
+      "可燃物": "Burnable items", "不燃物": "Non-burnable items", "有害物": "Hazardous items", "排出禁止物": "Prohibited items",
+      "電池": "Batteries", "充電式小型家電": "Rechargeable small electronics", "毛布": "Blankets", "落葉": "Fallen leaves",
+      "植木ごみ": "Garden waste", "蛍光管類": "Fluorescent lamps", "その他の紙": "Other paper", "プラスチックごみ": "Plastic waste",
+      "プラスチック容器": "Plastic containers", "トレー類": "Trays", "トレー": "Trays", "テープ類": "Tapes", "空き缶類": "Empty cans",
+      "空カン": "Empty cans", "空ビン": "Empty glass bottles", "筒型乾電池": "Cylindrical dry batteries", "イベント回収": "Event collection",
+      // 2026-12-16 足したことば（カレンダーの長い名前・区分の名前で抜けていたもの）
+      "その他のプラスチックなどのごみ": "Other plastics and similar waste", "金属資源もこの日": "metal recyclables on this day too",
+      "プラ": "Plastics", "ペット": "PET bottles", "プラマークの日": "Plastic-mark day", "も": " too", "の日": " day",
+      "小物金属・粗大ごみ（粗大ごみは申し込み）": "Small metal items, Oversized waste (oversized waste: application required)",
+      "金物": "Metal items", "燃やすしかないごみ": "Waste that can only be burned", "埋立てるしかないごみ": "Waste that can only be landfilled",
+      "資源再生物": "Recyclables", "プラクル": "Purakuru", "破砕できないごみ": "Waste that cannot be crushed", "集積所収集": "Collected at collection points",
+      "容器包装プラ": "Plastic containers and packaging", "プラ容器包装": "Plastic containers and packaging", "ペーパーリサイクル": "Paper recycling",
+      "無価物": "Non-saleable recyclables", "雑ごみ": "Mixed waste", "ダストシュートに入らないもの": "Items that don't fit in the garbage chute",
+      "金属製の生活用品": "Metal household items", "粗大ごみ等": "Oversized waste, etc.", "戸別収集日": "Door-to-door collection day",
+      "申し込みが必要": "Application required", "戸別収集の受付締切日": "Door-to-door collection application deadline",
+      "月・水・金の燃やせるごみ": "Burnable waste (Mon, Wed, Fri)", "月1回収集の燃やせるごみ": "Burnable waste (once a month)",
+      "可燃系資源": "Burnable recyclables", "その他プラ": "Other plastics", "全品目": "All items", "粗大ごみ以外": "except oversized waste",
+      "金属類及び破砕ごみ": "Metals and waste to be crushed", "戸別有料収集日": "Paid door-to-door collection day",
+      "粗大ごみ申込締切日": "Oversized waste application deadline", "プラスチック袋": "Plastic bags", "アルミ": "Aluminum", "スチール": "Steel",
+      "透明": "Clear", "茶色": "Brown", "固形燃料化できるごみ": "Waste for solid fuel", "固形燃料化できないごみ": "Waste not for solid fuel",
+      "固形燃料化できる粗大ごみ": "Oversized waste for solid fuel", "固形燃料化できない粗大ごみ": "Oversized waste not for solid fuel",
+      "布製": "cloth", "ふとん": "Futons", "革製品": "Leather goods", "靴": "Shoes", "透明びん": "Clear glass bottles", "茶色びん": "Brown glass bottles",
+      "その他びん": "Other glass bottles", "毛布類": "Blankets", "広告": "Flyers", "申し込んで収集する粗大ごみ": "Oversized waste (by application)",
+      "空びん": "Empty glass bottles", "空かん": "Empty cans", "空缶": "Empty cans", "発泡スチロール": "Styrofoam", "プラマーク類": "Plastic-mark items",
+      "プラマークごみ": "Plastic-mark waste", "ガラスの日": "Glass day", "リサイクル衣類": "Recyclable clothes", "食廃油": "Used cooking oil",
+      "粗大ごみ等の休日直接搬入": "Oversized waste: holiday drop-off", "リサイクルビン": "Recyclable glass bottles", "灰類": "Ash",
+      "小型家電リサイクル": "Small electronics recycling", "ガレキ": "Rubble", "事前申込制": "Advance application required",
+      "朝10時まで": "by 10:00 AM",
+      "ごみステーションに出さないもの": "Do not put out at collection points", "集積所に出さないもの": "Do not put out at collection points",
+      "協力店": "Cooperating stores", "回収協力店": "Cooperating stores", "リサイクル制度等で回収するごみ": "Collected through recycling programs",
+      "資源品と同じ日": "same day as recyclables", "クリーンセンターへの持ち込みのみ": "Bring to the Clean Center only",
+      "区の回収ボックス": "Ward collection boxes", "7品目": "7 items", "区の施設": "Ward facilities", "お店": "Stores",
+      "区施設等の回収ボックス": "Collection boxes at ward facilities", "別に出すもの": "Put out separately", "市に問い合わせるもの": "Ask the city",
+      "町内会": "Neighborhood associations", "自治会": "Residents' associations", "販売店などに相談するもの": "Consult the store",
+      "エアコン": "Air conditioners", "テレビ": "TVs", "冷蔵庫": "Refrigerators", "冷凍庫": "Freezers", "洗濯機": "Washing machines", "衣類乾燥機": "Clothes dryers",
+      "回収箱・販売店などへ": "To collection boxes, stores, etc.", "回収協力店などへ": "To cooperating stores, etc.",
+      "リサイクル協力店・メーカーなどへ": "To cooperating recycling stores, manufacturers, etc.", "大型商品プラスチック": "Large plastic products",
+      "指定8品目": "8 designated items", "特定大型ごみ": "Special oversized waste", "特定粗大ごみ": "Special oversized waste",
+      "収集場所に出せない": "cannot be put out at collection points", "落葉・雑草を含む": "including fallen leaves and weeds",
+      "古紙回収へ": "to paper collection", "海外リユース": "Overseas reuse", "臨時ごみ": "Extra waste", "拠点収集": "Drop-off collection",
+      "リサイクル回収": "recycling collection", "小型家電・パソコンのリサイクル回収": "Small electronics and computer recycling collection",
+      "リチウムイオン電池等の回収": "Lithium-ion battery collection", "特定家庭用機器": "Specified home appliances",
+      "家電リサイクル法の対象品": "Items under the Home Appliance Recycling Law", "市の施設に直接持ち込むもの": "Bring directly to city facilities",
+      "使用済み小型家電の拠点回収": "Used small electronics drop-off", "届出制": "Notification required", "家電6品目": "6 home appliances",
+      "全品目の収集日": "Collection day for all items", "メーカー引渡": "Return to the manufacturer", "3色": "3 colors", "その他のごみ": "Other waste",
+      "リサイクル家電": "Home appliance recycling", "環境衛生センターへ持ち込み": "Bring to the Environmental Sanitation Center",
+      "家庭用パソコン": "Home computers", "牛乳パック": "Milk cartons", "定期収集なし": "no regular collection", "分けてから出す": "Sort before putting out",
+      "回収窓口があるもの": "Items with collection counters", "町では収集しない": "not collected by the town", "月1回": "once a month",
+      "水銀を含むごみ": "Waste containing mercury", "家電品": "Home appliances", "発火器具": "Fire-starting tools", "ライター類": "Lighters",
+      "店舗などの回収ボックス": "Store collection boxes, etc.", "市で収集しないもの・排出禁止物": "Not accepted by the city, Prohibited items",
+      "別の欄を参照": "See another category", "粗大ごみ等の戸別収集日": "Door-to-door collection day for oversized waste, etc.",
+      "プラ類": "Plastics", "その他プラスチック製容器包装": "Other plastic containers and packaging",
+      "など": "etc.", "等": "etc.", "その他": "Other", "モデル地区": "Model district"
+    }
+  }
+});

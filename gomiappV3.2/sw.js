@@ -7,7 +7,7 @@
 // 3.2 は画面だけの版。データ（data/・geo/・ai/）は ../gomiappV3.1/ から読む。
 // もう公開していない前の版（初版 gomi-v1・v2 の gomi2-・v3 の gomi3-）のキャッシュは消す。
 const PREFIX = "gomiapp32-";
-const VERSION = PREFIX + "v10";
+const VERSION = PREFIX + "v11";
 const OLD = ["gomi-v1", "gomi2-", "gomi3-"];
 const FILES = [
   "./",
@@ -16,7 +16,18 @@ const FILES = [
   "../gomiappV3.1/data/municipalities.js",
   "../gomiappV3.1/data/holidays.js",
   "../gomiappV3.1/data/ads.js",
-  "./i18n/terms.js",
+  "./i18n/langs.js",
+  "./i18n/lang/ej.js",
+  "./i18n/lang/en.js",
+  "./i18n/lang/zh.js",
+  "./i18n/lang/zt.js",
+  "./i18n/lang/ko.js",
+  "./i18n/lang/vi.js",
+  "./i18n/lang/pt.js",
+  "./i18n/lang/es.js",
+  "./i18n/lang/tl.js",
+  "./i18n/lang/ne.js",
+  "./i18n/lang/id.js",
   "./privacy.html",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
