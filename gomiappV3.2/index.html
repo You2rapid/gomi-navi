@@ -520,17 +520,27 @@ const HL = LANG_INFO.hl || LANG;
 // 地区・市の名前にローマ字を付ける言語（中国語は漢字のままで読めるので付けない）
 const LATIN = !!LANG_INFO.roma;
 // 市ごとの訳のファイルがある言語と市（ないファイルは読みに行かない）。i18n/<言語>/<自治体コード>.js を足したら、ここにも足す
-const TR_FILES = {en: ["35215", "35207", "35210"], zh: ["35215", "35207", "35210"], vi: ["35215"]};
+const TR_FILES = {en: ["35215", "35207", "35210", "26206"], zh: ["35215", "35207", "35210"], vi: ["35215"]};
 function tr(s, ...a){
   const D = L.dict, r = D && D[s] != null ? D[s] : s;
   return a.length ? r.replace(/\{(\d+)\}/g, (m, i) => a[i] == null ? "" : String(a[i])) : r;
 }
 // 収集の決まり（「毎週月・木曜日」「第1・3水曜日」など）を、えらんだ言語にする（日本語のときはそのまま）
-const ruleText = s => s && L.rule ? L.rule(s) : s;
+// 「第2・第4水曜日」のように「第」がくり返す書き方は、「第2・4水曜日」にそろえてから訳す
+const ruleText = s => {
+  if (!s || !L.rule) return s;
+  let t = s;
+  while (/第\d+(?:・\d+)*・第\d/.test(t)) t = t.replace(/(第\d+(?:・\d+)*)・第(\d)/, "$1・$2");
+  return L.rule(t);
+};
 // 日本語以外のときだけ、区分・品目は市の資料の日本語のままと書く
-const langNote = () => !JA ? `<p class="small lang-note">${tr("（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）")}</p>` : "";
+// 市の訳のファイルに "__note" があれば（市の公式の外国語版を使った市など）、そちらを出す
+const langNote = () => !JA ? `<p class="small lang-note">${howTr("__note") ? esc(howTr("__note")) : tr("（区分と袋の名前は、ごみ袋や看板と同じ日本語で出し、下にこのアプリの訳を付けています。出し方・品目・ルールは、訳のある市だけこのアプリの訳を出しています。どれも市の公式の訳ではありません）")}</p>` : "";
 // 区分の名前の訳（i18n/lang/<言語>.js の terms のことばで、ことばに切り分けて訳す。訳せないことばがあれば "" ）
 function catTr(name, lang){
+  // 市の訳のファイルに区分の名前があれば（市の公式の外国語版の名前など）、アプリの訳より先に使う
+  const cm = typeof CITY_ID === "string" && ((window.GOMI_TR || {})[lang] || {})[CITY_ID];
+  if (cm && name && cm[name]) return cm[name];
   const T = window.GOMI_TERMS, d = T && T[lang];
   if (!d || !name) return "";
   const sep = T.sep[lang] || {}, ng = T.ng[lang] || [];
@@ -596,7 +606,10 @@ function kanaRoma(y){
   return out.replace(/(^|[\s(（・])([a-z])/g, (m, a, b) => a + b.toUpperCase());
 }
 // 覚えている地区には読みがないことがあるので、市の地区の一覧から読みをさがす
-const areaRo = a => {
+// 市の訳のファイルに地区の名前があれば（市の公式の外国語版の名前など）、ローマ字より先にそちらを出す
+const areaRo = (a, code = a && a.c) => {
+  const t = a && code && howTr(a.n, code);
+  if (t) return t;
   if (!LATIN || !a) return "";
   const y = a.y || ((CITIES[a.c] && CITIES[a.c].cal.areas.find(x => x.n === a.n && x.s === a.s)) || {}).y;
   return y ? kanaRoma(y) : "";
@@ -1432,7 +1445,7 @@ function renderAreaList(){
   const list = cy.cal.areas.map((a, i) => ({...a, i})).filter(a => qn
     ? normChar(a.n).includes(qn) || normChar(a.y || "").includes(qn) || normChar(a.d || "").includes(qn)
     : !cy.regions.length || a.r === calState.region);
-  let html = list.map(a => `<li><button data-area="${a.i}"><span class="nm2">${esc(a.n)}${areaRo(a) ? `<span class="desc" lang="${HL}">${esc(areaRo(a))}</span>` : ""}${a.d ? `<span class="desc">${esc(a.d)}</span>` : ""}</span>${reg(a)}${sched(a)}</button></li>`).join("");
+  let html = list.map(a => `<li><button data-area="${a.i}"><span class="nm2">${esc(a.n)}${areaRo(a, calState.city) ? `<span class="desc" lang="${HL}">${esc(areaRo(a, calState.city))}</span>` : ""}${a.d ? `<span class="desc">${esc(a.d)}</span>` : ""}</span>${reg(a)}${sched(a)}</button></li>`).join("");
   // 町名から：「新天町 → 新川」のように、その町の地区を出す（2つ以上のときは、どちらかをえらぶ）
   // 地区ごとに1行にまとめる（中央町一丁目・二丁目…が同じ地区なら1行）
   if (qn && cy.towns.length){
@@ -1589,7 +1602,7 @@ function geoBoxHtml(){
   const cy = CITIES[g.city], areas = cy.cal.areas;
   const head = `<p class="geo-hd">${tr(g.near ? "📍 <b>{0}</b> の近くにいるようです" : "📍 <b>{0}</b> のあたりにいるようです", esc(cy.name) + " " + esc(g.name))}</p>
     ${g.rough ? `<p class="small">${tr("現在地の誤差が大きいので、ずれているかもしれません。")}</p>` : ""}`;
-  const row = (i, mark) => `<li><button data-area="${i}"><span class="nm2">${mark ? `<span class="city-badge geo-mark">${mark}</span>` : ""}${esc(areas[i].n)}${areaRo(areas[i]) ? `<span class="desc" lang="${HL}">${esc(areaRo(areas[i]))}</span>` : ""}${areas[i].d ? `<span class="desc">${esc(areas[i].d)}</span>` : ""}</span>${(cy.schedLabel(areas[i].s) || areas[i].n) !== areas[i].n ? `<span class="s">${esc(cy.schedLabel(areas[i].s))}</span>` : ""}</button></li>`;
+  const row = (i, mark) => `<li><button data-area="${i}"><span class="nm2">${mark ? `<span class="city-badge geo-mark">${mark}</span>` : ""}${esc(areas[i].n)}${areaRo(areas[i], g.city) ? `<span class="desc" lang="${HL}">${esc(areaRo(areas[i], g.city))}</span>` : ""}${areas[i].d ? `<span class="desc">${esc(areas[i].d)}</span>` : ""}</span>${(cy.schedLabel(areas[i].s) || areas[i].n) !== areas[i].n ? `<span class="s">${esc(cy.schedLabel(areas[i].s))}</span>` : ""}</button></li>`;
   if (g.sides){
     const order = areas.map((a, i) => i).sort((a, b) => (areas[b].s === g.side) - (areas[a].s === g.side));
     return `<div class="geo-res">${head}

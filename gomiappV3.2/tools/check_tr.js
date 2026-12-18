@@ -51,6 +51,9 @@ const cities = [];
       // 品目（items.js）も読む（品目の名前・注意の訳を数えるため）
       const ip = path.join(d, "items.js");
       if (fs.existsSync(ip)){ global.gomiData = (code, kind, it) => { cities[cities.length - 1].items = it; }; eval(fs.readFileSync(ip, "utf8")); }
+      // 地区の名前（calendar.js の areas）も、訳のファイルにあってよい（地区の名前の訳）
+      const cp = path.join(d, "calendar.js");
+      if (fs.existsSync(cp)){ global.gomiData = (code, kind, c) => { cities[cities.length - 1].areas = ((c && c.areas) || []).map(a => a.n).filter(Boolean); }; eval(fs.readFileSync(cp, "utf8")); }
     }
   }
 })(DATA);
@@ -59,7 +62,7 @@ const only = process.argv[2];
 let catAll = 0, catMiss = 0, lines = 0, done = 0, withTr = 0;
 const rows = [];
 let itemAll = 0, itemDone = 0;
-for (const {code, x, items} of cities.sort((a, b) => a.code.localeCompare(b.code))){
+for (const {code, x, items, areas} of cities.sort((a, b) => a.code.localeCompare(b.code))){
   const names = new Set(Object.values(x.long || {}).concat(Object.values(x.cats).map(c => c.name)));
   const nm = INFO.ja ? [] : [...names].filter(n => !catTr(n, LANG));   // やさしい日本語は区分の名前を訳さない
   catMiss += nm.length; catAll += names.size;
@@ -77,7 +80,9 @@ for (const {code, x, items} of cities.sort((a, b) => a.code.localeCompare(b.code
   if (fs.existsSync(f)){ eval(fs.readFileSync(f, "utf8")); withTr++; }
   const m = (TR[LANG] || {})[code] || {};
   const has = Object.keys(m).length > 0;
-  const miss = [...texts].filter(t => !m[t]), extra = Object.keys(m).filter(k => !texts.has(k) && !more.has(k));
+  // 区分の名前（市の公式の名前を使うとき）・地区の名前・"__note"（訳についてのおことわり）は、あってよい
+  const okKey = k => names.has(k) || (areas || []).includes(k) || k === "__note";
+  const miss = [...texts].filter(t => !m[t]), extra = Object.keys(m).filter(k => !texts.has(k) && !more.has(k) && !okKey(k));
   const moreMiss = has ? [...more].filter(t => !m[t]) : [];
   if (has){ itemAll += more.size; itemDone += more.size - moreMiss.length; }
   lines += texts.size; done += texts.size - miss.length;
