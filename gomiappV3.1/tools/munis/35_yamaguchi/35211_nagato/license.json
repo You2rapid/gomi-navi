@@ -102,5 +102,36 @@
   "オープンデータを使っている": [
     "品目",
     "区分の説明と出し方"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.nagato.yamaguchi.jp/soshiki/8/66178.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.nagato.yamaguchi.jp/uploaded/attachment/30851.pdf",
+        "種類": "分け方",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.nagato.yamaguchi.jp/uploaded/attachment/30849.pdf",
+        "種類": "分け方",
+        "年": "2019年1月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.nagato.yamaguchi.jp/uploaded/attachment/30850.pdf",
+        "種類": "分け方",
+        "年": "2017年7月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "ごみ収集カレンダーのページにある「家庭ごみの分け方・出し方」の外国語版。PDF は 元データ/35_山口県/35211_長門市/外国語/ に保存"
+  }
 }

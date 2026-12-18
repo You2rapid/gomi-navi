@@ -67,5 +67,33 @@
   "やること": [
     "収集日・品目・出し方をストア版で使ってよいか、清掃事務所・広報コミュニケーション課に許可をもらう（問い合わせ文：元データ/13_東京都/13113_渋谷区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.shibuya.tokyo.jp/kurashi/gomi/kateigomi/gomi_panf.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://files.city.shibuya.tokyo.jp/assets/12995aba8b194961be709ba879857f70/bfda2f5d763343b5a0b454087299d57f/2024wakedashiEnglish.pdf",
+        "年": "2024年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://files.city.shibuya.tokyo.jp/assets/12995aba8b194961be709ba879857f70/04a455829bd643e4a1716114495b2615/2024wakedashiChina.pdf",
+        "年": "2024年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://files.city.shibuya.tokyo.jp/assets/12995aba8b194961be709ba879857f70/3d2b82808b524504a66c30b6c7288aa2/2024wakedashikorea.pdf",
+        "年": "2024年3月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「資源とごみの正しい分け方・出し方パンフレット」のページ。PDF は 元データ/13_東京都/13113_渋谷区/外国語/ に保存"
+  }
 }

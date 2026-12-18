@@ -77,5 +77,40 @@
     "収集日・自治会名・品目・区分の説明と出し方をストア版で使ってよいか、生活環境課に聞く（問い合わせ文：元データ/26_京都府/26202_舞鶴市/問い合わせ文.md）",
     "可燃ごみの収集日を自治会ごとに教えてもらえるか（アプリに入れてよいか）もいっしょに聞く"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.maizuru.kyoto.jp/kurashi/0000007414.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.maizuru.kyoto.jp/kurashi/cmsfiles/contents/0000007/7414/eigo.pdf",
+        "年": "2025年6月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.maizuru.kyoto.jp/kurashi/cmsfiles/contents/0000007/7414/betonamu.pdf",
+        "年": "2025年6月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.maizuru.kyoto.jp/kurashi/cmsfiles/contents/0000007/7414/tyuugoku.pdf",
+        "年": "2025年6月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.maizuru.kyoto.jp/kurashi/cmsfiles/contents/0000007/7414/kankoku.pdf",
+        "年": "2025年6月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「舞鶴市のごみ分別について（ごみ分別ルールブック・外国語版ごみ分別ルール）」のページ。PDF は 元データ/26_京都府/26202_舞鶴市/外国語/ に保存"
+  }
 }

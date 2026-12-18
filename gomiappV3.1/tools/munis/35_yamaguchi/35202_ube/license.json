@@ -117,5 +117,67 @@
   ],
   "オープンデータを使っている": [
     "品目"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.ube.yamaguchi.jp/kurashi/gomi/dashikata/1002007.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/002/007/eigo1.pdf",
+        "種類": "ポスター・カレンダー",
+        "年": "2025年10月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/001/979/eigo.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/002/007/tu.pdf",
+        "種類": "ポスター・カレンダー",
+        "年": "2025年10月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/001/979/cyugoku.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/002/007/be.pdf",
+        "種類": "ポスター・カレンダー",
+        "年": "2025年10月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/001/979/betonamu.pdf"
+        ]
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語",
+        "URL": "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/002/007/gomi.tagarogu.pdf",
+        "種類": "ポスター・カレンダー",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/001/979/tagarogu.pdf"
+        ]
+      },
+      {
+        "言語": "id",
+        "名前": "インドネシア語",
+        "URL": "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/002/007/inndo.pdf",
+        "種類": "ポスター・カレンダー",
+        "年": "2025年10月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.ube.yamaguchi.jp/_res/projects/default_project/_page_/001/001/979/inndonesia.pdf"
+        ]
+      }
+    ],
+    "メモ": "「ごみ・資源物の出し方ポスター」の外国語版。ほかに「全地区分家庭ごみ収集日程表」の外国語版（ごみ収集日カレンダーのページ https://www.city.ube.yamaguchi.jp/kurashi/gomi/dashikata/1001977/1014196/1001979/index.html、令和8年度外国語版の zip もある）。PDF は 元データ/35_山口県/35202_宇部市/外国語/ に保存"
+  }
 }

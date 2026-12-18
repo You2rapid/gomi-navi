@@ -70,5 +70,29 @@
   "やること": [
     "曜日表・品目別一覧表・区分の説明と出し方をストア版で使ってよいか、環境部清掃課に許可をもらう（問い合わせ文：元データ/13_東京都/13123_江戸川区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.edogawa.tokyo.jp/kurashi/gomi_recycle/kategomi/bunbetsu/shigengomi/pamphlet/index.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.edogawa.tokyo.jp/documents/6073/bumbetsupamphlet-e.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.edogawa.tokyo.jp/e025/kurashi/gomi_recycle/kategomi/bunbetsu/shigengomi/pamphlet/english.html"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.edogawa.tokyo.jp/e025/kurashi/gomi_recycle/kategomi/bunbetsu/shigengomi/pamphlet/china.html",
+        "年": "",
+        "形": "ページ"
+      }
+    ],
+    "メモ": "「資源とごみの分け方・出し方」の英語版（項目ごとのPDFもある）・中国語版。ほかに「資源とごみの出し方基本ルール」（英語・中国語・韓国語）。PDF は 元データ/13_東京都/13123_江戸川区/外国語/ に保存"
+  }
 }

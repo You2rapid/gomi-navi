@@ -71,5 +71,27 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、町に許可をもらう（問い合わせ文：元データ/14_神奈川県/14301_葉山町/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.town.hayama.lg.jp/soshiki/kankyou/1/1/2/1265.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.town.hayama.lg.jp/material/files/group/11/R8isshiki-e.pdf",
+        "種類": "カレンダー",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.hayama.lg.jp/material/files/group/11/R8-isshikidai2.pdf",
+          "https://www.town.hayama.lg.jp/material/files/group/11/Isshikidai2-E.pdf",
+          "https://www.town.hayama.lg.jp/material/files/group/11/R8-nagae.pdf",
+          "https://www.town.hayama.lg.jp/material/files/group/11/R8-horiuchi.pdf",
+          "https://www.town.hayama.lg.jp/material/files/group/11/R8-kikobakamisimo.pdf"
+        ]
+      }
+    ],
+    "メモ": "収集日カレンダーの英語版（地区ごと、令和8年度）。ほかにプラスチックなどの分け方の英語のちらしがある。PDF は 元データ/14_神奈川県/14301_葉山町/外国語/ に保存"
+  }
 }

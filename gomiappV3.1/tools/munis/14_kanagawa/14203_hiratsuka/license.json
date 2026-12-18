@@ -66,5 +66,166 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、収集業務課に許可をもらう（問い合わせ文：元データ/14_神奈川県/14203_平塚市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.hiratsuka.kanagawa.jp/kankyo/page-c_01152.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.hiratsuka.kanagawa.jp/common/200198300.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193517.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193527.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193541.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193549.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193557.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193586.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193687.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193698.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193715.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193726.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193749.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193757.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193765.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.hiratsuka.kanagawa.jp/common/200198301.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193518.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193529.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193542.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193550.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193558.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193587.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193690.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193699.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193717.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193727.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193750.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193758.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193766.pdf"
+        ]
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.hiratsuka.kanagawa.jp/common/200198307.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193520.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193532.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193544.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193552.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193560.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193595.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193692.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193706.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193719.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193730.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193752.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193760.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193768.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.hiratsuka.kanagawa.jp/common/200198309.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193522.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193534.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193546.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193554.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193562.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193597.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193695.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193708.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193721.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193734.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193754.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193762.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193770.pdf"
+        ]
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.hiratsuka.kanagawa.jp/common/200198311.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193523.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193536.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193547.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193555.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193563.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193598.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193696.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193709.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193722.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193735.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193755.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193763.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193771.pdf"
+        ]
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.hiratsuka.kanagawa.jp/common/200198313.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193519.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193531.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193543.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193551.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193559.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193588.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193691.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193704.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193718.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193728.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193751.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193759.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193767.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.hiratsuka.kanagawa.jp/common/200198314.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193521.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193533.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193545.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193553.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193561.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193596.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193693.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193707.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193720.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193732.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193753.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193761.pdf",
+          "https://www.city.hiratsuka.kanagawa.jp/common/200193769.pdf"
+        ]
+      }
+    ],
+    "メモ": "「家庭のごみ・資源の分け方・出し方」のページ。ほかに https://www.city.hiratsuka.kanagawa.jp/kankyo/page-c_01280.html。PDF は 元データ/14_神奈川県/14203_平塚市/外国語/ に保存"
+  }
 }

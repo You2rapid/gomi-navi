@@ -84,5 +84,47 @@
   ],
   "オープンデータを使っている": [
     "収集日（曜日）：堺市 町別・種類別ゴミ出し曜日（CC BY 4.0）"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.sakai.lg.jp/kurashi/gomi/gomi_recy/bunbetsu/shigen_gomi_pamph/gaikokugoban.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.sakai.lg.jp/foreign-language/english/visitors/living/dailylife/handbook/index.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.sakai.lg.jp/foreign-language/chinese/visitors/living/livinginsakai/handbook/index.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.sakai.lg.jp/foreign-language/korean/visitors/handbook/index.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.sakai.lg.jp/foreign-language/other_languages/spanish/spain/index.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.sakai.lg.jp/foreign-language/other_languages/portuguese/portuguese/index.html",
+        "年": "",
+        "形": "ページ"
+      }
+    ],
+    "メモ": "「ごみの出し方がわかる外国語のページ」。各言語の生活ハンドブックのページ（ごみの出し方をふくむ）へのリンク。PDF は 元データ/27_大阪府/27140_堺市/外国語/ に保存"
+  }
 }

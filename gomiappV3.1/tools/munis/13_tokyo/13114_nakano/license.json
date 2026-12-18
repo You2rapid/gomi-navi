@@ -84,5 +84,68 @@
   ],
   "オープンデータを使っている": [
     "品目：ごみ分別一覧（t131148d0000000139）"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/nakanoGomi_2026_en.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/shudannkaishu_2026_en.pdf",
+          "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/rev2_Nakanogomi_en.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/nakanoGomi_2026_cn.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/shudannkaishu_2026_cn.pdf",
+          "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/rev_Nakanogomi_cn.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/nakanoGomi_2026_kr.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/shudannkaishu_2026_kr.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/nakanoGomi_2026_vtn.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/shudannkaishu_2026_vtn.pdf"
+        ]
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/nakanoGomi_2026_nep.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ej",
+        "名前": "やさしい日本語",
+        "URL": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/dashikata/leaflet.files/yasashiinihonngo_2026.pdf.pdf",
+        "年": "2026年7月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「「資源とごみの分け方・出し方」冊子・リーフレット」のページ。PDF は 元データ/13_東京都/13114_中野区/外国語/ に保存"
+  }
 }

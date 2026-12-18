@@ -69,5 +69,54 @@
   "やること": [
     "収集曜日・カレンダー・品目の表・区分の説明をストア版で使ってよいか、ごみ減量対策課に許可をもらう（問い合わせ文：元データ/13_東京都/13115_杉並区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.suginami.tokyo.jp/s104/5928.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.suginami.tokyo.jp/documents/5928/r8gomisigenn.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.suginami.tokyo.jp/documents/5928/r8gomisigenn.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.suginami.tokyo.jp/documents/5928/r8gomisigenn.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.suginami.tokyo.jp/documents/5928/r8gomisigenn.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.suginami.tokyo.jp/documents/5928/r8gomisigenn.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      },
+      {
+        "言語": "tl",
+        "名前": "フィリピノ語",
+        "URL": "https://www.city.suginami.tokyo.jp/documents/5928/r8gomisigenn.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      }
+    ],
+    "メモ": "「ごみと資源の分け方・出し方 外国語版冊子」。日本語・英語・中国語・韓国語・ネパール語・ベトナム語・フィリピノ語を1つのPDFにまとめてある。PDF は 元データ/13_東京都/13115_杉並区/外国語/ に保存"
+  }
 }

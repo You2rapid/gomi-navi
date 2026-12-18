@@ -81,5 +81,102 @@
   "やること": [
     "収集日・品目・区分の説明をアプリ（無料版・ストア版）で使ってよいか、新宿清掃事務所に許可をもらう（問い合わせ文：元データ/13_東京都/13104_新宿区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.shinjuku.lg.jp/seikatsu/file09_02_00001.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000259255.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.shinjuku.lg.jp/content/000259263.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000270280.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000443824.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000259256.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.shinjuku.lg.jp/content/000259264.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000270281.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000443826.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000259257.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.shinjuku.lg.jp/content/000259265.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000270282.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000443825.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000270246.pdf",
+        "年": "",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.shinjuku.lg.jp/content/000443510.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000443827.pdf"
+        ]
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000270247.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.shinjuku.lg.jp/content/000443511.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000443828.pdf"
+        ]
+      },
+      {
+        "言語": "",
+        "名前": "ミャンマー語",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000270248.pdf",
+        "年": "",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.shinjuku.lg.jp/content/000443512.pdf",
+          "https://www.city.shinjuku.lg.jp/content/000443829.pdf"
+        ]
+      },
+      {
+        "言語": "",
+        "名前": "フランス語",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000270249.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000270250.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "タイ語",
+        "URL": "https://www.city.shinjuku.lg.jp/content/000270251.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「印刷物の紹介：新宿区」のページ。PDF は 元データ/13_東京都/13104_新宿区/外国語/ に保存"
+  }
 }

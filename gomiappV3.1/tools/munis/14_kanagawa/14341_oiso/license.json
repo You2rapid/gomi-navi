@@ -66,5 +66,19 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、町に許可をもらう（問い合わせ文：元データ/14_神奈川県/14341_大磯町/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.town.oiso.kanagawa.jp/soshiki/sangyokankoubu/kankyo/tanto/gomi/wake_dashi/1374808792465.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.town.oiso.kanagawa.jp/material/files/group/5/Garbage_collection_day_guide02.pdf",
+        "年": "2024年1月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「ごみと資源の分け方・出し方」のページ。PDF は 元データ/14_神奈川県/14341_大磯町/外国語/ に保存"
+  }
 }

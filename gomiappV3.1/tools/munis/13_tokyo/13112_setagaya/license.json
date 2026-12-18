@@ -92,5 +92,33 @@
   ],
   "オープンデータを使っている": [
     "品目"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.setagaya.lg.jp/02241/409.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.setagaya.lg.jp/documents/409/wakedashid-data-e.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.setagaya.lg.jp/documents/409/wakedashid-data-c.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.setagaya.lg.jp/documents/409/wakedashid-data-k.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「資源とごみの分け方・出し方（リーフレット）」のページ。PDF は 元データ/13_東京都/13112_世田谷区/外国語/ に保存"
+  }
 }

@@ -79,5 +79,33 @@
   ],
   "オープンデータを使っている": [
     "品目：ゴミの分別方法一覧（t131229d0000000014）"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.katsushika.lg.jp/kurashi/1000048/1001535/1001643.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.katsushika.lg.jp/_res/projects/default_project/_page_/001/001/643/202606gomitadaeigo.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.katsushika.lg.jp/_res/projects/default_project/_page_/001/001/643/202606gomitadachugokugo.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.katsushika.lg.jp/_res/projects/default_project/_page_/001/001/643/202606gomitadakankokugo.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      }
+    ],
+    "メモ": "「資源・ごみの正しい分け方・出し方」のページ。PDF は 元データ/13_東京都/13122_葛飾区/外国語/ に保存"
+  }
 }

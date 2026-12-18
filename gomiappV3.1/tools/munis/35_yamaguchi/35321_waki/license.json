@@ -70,5 +70,23 @@
     "収集日（カレンダーの PDF から作ったもの）と、分別早見表・出し方をアプリで使ってよいか（とくに商用）、住民サービス課に確かめる",
     "山口県オープンデータカタログの「ゴミの分別方法一覧」のリンク先を新しいページに直してもらえないか、町に伝える"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.town.waki.lg.jp/site/gomi-recycle/225.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.town.waki.lg.jp/uploaded/attachment/4774.pdf",
+        "種類": "分け方・カレンダー",
+        "年": "2025年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.waki.lg.jp/uploaded/attachment/5203.pdf"
+        ]
+      }
+    ],
+    "メモ": "英語の「garbage separation guidance」と「garbage collection calendar」（2026年4月〜）。PDF は 元データ/35_山口県/35321_和木町/外国語/ に保存"
+  }
 }

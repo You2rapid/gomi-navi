@@ -92,5 +92,44 @@
     "カレンダー該当地区対照表の「【持出禁止】」の意味と、町と地区の対応に使ってよいかを聞く",
     "収集日・品目のオープンデータを出してもらえないか、市に相談する"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.yamaguchi.lg.jp/site/gomisigen/130542.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.yamaguchi.lg.jp/uploaded/attachment/102544.pdf",
+        "種類": "ポスター",
+        "年": "2024年12月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.yamaguchi.lg.jp/uploaded/attachment/102545.pdf",
+        "種類": "ポスター",
+        "年": "2024年12月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.yamaguchi.lg.jp/uploaded/attachment/102546.pdf",
+        "種類": "ポスター",
+        "年": "2024年12月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.yamaguchi.lg.jp/uploaded/attachment/102548.pdf",
+        "種類": "ポスター",
+        "年": "2024年12月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「外国人向け分別ポスター（How to Separate Trash and Resources）」。PDF は 元データ/35_山口県/35203_山口市/外国語/ に保存"
+  }
 }

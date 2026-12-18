@@ -81,5 +81,61 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、資源循環推進課に許可をもらう（問い合わせ文：元データ/12_千葉県/12219_市原市/問い合わせ文.md）。分別辞典や収集日の表をオープンデータにする予定があるかも聞く"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.ichihara.lg.jp/gomi/kateigomi/1003286.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.ichihara.lg.jp/_res/projects/default_project/_page_/001/003/286/091c585d_ichihara_gomi_en_250617_fin.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.ichihara.lg.jp/_res/projects/default_project/_page_/001/003/286/c538f15c_ichihara_gomi_ko_250617_fin.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.ichihara.lg.jp/_res/projects/default_project/_page_/001/003/286/4544a9ef_ichihara_gomi_cn_250617_fin.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.ichihara.lg.jp/_res/projects/default_project/_page_/001/003/286/91178809_ichihara_gomi_tl_250617_fin.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.ichihara.lg.jp/_res/projects/default_project/_page_/001/003/286/249a8cfa_ichihara_gomi_vn_250617_fin.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.ichihara.lg.jp/_res/projects/default_project/_page_/001/003/286/d98ef862_ichihara_gomi_pt_250617_fin.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.ichihara.lg.jp/_res/projects/default_project/_page_/001/003/286/30593ad1_ichihara_gomi_es_250617_fin.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「家庭ごみの分け方・出し方」のページ。PDF は 元データ/12_千葉県/12219_市原市/外国語/ に保存"
+  }
 }

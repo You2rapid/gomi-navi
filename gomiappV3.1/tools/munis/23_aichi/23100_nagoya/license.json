@@ -87,5 +87,75 @@
     "ストア版に入れる前に、収集日・年末年始・品目・区分の説明と色を使ってよいか、環境局作業課に問い合わせる（問い合わせ文：元データ/23_愛知県/23100_名古屋市/問い合わせ文.md）",
     "品目のオープンデータ（50音順分別早見表）を今の分別検索に合わせて更新してもらえるか、あわせて聞く"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.nagoya.jp/kurashi/gomi/1012183/1012187/1042497.html",
+    "資料": [
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/r8_guide_chi.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/r8_guide_eng.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/r8_guide_kor.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/r8_guide_por.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/r8_guide_spa.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/r8_guide_nep.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/r8_guide_vie.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "ウルドゥー語",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/r8_guide_urd.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ej",
+        "名前": "やさしい日本語",
+        "URL": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/042/497/20260318_guide_easyjapanese.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「なごやのごみ減量・資源化ガイド」のページ。PDF は 元データ/23_愛知県/23100_名古屋市/外国語/ に保存"
+  }
 }

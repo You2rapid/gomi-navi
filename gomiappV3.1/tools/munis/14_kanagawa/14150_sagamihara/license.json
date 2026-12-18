@@ -66,5 +66,68 @@
   "やること": [
     "収集曜日・品目・区分の説明と出し方をストア版で使ってよいか、資源循環推進課に許可をもらう（問い合わせ文：元データ/14_神奈川県/14150_相模原市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語",
+        "URL": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      },
+      {
+        "言語": "",
+        "名前": "クメール語",
+        "URL": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      },
+      {
+        "言語": "",
+        "名前": "タイ語",
+        "URL": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/recycle/1026493/katei/1016362.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      }
+    ],
+    "メモ": "「外国語版 資源とごみの日程・出し方」。英語・中国語・韓国語・スペイン語・タガログ語・クメール語・タイ語・ベトナム語（言語は市のページの説明から。PDF は開いていない）。令和8年10月に分け方が変わった。PDF は 元データ/14_神奈川県/14150_相模原市/外国語/ に保存"
+  }
 }

@@ -66,5 +66,78 @@
   "やること": [
     "収集日・品目・区分の説明をストア版で使ってよいか、クリーン推進課に許可をもらう（問い合わせ文：元データ/12_千葉県/12216_習志野市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.narashino.lg.jp/kurashi/gomi/2026.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.narashino.lg.jp/material/files/group/35/eigosaltushiR8.pdf",
+        "年": "2026年1月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.narashino.lg.jp/material/files/group/35/eigoR8.pdf",
+          "https://www.city.narashino.lg.jp/material/files/group/35/3-1_plasticbottle_english.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.narashino.lg.jp/material/files/group/35/cyuugokugoR8.pdf",
+        "年": "2026年1月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.narashino.lg.jp/material/files/group/35/cyuugokuR8.pdf",
+          "https://www.city.narashino.lg.jp/material/files/group/35/3-2_plasticbottle_chinese.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.narashino.lg.jp/material/files/group/35/kankokugoR8.pdf",
+        "年": "2026年1月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.narashino.lg.jp/material/files/group/35/kankokuR8.pdf",
+          "https://www.city.narashino.lg.jp/material/files/group/35/3-3_plasticbottle_korean.pdf"
+        ]
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.narashino.lg.jp/material/files/group/35/subeinngobannR8.pdf",
+        "年": "2026年1月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.narashino.lg.jp/material/files/group/35/supesupe.pdf",
+          "https://www.city.narashino.lg.jp/material/files/group/35/3-4_plasticbottle_spanish.pdf"
+        ]
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.narashino.lg.jp/material/files/group/35/porutogarugobannR8.pdf",
+        "年": "2026年1月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.narashino.lg.jp/material/files/group/35/poruporu.pdf",
+          "https://www.city.narashino.lg.jp/material/files/group/35/3-5_plasticbottle_portuguese.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.narashino.lg.jp/material/files/group/35/betonamugobannR8.pdf",
+        "年": "2026年1月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.narashino.lg.jp/material/files/group/35/betonamugoR8.pdf",
+          "https://www.city.narashino.lg.jp/material/files/group/35/3-6_plasticbottle_vietnamese.pdf"
+        ]
+      }
+    ],
+    "メモ": "「【Garbage Disposal Rules】外国語版 家庭ごみの分け方・出し方2026」のページ。PDF は 元データ/12_千葉県/12216_習志野市/外国語/ に保存"
+  }
 }

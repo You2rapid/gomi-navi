@@ -71,5 +71,126 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、町に許可をもらう（問い合わせ文：元データ/14_神奈川県/14401_愛川町/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.town.aikawa.kanagawa.jp/soshiki/kankyou_keizai/kankyo/haikibutsu/info/gomi/tebiki.html",
+    "資料": [
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/guide2812_Spa.pdf",
+        "年": "2016年12月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_SP_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_SP_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_SP_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_SP_web.pdf"
+        ]
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/guide2812_Port.pdf",
+        "年": "2016年12月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_PT_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_PT_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_PT_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_PT_web.pdf"
+        ]
+      },
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/guide2812_E.pdf",
+        "年": "2016年12月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_EN_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_EN_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_EN_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_EN_web.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/guide2812_Ch.pdf",
+        "年": "2016年12月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_CS_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_CS_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_CS_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_CS_web.pdf"
+        ]
+      },
+      {
+        "言語": "",
+        "名前": "タイ語",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/guide2812_Thai.pdf",
+        "年": "2016年12月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_TH_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_TH_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_TH_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_TH_web.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/betonamubunbetsuguide.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_VN_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_VN_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_VN_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_VN_web.pdf"
+        ]
+      },
+      {
+        "言語": "",
+        "名前": "クメール語",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_KM_web.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_KM_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_KM_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_KM_web.pdf"
+        ]
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_TG_web.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_TG_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_TG_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_TG_web.pdf"
+        ]
+      },
+      {
+        "言語": "",
+        "名前": "シンハラ語",
+        "URL": "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_hanba_SI_web.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_kasu_SI_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_taka_SI_web.pdf",
+          "https://www.town.aikawa.kanagawa.jp/material/files/group/15/2026_naka2_SI_web.pdf"
+        ]
+      }
+    ],
+    "メモ": "「新分別の手引き」のページ。ほかに https://www.town.aikawa.kanagawa.jp/kurashi/gomi_kankyou/gomi/kateigomi/6895.html。PDF は 元データ/14_神奈川県/14401_愛川町/外国語/ に保存"
+  }
 }

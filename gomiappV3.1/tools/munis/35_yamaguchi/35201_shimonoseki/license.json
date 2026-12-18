@@ -97,5 +97,56 @@
   ],
   "オープンデータを使っている": [
     "品目"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.shimonoseki.lg.jp/site/gomi/134532.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.shimonoseki.lg.jp/uploaded/attachment/96143.pdf",
+        "種類": "ごみ出しガイド",
+        "年": "2026年3月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.shimonoseki.lg.jp/uploaded/attachment/96144.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.shimonoseki.lg.jp/uploaded/attachment/96139.pdf",
+        "種類": "ごみ出しガイド",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.shimonoseki.lg.jp/uploaded/attachment/96140.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.shimonoseki.lg.jp/uploaded/attachment/96141.pdf",
+        "種類": "ごみ出しガイド",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.shimonoseki.lg.jp/uploaded/attachment/96142.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.shimonoseki.lg.jp/uploaded/attachment/96145.pdf",
+        "種類": "ごみ出しガイド",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.shimonoseki.lg.jp/uploaded/attachment/96146.pdf"
+        ]
+      }
+    ],
+    "メモ": "「外国語版ごみ出しガイド」（2ページずつ）。PDF は 元データ/35_山口県/35201_下関市/外国語/ に保存"
+  }
 }

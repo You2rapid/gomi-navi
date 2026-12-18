@@ -66,5 +66,22 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、町に許可をもらう（問い合わせ文：元データ/14_神奈川県/14342_二宮町/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.town.ninomiya.kanagawa.jp/0000001450.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.town.ninomiya.kanagawa.jp/cmsfiles/contents/0000001/1450/guide_kobetu_english.pdf",
+        "年": "2015年8月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.town.ninomiya.kanagawa.jp/0000001450.html"
+        ]
+      }
+    ],
+    "メモ": "「英語版《English》ごみの分け方・出し方《How to be divided ＆ collected》」のページ。PDF は 元データ/14_神奈川県/14342_二宮町/外国語/ に保存"
+  }
 }

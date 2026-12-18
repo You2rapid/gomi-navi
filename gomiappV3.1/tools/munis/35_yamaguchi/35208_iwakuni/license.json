@@ -102,5 +102,28 @@
   ],
   "オープンデータを使っている": [
     "品目"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.iwakuni.lg.jp/soshiki/23/113972.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.iwakuni.lg.jp/uploaded/attachment/56795.pdf",
+        "種類": "分け方",
+        "年": "2024年12月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.iwakuni.lg.jp/uploaded/attachment/56796.pdf",
+        "種類": "分け方",
+        "年": "2024年12月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "ごみ収集カレンダーのページに「Iwakuni City Garbage Separate Guidance」（英語・中国語）。PDF は 元データ/35_山口県/35208_岩国市/外国語/ に保存"
+  }
 }

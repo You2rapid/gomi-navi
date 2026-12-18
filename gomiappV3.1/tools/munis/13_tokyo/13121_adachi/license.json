@@ -62,5 +62,42 @@
   "やること": [
     "収集曜日・カレンダー・品目の表・区分の説明をストア版で使ってよいか、足立清掃事務所に許可をもらう（問い合わせ文：元データ/13_東京都/13121_足立区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.adachi.tokyo.jp/seso/manual.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.adachi.tokyo.jp/documents/56163/20260501.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.adachi.tokyo.jp/documents/56163/1.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.adachi.tokyo.jp/documents/56163/20260502.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.adachi.tokyo.jp/documents/56163/2.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.adachi.tokyo.jp/documents/56163/20260502.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.adachi.tokyo.jp/documents/56163/3.pdf"
+        ]
+      }
+    ],
+    "メモ": "「【令和８年４月から】資源とごみの分け方・出し方」のページ（リーフレットは日本語・英語で1つ、中国語・韓国語で1つ。ほかに収集日のご案内）。PDF は 元データ/13_東京都/13121_足立区/外国語/ に保存"
+  }
 }

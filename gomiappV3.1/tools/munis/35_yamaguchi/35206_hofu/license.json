@@ -105,5 +105,44 @@
   ],
   "オープンデータを使っている": [
     "品目"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.hofu.yamaguchi.jp/soshiki/16/gaikokugoban.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.hofu.yamaguchi.jp/uploaded/attachment/145573.pdf",
+        "種類": "分け方",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.hofu.yamaguchi.jp/uploaded/attachment/145574.pdf",
+        "種類": "分け方",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語（ハングル）",
+        "URL": "https://www.city.hofu.yamaguchi.jp/uploaded/attachment/145575.pdf",
+        "種類": "分け方",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.hofu.yamaguchi.jp/uploaded/attachment/145576.pdf",
+        "種類": "分け方",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「防府市ごみの分け方・出し方」外国語版（日本語訳つき）。印刷物はクリーンセンター・市民課にある。PDF は 元データ/35_山口県/35206_防府市/外国語/ に保存"
+  }
 }

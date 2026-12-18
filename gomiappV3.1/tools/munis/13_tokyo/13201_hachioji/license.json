@@ -73,5 +73,75 @@
   "やること": [
     "収集カレンダー・町名一覧・分別辞典・区分の説明をストア版で使ってよいか、資源循環課に許可をもらう（問い合わせ文：元データ/13_東京都/13201_八王子市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026english.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026chinese.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026korean.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026tagalog.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026spanish.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026portugese.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026vietnam.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026nepali.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "id",
+        "名前": "インドネシア語",
+        "URL": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/kateigomi/dashikata/p002632_d/fil/2026indonesia.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「【9か国語】ごみ・資源物の出し方（収集カレンダー外国語補助冊子）」のページ。PDF は 元データ/13_東京都/13201_八王子市/外国語/ に保存"
+  }
 }

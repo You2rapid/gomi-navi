@@ -66,5 +66,47 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、環境資源対策課に許可をもらう（問い合わせ文：元データ/14_神奈川県/14211_秦野市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.hadano.kanagawa.jp/soshiki/7/1046/1/2/5/13041.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.hadano.kanagawa.jp/material/files/group/47/english.pdf",
+        "年": "2020年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.hadano.kanagawa.jp/material/files/group/47/spanish.pdf",
+        "年": "2020年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.hadano.kanagawa.jp/material/files/group/47/porutuguese.pdf",
+        "年": "2020年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.hadano.kanagawa.jp/material/files/group/47/vetnamese.pdf",
+        "年": "2020年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.hadano.kanagawa.jp/material/files/group/47/chinese.pdf",
+        "年": "2020年3月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「令和8年度資源とごみの分別カレンダー」のページ。PDF は 元データ/14_神奈川県/14211_秦野市/外国語/ に保存"
+  }
 }

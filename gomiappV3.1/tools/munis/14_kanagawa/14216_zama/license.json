@@ -71,5 +71,47 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、市に許可をもらう（問い合わせ文：元データ/14_神奈川県/14216_座間市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.zama.kanagawa.jp/kurashi/gomi/bunbetsu/1002123.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.zama.kanagawa.jp/_res/projects/default_project/_page_/001/002/123/eng_gomi_flyer.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.zama.kanagawa.jp/_res/projects/default_project/_page_/001/002/123/vie_gomi_flyer.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.zama.kanagawa.jp/_res/projects/default_project/_page_/001/002/123/chi_gomi_flyer.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.zama.kanagawa.jp/_res/projects/default_project/_page_/001/002/123/kor_gomi_flyer.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.zama.kanagawa.jp/_res/projects/default_project/_page_/001/002/123/esp_gomi_flyer.pdf",
+        "年": "",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「家庭のごみの分け方・出し方(5カ国語版)」のちらし。PDF は 元データ/14_神奈川県/14216_座間市/外国語/ に保存"
+  }
 }

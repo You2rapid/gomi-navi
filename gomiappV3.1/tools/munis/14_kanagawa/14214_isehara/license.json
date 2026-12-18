@@ -71,5 +71,86 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、市に許可をもらう（問い合わせ文：元データ/14_神奈川県/14214_伊勢原市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/",
+    "資料": [
+      {
+        "言語": "ej",
+        "名前": "やさしい日本語",
+        "URL": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/JapaneseKarenda.pdf",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/EnglishKarenda.pdf",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/EnglishBunbetugaido.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/ChineseKarenda.pdf",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/ChineseBunbetugaido.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/KoreanKarenda.pdf",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/KoreanBunbetugaido.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/VietnameseKarenda.pdf",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/VietnameseBunbetugaido.pdf"
+        ]
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/PortugueseKarenda.pdf",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/PortuguesBunbetugaido.pdf"
+        ]
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/SpanishKarenda.pdf",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/SpanishBunbetugaido.pdf"
+        ]
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.isehara.kanagawa.jp/docs/2015070800076/file_contents/TagalogKarenda.pdf",
+        "年": "2019年4月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「ごみ　を　すてる　ほうほう（外国語版）」のページ。PDF は 元データ/14_神奈川県/14214_伊勢原市/外国語/ に保存"
+  }
 }

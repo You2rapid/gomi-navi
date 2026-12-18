@@ -76,5 +76,43 @@
   "やること": [
     "収集日・地区の町名・品目（ごみ分別辞典）・区分の説明と出し方をストア版で使ってよいか、まち美化推進課に許可をもらう（問い合わせ文：元データ/26_京都府/26204_宇治市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.uji.kyoto.jp/site/gomi/6068.html",
+    "資料": [
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.uji.kyoto.jp/uploaded/attachment/7885.pdf",
+        "年": "2015年4月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.uji.kyoto.jp/uploaded/attachment/7886.pdf"
+        ]
+      },
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.uji.kyoto.jp/uploaded/attachment/51329.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.uji.kyoto.jp/uploaded/attachment/46403.pdf",
+        "年": "2025年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.uji.kyoto.jp/uploaded/attachment/46404.pdf",
+        "年": "2025年4月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「ごみの出し方ちらし【日本語版】【外国語版」のページ。PDF は 元データ/26_京都府/26204_宇治市/外国語/ に保存"
+  }
 }

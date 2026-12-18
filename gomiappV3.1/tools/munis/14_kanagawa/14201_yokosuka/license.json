@@ -70,5 +70,92 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、環境政策課に許可をもらう（問い合わせ文：元データ/14_神奈川県/14201_横須賀市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/bunbetsupanfu.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/english2023.pdf",
+        "年": "2024年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/kadenrecycling.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/china2023.pdf",
+        "年": "2024年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/korea2023.pdf",
+        "年": "2024年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/spain2023.pdf",
+        "年": "2024年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/portugal2023.pdf",
+        "年": "2024年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/vietnam2023.pdf",
+        "年": "2024年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/tagalog.pdf",
+        "年": "2024年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "id",
+        "名前": "インドネシア語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/indonesian.pdf",
+        "年": "2023年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/nepali.pdf",
+        "年": "2023年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "タイ語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/thai.pdf",
+        "年": "2023年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "ミャンマー語",
+        "URL": "https://www.city.yokosuka.kanagawa.jp/4150/kurashi/documents/myanmar.pdf",
+        "年": "2023年8月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「分別パンフレット及び分別カレンダー」のページ。PDF は 元データ/14_神奈川県/14201_横須賀市/外国語/ に保存"
+  }
 }

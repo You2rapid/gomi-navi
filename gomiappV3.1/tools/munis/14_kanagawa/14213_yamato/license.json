@@ -70,5 +70,92 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、資源循環推進課に許可をもらう（問い合わせ文：元データ/14_神奈川県/14213_大和市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.yamato.lg.jp/gyosei/kurashi/gaikokujinnokatahe/9772.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.yamato.lg.jp/material/files/group/29/eigopanf.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yamato.lg.jp/material/files/group/29/eigo.pdf"
+        ]
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.yamato.lg.jp/material/files/group/29/tagalogpanf.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yamato.lg.jp/material/files/group/29/tagarog.pdf"
+        ]
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.yamato.lg.jp/material/files/group/29/spainpanf.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yamato.lg.jp/material/files/group/29/spain.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.yamato.lg.jp/material/files/group/29/chinapanf.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yamato.lg.jp/material/files/group/29/china.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.yamato.lg.jp/material/files/group/29/vetnampanf.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yamato.lg.jp/material/files/group/29/vetnam.pdf"
+        ]
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.yamato.lg.jp/material/files/group/29/portgalpanf.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yamato.lg.jp/material/files/group/29/portgal.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.yamato.lg.jp/material/files/group/29/hanglpanf.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yamato.lg.jp/material/files/group/29/hangl.pdf"
+        ]
+      },
+      {
+        "言語": "",
+        "名前": "タイ語",
+        "URL": "https://www.city.yamato.lg.jp/material/files/group/29/taipanf.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.yamato.lg.jp/material/files/group/29/tai.pdf"
+        ]
+      }
+    ],
+    "メモ": "「HOW TO SEGREGATE AND PUT OUTHOUSEHOLD WASTES AND GARBAGE」のページ。PDF は 元データ/14_神奈川県/14213_大和市/外国語/ に保存"
+  }
 }

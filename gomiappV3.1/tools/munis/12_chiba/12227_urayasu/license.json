@@ -66,5 +66,33 @@
   "やること": [
     "収集日・品目・区分の説明をストア版で使ってよいか、ごみゼロ課に許可をもらう（問い合わせ文：元データ/12_千葉県/12227_浦安市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.urayasu.lg.jp/todokede/gomi/dashikata/1004685.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.urayasu.lg.jp/_res/projects/default_project/_page_/001/004/685/r7eigo.pdf",
+        "年": "",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.urayasu.lg.jp/_res/projects/default_project/_page_/001/004/685/7tyuugoku.pdf",
+        "年": "",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.urayasu.lg.jp/_res/projects/default_project/_page_/001/004/685/r7kannkoku.pdf",
+        "年": "",
+        "形": "PDF（文字を取り出せない）"
+      }
+    ],
+    "メモ": "「ごみと資源物の分け方・出し方ルールブック（冊子）」のページ。PDF は 元データ/12_千葉県/12227_浦安市/外国語/ に保存"
+  }
 }

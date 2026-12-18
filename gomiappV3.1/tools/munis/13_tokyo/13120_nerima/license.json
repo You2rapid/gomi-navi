@@ -78,5 +78,68 @@
   "やること": [
     "収集日（地域別収集曜日一覧・カレンダー）・品目（ごみ分別辞典）・区分の説明と出し方をストア版で使ってよいか、清掃リサイクル課に許可をもらう（問い合わせ文：元データ/13_東京都/13120_練馬区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.files/2026_e.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.files/2026_c.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.files/2026_k.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.files/2026_tg.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "タイ語",
+        "URL": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.files/2026_th.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.files/2026_n.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.files/2026_v.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "ミャンマー語",
+        "URL": "https://www.city.nerima.tokyo.jp/kurashi/gomi/recycle/downloads.files/2026_my.pdf",
+        "年": "2026年8月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「資源・ごみに関する印刷物のダウンロード：練馬区公式ホームページ」のページ。PDF は 元データ/13_東京都/13120_練馬区/外国語/ に保存"
+  }
 }

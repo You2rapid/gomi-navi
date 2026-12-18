@@ -70,5 +70,100 @@
   "やること": [
     "収集曜日の表・品目の一覧（CSV）・区分の説明と出し方をストア版で使ってよいか、資源循環局業務課に許可をもらう（問い合わせ文：元データ/14_神奈川県/14100_横浜市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0341_20250207.pdf",
+        "年": "2024年12月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/202609englishleaf.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0342_20250207.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）",
+        "ほか": [
+          "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/202609chinaleaf.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0343_20250207.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）",
+        "ほか": [
+          "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/202609hangulleaf.pdf"
+        ]
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0344_20250207.pdf",
+        "年": "2024年12月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0350_20250207.pdf"
+        ]
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0345_20250207.pdf",
+        "年": "2024年12月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0351_20250207.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0346_20250207.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）",
+        "ほか": [
+          "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0355_20250207.pdf"
+        ]
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0352_20250207.pdf",
+        "年": "2024年12月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "",
+        "名前": "タイ語",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0353_20250207.pdf",
+        "年": "2024年12月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "",
+        "名前": "フランス語",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0356_20250207.pdf",
+        "年": "2024年12月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/ongen/pamphlet/wakedashi.files/0354_20250207.pdf",
+        "年": "2024年12月",
+        "形": "PDF（文字を取り出せない）"
+      }
+    ],
+    "メモ": "「資源とごみの分け方・出し方　横浜市」のページ。PDF は 元データ/14_神奈川県/14100_横浜市/外国語/ に保存"
+  }
 }

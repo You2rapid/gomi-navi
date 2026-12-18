@@ -73,5 +73,33 @@
   "やること": [
     "収集曜日・カレンダー・品目の表・区分の説明をストア版で使ってよいか、資源循環推進課に許可をもらう（問い合わせ文：元データ/13_東京都/13119_板橋区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.itabashi.tokyo.jp/tetsuduki/gomi/shigen/1001856.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/001/856/sigenntogomi50604.pdf",
+        "年": "2024年1月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/001/856/sigenntogomi50604.pdf",
+        "年": "2024年1月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/001/856/sigenntogomi50604.pdf",
+        "年": "2024年1月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「資源とごみの分け方・出し方チラシ（外国語版 日・英・中・韓）」。4つの言語を1つのPDFにまとめてある。PDF は 元データ/13_東京都/13119_板橋区/外国語/ に保存"
+  }
 }

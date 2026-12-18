@@ -62,5 +62,26 @@
   "やること": [
     "収集日・品目・区分の説明をストア版で使ってよいか、町田市ごみ収集課に許可をもらう（問い合わせ文：元データ/13_東京都/13209_町田市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.machida.tokyo.jp/smph/kurashi/kankyo/gomi/gominowakekata/50.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.machida.tokyo.jp/smph/kurashi/kankyo/gomi/gominowakekata/50.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.machida.tokyo.jp/smph/kurashi/kankyo/gomi/gominowakekata/50.html",
+        "年": "",
+        "形": "ページ（PDF は未確認）"
+      }
+    ],
+    "メモ": "「資源とごみの50音別分別ガイド」のページに「英語版 資源とごみの出し方ガイド」と中国語版がある（検索で見つけた。2026-12-18 にはページを開けなかった）。PDF は 元データ/13_東京都/13209_町田市/外国語/ に保存"
+  }
 }

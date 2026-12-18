@@ -66,5 +66,78 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、クリーン推進課に許可をもらう（問い合わせ文：元データ/12_千葉県/12204_船橋市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/English01.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/English02.pdf",
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559.html"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/Chinese02.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/Chisenese01.pdf",
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559.html"
+        ]
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/Spanish01.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/Spanish02.pdf",
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559.html"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/Corea01.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/Coria02.pdf",
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559.html"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/beto01.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/beto02.pdf",
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559.html"
+        ]
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/neparu01.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559_d/fil/neparu02.pdf",
+          "https://www.city.funabashi.lg.jp/kurashi/gomi/005/p029559.html"
+        ]
+      }
+    ],
+    "メモ": "「ごみの出し方パンフレット(日本語/English/中文/한국어/Español/Tiếng Việt/नेपाली)」のページ。PDF は 元データ/12_千葉県/12204_船橋市/外国語/ に保存"
+  }
 }

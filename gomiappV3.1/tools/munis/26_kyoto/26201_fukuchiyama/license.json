@@ -76,5 +76,40 @@
   "やること": [
     "収集日・自治会名・品目・区分の説明と出し方をストア版で使ってよいか、生活環境課に許可をもらう"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.fukuchiyama.lg.jp/site/shinsei1/12590.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.fukuchiyama.lg.jp/uploaded/attachment/37830.pdf",
+        "年": "2023年8月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.fukuchiyama.lg.jp/uploaded/attachment/37831.pdf",
+        "年": "2023年8月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.fukuchiyama.lg.jp/uploaded/attachment/37832.pdf",
+        "年": "2023年8月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.fukuchiyama.lg.jp/uploaded/attachment/37833.pdf",
+        "年": "2023年8月",
+        "形": "PDF（文字を取り出せない）"
+      }
+    ],
+    "メモ": "「福知山市の家庭ごみの正しい分け方・出し方」のページ。PDF は 元データ/26_京都府/26201_福知山市/外国語/ に保存"
+  }
 }

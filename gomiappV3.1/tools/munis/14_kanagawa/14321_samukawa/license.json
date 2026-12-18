@@ -71,5 +71,19 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、町に許可をもらう（問い合わせ文：元データ/14_神奈川県/14321_寒川町/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.town.samukawa.kanagawa.jp/soshiki/kankyokeizai/kankyo/shigenhaikibutsu/info/gomi/kateigominowakekatadasikata/pamphlet_on_how_to_put_out_garbage/18841.html",
+    "資料": [
+      {
+        "言語": "ej",
+        "名前": "やさしい日本語",
+        "URL": "https://www.town.samukawa.kanagawa.jp/material/files/group/13/R7_yasanichi_dashikata.pdf",
+        "年": "2025年5月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「やさしい日本語版：寒川町のごみの出し方」のページ。PDF は 元データ/14_神奈川県/14321_寒川町/外国語/ に保存"
+  }
 }

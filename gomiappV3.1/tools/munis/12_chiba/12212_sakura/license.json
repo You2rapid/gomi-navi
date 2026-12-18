@@ -66,5 +66,61 @@
   "やること": [
     "収集日・品目・区分の説明をストア版で使ってよいか、廃棄物対策課に許可をもらう（問い合わせ文：元データ/12_千葉県/12212_佐倉市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.sakura.lg.jp/soshiki/haikibutsutaisakuka/60/5296.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.sakura.lg.jp/material/files/group/38/en.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.sakura.lg.jp/material/files/group/38/chi.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.sakura.lg.jp/material/files/group/38/sp.pdf",
+        "年": "2026年2月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.sakura.lg.jp/material/files/group/38/kankoku-gomi1.pdf",
+        "年": "2019年5月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.sakura.lg.jp/material/files/group/38/vietnam-gomi.pdf",
+        "年": "2019年5月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "ペルシャ語",
+        "URL": "https://www.city.sakura.lg.jp/material/files/group/38/perusya-gomi.pdf",
+        "年": "2022年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "",
+        "名前": "ミャンマー語",
+        "URL": "https://www.city.sakura.lg.jp/material/files/group/38/myannmar1.pdf",
+        "年": "2024年5月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「佐倉市家庭ごみの分別一覧表」のページ。PDF は 元データ/12_千葉県/12212_佐倉市/外国語/ に保存"
+  }
 }

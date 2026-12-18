@@ -75,5 +75,79 @@
   ],
   "オープンデータを使っている": [
     "品目：ごみの分別オープンデータ（GarbageSortingList_ja.csv）"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.kawasaki.jp/300/page/0000040087.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/2026English.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/(illust)English2026.pdf"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/2026Chinese.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/(illust)China2026.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/2026Korea.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/(illust)Korea2026.pdf"
+        ]
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/2026Portguel.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/(illust)Portugal2026.pdf"
+        ]
+      },
+      {
+        "言語": "es",
+        "名前": "スペイン語",
+        "URL": "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/2026Espanol.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/(illust)Spain2026.pdf"
+        ]
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/2026Filipino.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/2026Tiengviet.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字を取り出せない）",
+        "ほか": [
+          "https://www.city.kawasaki.jp/300/cmsfiles/contents/0000040/40087/(illust)Vietnam2026.pdf"
+        ]
+      }
+    ],
+    "メモ": "「川崎市 : 資源物と　ごみの　分け方 ・ 出し方」のページ。PDF は 元データ/14_神奈川県/14130_川崎市/外国語/ に保存"
+  }
 }

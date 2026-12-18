@@ -118,5 +118,23 @@
     "収集日",
     "品目",
     "今いる場所（西地区・東地区）"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.kudamatsu.lg.jp/kankyou/seikatsu/kankyou/kannrikakari/gomikarenda.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.kudamatsu.lg.jp/kankyou/seikatsu/kankyou/kannrikakari/documents/r8nishieng.pdf",
+        "種類": "カレンダー",
+        "年": "2026年1月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.kudamatsu.lg.jp/kankyou/seikatsu/kankyou/kannrikakari/documents/r8higashieng.pdf"
+        ]
+      }
+    ],
+    "メモ": "ごみカレンダーの英語版（令和8年度、西地区・東地区）だけ。PDF は 元データ/35_山口県/35207_下松市/外国語/ に保存"
+  }
 }

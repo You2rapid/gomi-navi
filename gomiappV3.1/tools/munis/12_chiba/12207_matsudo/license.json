@@ -66,5 +66,79 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、家庭ごみ相談コールセンター（廃棄物対策課）に許可をもらう（問い合わせ文：元データ/12_千葉県/12207_松戸市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/2026EN.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/simpleENG.pdf",
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/shusekijyo_eng.pdf",
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/kateigominowakekata.html"
+        ]
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/2026CS.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/simpleCHN.pdf",
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/shusekijyo_chi.pdf"
+        ]
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/2026KR.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/simpleKOR.pdf",
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/shusekijyo_kor.pdf"
+        ]
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/2026VT.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/simpleVNM.pdf",
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/shusekijyo_vie.pdf"
+        ]
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/2026NP.pdf",
+        "年": "",
+        "形": "PDF（大きいか取れないので保存していない）",
+        "ほか": [
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/simpleNPL.pdf",
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/shusekijyo_nep.pdf"
+        ]
+      },
+      {
+        "言語": "id",
+        "名前": "インドネシア語",
+        "URL": "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/2026ID.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）",
+        "ほか": [
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/simpleIDN.pdf",
+          "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/wakekatadashikata/gaikokugobann.files/shusekijyo_ind.pdf"
+        ]
+      }
+    ],
+    "メモ": "「家庭ごみの分け方出し方（分別チラシ）【外国語版】」のページ。PDF は 元データ/12_千葉県/12207_松戸市/外国語/ に保存"
+  }
 }

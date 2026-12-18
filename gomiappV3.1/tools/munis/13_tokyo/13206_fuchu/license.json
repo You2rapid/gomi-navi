@@ -84,5 +84,26 @@
   "やること": [
     "品目（分別表）と区分の説明（出し方一覧表）をストア版で使ってよいか、資源循環推進課・秘書広報課に許可をもらう（問い合わせ文：元データ/13_東京都/13206_府中市/問い合わせ文.md）。許可が取れないときは、品目を CC BY のオープンデータにもどす"
   ],
-  "オープンデータを使っている": ["収集日"]
+  "オープンデータを使っている": ["収集日"],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.fuchu.tokyo.jp/kurashi/gomirisaikuru/bunbetu_calendar/tagengo_guidebook.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.fuchu.tokyo.jp/kurashi/gomirisaikuru/bunbetu_calendar/tagengo_guidebook.files/gomipanhu.pdf",
+        "年": "2024年11月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.fuchu.tokyo.jp/kurashi/gomirisaikuru/bunbetu_calendar/tagengo_guidebook.files/gomipanhu.pdf",
+        "年": "2024年11月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "【多言語版】ごみ・資源物分別ガイドブック（2024年改訂）。いくつかの言語を1つのPDFにまとめてある。PDF は 元データ/13_東京都/13206_府中市/外国語/ に保存"
+  }
 }

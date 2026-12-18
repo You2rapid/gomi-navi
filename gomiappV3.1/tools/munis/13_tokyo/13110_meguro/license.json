@@ -78,5 +78,33 @@
   "やること": [
     "収集日・品目・区分の説明をストア版で使ってよいか、目黒区（広報広聴課・清掃事務所・清掃リサイクル課）に確かめる（問い合わせ文：元データ/13_東京都/13110_目黒区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.meguro.tokyo.jp/recycle/kurashi/gomi/shigengomipdf.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.meguro.tokyo.jp/documents/4396/r8-pamphlet-english.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.meguro.tokyo.jp/documents/4396/r8-pamphlet-chinese.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.meguro.tokyo.jp/documents/4396/r8-pamphlet-korean.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字を取り出せない）"
+      }
+    ],
+    "メモ": "「資源・ごみに関する印刷物PDFデータ（資源とごみの分け方・出し方　外国語版）」のページ。PDF は 元データ/13_東京都/13110_目黒区/外国語/ に保存"
+  }
 }

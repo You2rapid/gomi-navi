@@ -70,5 +70,40 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、環境事業センターに許可をもらう（問い合わせ文：元データ/14_神奈川県/14207_茅ヶ崎市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.chigasaki.kanagawa.jp/kankyo/1065210/1065300.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.chigasaki.kanagawa.jp/_res/projects/default_project/_page_/001/065/300/wakedasi_eigo2.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.chigasaki.kanagawa.jp/_res/projects/default_project/_page_/001/065/300/betonamugo_2026wakedasi.pdf",
+        "年": "2026年4月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.chigasaki.kanagawa.jp/_res/projects/default_project/_page_/001/065/300/wakekata_chu-goku0603.pdf",
+        "年": "2026年6月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.chigasaki.kanagawa.jp/_res/projects/default_project/_page_/001/065/300/kankokugo_wakedasi.pdf",
+        "年": "2026年9月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「Separation and disposal of garbage and recyclables（English and other foreign languages）ごみとしげんのわけかたとだしかた（えいご・ほかのがいこくご）」のページ。PDF は 元データ/14_神奈川県/14207_茅ヶ崎市/外国語/ に保存"
+  }
 }

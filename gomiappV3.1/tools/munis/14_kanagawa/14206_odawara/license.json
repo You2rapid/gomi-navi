@@ -66,5 +66,68 @@
   "やること": [
     "収集日・品目・区分の説明と出し方をストア版で使ってよいか、環境政策課に許可をもらう（問い合わせ文：元データ/14_神奈川県/14206_小田原市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.odawara.kanagawa.jp/field/envi/refuse/segregate/p37516.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.odawara.kanagawa.jp/global-image/units/614240/1-20240816164747_b66bf04238b1bb.pdf",
+        "年": "2024年8月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.odawara.kanagawa.jp/global-image/units/614241/1-20240816164757_b66bf042ddc334.pdf",
+        "年": "2024年8月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "zt",
+        "名前": "中国語（繁体字）",
+        "URL": "https://www.city.odawara.kanagawa.jp/global-image/units/614242/1-20240816164807_b66bf0437b4133.pdf",
+        "年": "2024年8月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.odawara.kanagawa.jp/global-image/units/614243/1-20240816164819_b66bf04435d11d.pdf",
+        "年": "2024年8月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "pt",
+        "名前": "ポルトガル語",
+        "URL": "https://www.city.odawara.kanagawa.jp/global-image/units/614244/1-20240816164829_b66bf044db4361.pdf",
+        "年": "2024年8月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "tl",
+        "名前": "タガログ語（フィリピノ語）",
+        "URL": "https://www.city.odawara.kanagawa.jp/global-image/units/629658/1-20240826112040_b66cbe67801d24.pdf",
+        "年": "2024年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.odawara.kanagawa.jp/global-image/units/647784/1-20240826112149_b66cbe6bd1cdab.pdf",
+        "年": "2024年8月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.odawara.kanagawa.jp/global-image/units/722736/1-20260312160924_b69b266a4dde68.pdf",
+        "年": "2026年3月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「ごみと資源の分け方・出し方ガイド(外国語版)」のページ。PDF は 元データ/14_神奈川県/14206_小田原市/外国語/ に保存"
+  }
 }

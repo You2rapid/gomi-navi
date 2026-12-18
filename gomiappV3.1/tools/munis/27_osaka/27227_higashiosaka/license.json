@@ -75,5 +75,47 @@
   "やること": [
     "ストア版に入れる前に、収集日・年末年始・品目・区分の説明を使ってよいか、環境事業課に問い合わせる（問い合わせ文：元データ/27_大阪府/27227_東大阪市/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.higashiosaka.lg.jp/0000019455.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.higashiosaka.lg.jp/cmsfiles/contents/0000019/19455/eigogomikare.pdf",
+        "年": "2022年11月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.higashiosaka.lg.jp/cmsfiles/contents/0000019/19455/tyuugokugogomikare.pdf",
+        "年": "2022年11月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.higashiosaka.lg.jp/cmsfiles/contents/0000019/19455/kankokugogomikare.pdf",
+        "年": "2022年11月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.higashiosaka.lg.jp/cmsfiles/contents/0000019/19455/betonamugogomikare.pdf",
+        "年": "2022年11月",
+        "形": "PDF（文字あり）"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.higashiosaka.lg.jp/cmsfiles/contents/0000019/19455/nepa.pdf",
+        "年": "2025年11月",
+        "形": "PDF（文字あり）"
+      }
+    ],
+    "メモ": "「ごみの分け方・出し方の外国語版ができました」のページ。PDF は 元データ/27_大阪府/27227_東大阪市/外国語/ に保存"
+  }
 }

@@ -74,5 +74,54 @@
   ],
   "オープンデータを使っている": [
     "区分の説明と色：ごみのマナーABC（CC BY 4.0 の PDF）"
-  ]
+  ],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.osaka.lg.jp/kankyo/page/0000524768.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.osaka.lg.jp/kankyo/page/0000524768.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語（簡体字）",
+        "URL": "https://www.city.osaka.lg.jp/kankyo/page/0000524768.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語",
+        "URL": "https://www.city.osaka.lg.jp/kankyo/page/0000524768.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "vi",
+        "名前": "ベトナム語",
+        "URL": "https://www.city.osaka.lg.jp/kankyo/page/0000524768.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "ne",
+        "名前": "ネパール語",
+        "URL": "https://www.city.osaka.lg.jp/kankyo/page/0000524768.html",
+        "年": "",
+        "形": "ページ"
+      },
+      {
+        "言語": "ej",
+        "名前": "やさしい日本語",
+        "URL": "https://www.city.osaka.lg.jp/contents/wdu020/enjoy/y_ja/content_f.html",
+        "年": "",
+        "形": "ページ"
+      }
+    ],
+    "メモ": "「大阪市：ごみのマナーABC（ごみの出し方）外国語版パンフレット【英語、中国語（簡体字）、韓国・朝鮮語、ベトナム語、ネパール語】 （…>ご家庭で出るごみ>分別・出し方のルールと収集カレンダー）」のページ。PDF は 元データ/27_大阪府/27100_大阪市/外国語/ に保存"
+  }
 }

@@ -83,5 +83,40 @@
   "やること": [
     "収集日・品目・区分の説明をストア版で使ってよいか、すみだ清掃事務所に確かめる（問い合わせ文：元データ/13_東京都/13107_墨田区/問い合わせ文.md）"
   ],
-  "オープンデータを使っている": []
+  "オープンデータを使っている": [],
+  "外国語版": {
+    "確認した日": "2026-12-18",
+    "ページ": "https://www.city.sumida.lg.jp/kurashi/gomi_recycle/wakedashi_pamphlet/foreignlanguage.html",
+    "資料": [
+      {
+        "言語": "en",
+        "名前": "英語",
+        "URL": "https://www.city.sumida.lg.jp/kurashi/gomi_recycle/wakedashi_pamphlet/foreignlanguage.files/wakedashi202603E.pdf",
+        "年": "2026年6月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "zh",
+        "名前": "中国語",
+        "URL": "https://www.city.sumida.lg.jp/kurashi/gomi_recycle/wakedashi_pamphlet/foreignlanguage.files/wakedashi202603C.pdf",
+        "年": "2026年6月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "ko",
+        "名前": "韓国語（ハングル）",
+        "URL": "https://www.city.sumida.lg.jp/kurashi/gomi_recycle/wakedashi_pamphlet/foreignlanguage.files/wakedashi202603K.pdf",
+        "年": "2026年6月",
+        "形": "PDF（文字を取り出せない）"
+      },
+      {
+        "言語": "ej",
+        "名前": "やさしい日本語",
+        "URL": "https://www.city.sumida.lg.jp/kurashi/gomi_recycle/wakedashi_pamphlet/foreignlanguage.files/Yasasiinihongo.pdf",
+        "年": "2024年3月",
+        "形": "PDF（文字を取り出せない）"
+      }
+    ],
+    "メモ": "【多言語版冊子】「資源とごみの分け方・出し方（家庭用）」。PDF は 元データ/13_東京都/13107_墨田区/外国語/ に保存"
+  }
 }
