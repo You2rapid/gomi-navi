@@ -18,7 +18,7 @@ window.GOMI_LANG_LIST = [
   {code: "ne", name: "नेपाली", short: "नेपाली", hl: "ne", roma: true, match: "^ne\\b", jp: "ネパール語"},
   {code: "id", name: "Bahasa Indonesia", short: "ID", hl: "id", roma: true, match: "^(?:id|in)\\b", jp: "インドネシア語"}
 ];
-window.GOMI_LANG_ON = ["ja", "en", "zh", "vi"];
+window.GOMI_LANG_ON = ["ja", "ej", "en", "zh", "zt", "ko", "vi", "pt", "es", "tl", "ne", "id"];
 
 // 言語のファイル（i18n/lang/<code>.js）が自分をここに入れる
 function gomiLang(d){
